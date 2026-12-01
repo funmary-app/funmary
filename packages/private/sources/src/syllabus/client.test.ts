@@ -36,7 +36,10 @@ interface Call {
 	body: URLSearchParams | null;
 }
 
-function fakeSyllabus(pages: Record<number, string>, options: { detailFails?: string[] } = {}) {
+function fakeSyllabus(
+	pages: Record<number, string>,
+	options: { detailFails?: string[]; detailStatus?: Record<string, number> } = {},
+) {
 	const calls: Call[] = [];
 	const fetch: PortalFetch = (url, init) => {
 		const call: Call = {
@@ -55,6 +58,8 @@ function fakeSyllabus(pages: Record<number, string>, options: { detailFails?: st
 			return Promise.resolve(html(pages[page] ?? resultPage(0, [])));
 		}
 		if (u.pathname === '/Lesson/Syllabus') {
+			const status = options.detailStatus?.[u.searchParams.get('lesson_id') ?? ''];
+			if (status !== undefined) return Promise.resolve(new Response(null, { status }));
 			if (options.detailFails?.includes(u.searchParams.get('lesson_id') ?? '')) {
 				return Promise.resolve(html('<html><body>エラー</body></html>'));
 			}
@@ -130,6 +135,39 @@ describe('公開シラバスの取得', () => {
 		]);
 		expect(result.entries[0]!.detail).toBeNull();
 		expect(result.entries[1]!.detail).not.toBeNull();
+	});
+
+	it('詳細で 403 が返ったら、残りの科目を取りに行かず、遮断の疑いとして返す', async () => {
+		const portal = fakeSyllabus(
+			{ 1: resultPage(3, ['1', '2', '3']) },
+			{ detailStatus: { '1': 403 } },
+		);
+		const result = await fetchSyllabusCatalog({
+			fetch: portal.fetch,
+			academicYear: 2026,
+			needsDetail: () => true,
+			sleep: noSleep,
+		});
+		expect(result).toMatchObject({
+			kind: 'failed',
+			message: '公開シラバスから取得できませんでした: HTTP 403 で拒否されました (遮断の可能性)',
+			blocked: true,
+		});
+		expect(portal.calls.filter((c) => c.url.includes('/Lesson/Syllabus?'))).toHaveLength(1);
+	});
+
+	it('詳細で 404 が返った科目は、数えてほかの科目を続ける', async () => {
+		const portal = fakeSyllabus({ 1: resultPage(2, ['1', '2']) }, { detailStatus: { '1': 404 } });
+		const result = await fetchSyllabusCatalog({
+			fetch: portal.fetch,
+			academicYear: 2026,
+			needsDetail: () => true,
+			sleep: noSleep,
+		});
+		if (result.kind !== 'ok') throw new Error(`成功するはず: ${JSON.stringify(result)}`);
+		expect(result.failedEntries).toEqual([
+			{ lessonId: '1', name: '科目 1', reason: 'HTTP 404 が返りました' },
+		]);
 	});
 
 	it('リクエストの間に、待ちを入れる', async () => {

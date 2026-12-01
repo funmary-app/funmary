@@ -2,7 +2,14 @@
 // 外部への通信なので、定期処理からだけ呼ぶ。1 回で行うのは、ログイン画面の取得、ログインの POST、一覧の取得だけ。
 // ログインの POST は再試行しない (パスワードが違うときに、繰り返してロックされないようにするため)。
 // 通信 (fetch) は差し替えられる。通信の共通の決まりは http.ts にある。
-import { createPortalSession, PORTAL_ORIGIN, readHtml, type PortalFetch } from './http.ts';
+import { describeResponseFailure, describeThrownFailure } from '../net/failure.ts';
+import {
+	createPortalSession,
+	PORTAL_ORIGIN,
+	PortalError,
+	readHtml,
+	type PortalFetch,
+} from './http.ts';
 import { buildLoginBody, parseLoginForm } from './login-form.ts';
 import { portalAttemptAllowed } from './throttle.ts';
 
@@ -12,6 +19,8 @@ export interface FetchPortalDeps {
 	/** 前回ポータルに接続を試みた時刻 (成功でも失敗でも)。60 分たつまでは接続しない */
 	readonly lastAttemptAt: Date | null;
 	readonly now: Date;
+	/** リクエストごとの HTTP の状態とかかった時間を、1 行ずつ受け取る */
+	readonly trace?: (line: string) => void;
 }
 
 export type FetchPortalResult =
@@ -22,18 +31,32 @@ export type FetchPortalResult =
 	| { readonly kind: 'login-failed'; readonly message: string }
 	/** ログイン画面の形が、読めるものと変わった */
 	| { readonly kind: 'structure-changed'; readonly message: string }
-	| { readonly kind: 'failed'; readonly message: string };
+	| {
+			readonly kind: 'failed';
+			readonly message: string;
+			/** 403 や 429 で、こちらからの接続を拒まれている疑いがある */
+			readonly blocked: boolean;
+			/** ポータルが Retry-After で指定した、次に試してよい時刻 */
+			readonly retryAfter: Date | null;
+	  };
 
 export async function fetchPortalPage(deps: FetchPortalDeps): Promise<FetchPortalResult> {
 	const decision = portalAttemptAllowed(deps.lastAttemptAt, deps.now);
 	if (!decision.allowed) return { kind: 'throttled', retryAt: decision.retryAt };
 
-	const session = createPortalSession(deps.fetch);
+	const session = createPortalSession(deps.fetch, deps.trace);
+	const failedResponse = (page: string, response: Response): FetchPortalResult => {
+		const failure = describeResponseFailure(response, deps.now);
+		return {
+			kind: 'failed',
+			message: `${page}を取得できませんでした: ${failure.message}`,
+			blocked: failure.blocked,
+			retryAfter: failure.retryAfter,
+		};
+	};
 	try {
 		const loginPage = await session.request(`${PORTAL_ORIGIN}/Login`);
-		if (!loginPage.ok) {
-			return { kind: 'failed', message: `ログイン画面が HTTP ${loginPage.status} を返しました` };
-		}
+		if (!loginPage.ok) return failedResponse('ログイン画面', loginPage);
 		const parsed = parseLoginForm(await readHtml(loginPage));
 		if (parsed.kind === 'invalid') {
 			return {
@@ -53,16 +76,20 @@ export async function fetchPortalPage(deps: FetchPortalDeps): Promise<FetchPorta
 		}
 
 		const lecture = await session.request(`${PORTAL_ORIGIN}/Pt/CSLecture`);
-		if (!lecture.ok) {
-			return { kind: 'failed', message: `休講一覧が HTTP ${lecture.status} を返しました` };
-		}
+		if (!lecture.ok) return failedResponse('休講一覧', lecture);
 		const html = await readHtml(lecture);
 		if (parseLoginForm(html).kind === 'ok') {
 			return { kind: 'login-failed', message: 'ログインのあと、ログイン画面に戻されました' };
 		}
 		return { kind: 'ok', html };
 	} catch (error) {
-		const reason = error instanceof Error ? error.message : String(error);
-		return { kind: 'failed', message: `ポータルから取得できませんでした: ${reason}` };
+		const reason =
+			error instanceof PortalError ? error.message : describeThrownFailure(error).message;
+		return {
+			kind: 'failed',
+			message: `ポータルから取得できませんでした: ${reason}`,
+			blocked: false,
+			retryAfter: null,
+		};
 	}
 }

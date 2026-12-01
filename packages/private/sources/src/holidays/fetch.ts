@@ -1,5 +1,6 @@
 // 内閣府の祝日の CSV を取得する。週 1 回、ETag を付けて取得し、変わったときだけ取り込む。
 // 外部への通信は、定期処理からだけ呼ぶ。fetch は差し替えられる (テストと、通信の制御のため)。
+import { describeThrownFailure } from '../net/failure.ts';
 import { decodeHolidayCsv, parseHolidayCsv, type Holiday } from './parse.ts';
 
 export const HOLIDAY_CSV_URL = 'https://www8.cao.go.jp/chosei/shukujitsu/syukujitsu.csv';
@@ -50,7 +51,9 @@ export async function fetchHolidays(deps: FetchHolidaysDeps): Promise<FetchHolid
 			etag: response.headers.get('etag'),
 		};
 	} catch (error) {
-		const reason = error instanceof Error ? error.message : String(error);
-		return { kind: 'failed', message: `内閣府の祝日の CSV を取得できませんでした: ${reason}` };
+		return {
+			kind: 'failed',
+			message: `内閣府の祝日の CSV を取得できませんでした: ${describeThrownFailure(error).message}`,
+		};
 	}
 }

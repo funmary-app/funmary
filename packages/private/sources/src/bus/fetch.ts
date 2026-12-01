@@ -1,6 +1,7 @@
 // バスの時刻表の API (契約は hakobus-types の OpenAPI) から、停留所の一覧と発車表を取得する。
 // 外部への通信は、定期処理からだけ呼ぶ。fetch は差し替えられる (テストと、通信の制御のため)。
 import type { BusCatalog, BusStopTimetable } from '@funmary/core';
+import { describeThrownFailure } from '../net/failure.ts';
 import desktopUserAgents from 'top-user-agents/desktop';
 import * as v from 'valibot';
 
@@ -93,8 +94,10 @@ async function getJson<T>(
 		}
 		return { kind: 'updated', body: parsed.output, etag: response.headers.get('etag') };
 	} catch (error) {
-		const reason = error instanceof Error ? error.message : String(error);
-		return { kind: 'failed', message: `${label}を取得できませんでした: ${reason}` };
+		return {
+			kind: 'failed',
+			message: `${label}を取得できませんでした: ${describeThrownFailure(error).message}`,
+		};
 	}
 }
 

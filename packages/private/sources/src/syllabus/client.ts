@@ -2,7 +2,18 @@
 // 流れ: 検索画面を開く → 年度を指定して検索 → ページ送りで一覧を集める → 必要な科目だけ詳細を取る。
 // ページ送りは ASP.NET の __doPostBack なので、前のページの hidden の値を送って次のページを頼む。
 // 外への通信なので、定期処理からだけ呼ぶ。リクエストの間には待ちを入れ、大学のサーバーに負荷をかけない。
-import { createPortalSession, PORTAL_ORIGIN, readHtml, type PortalFetch } from '../portal/http.ts';
+import {
+	describeResponseFailure,
+	describeThrownFailure,
+	type FetchFailure,
+} from '../net/failure.ts';
+import {
+	createPortalSession,
+	PORTAL_ORIGIN,
+	PortalError,
+	readHtml,
+	type PortalFetch,
+} from '../portal/http.ts';
 import { parseSyllabusDetail, type SyllabusDetail } from './detail.ts';
 import {
 	parseSearchForm,
@@ -60,9 +71,46 @@ export type FetchSyllabusResult =
 	/** 画面の年度の選択肢に、その年度がない (新年度のシラバスがまだ公開されていない) */
 	| { readonly kind: 'year-unavailable'; readonly availableYears: readonly number[] }
 	| { readonly kind: 'structure-changed'; readonly message: string }
-	| { readonly kind: 'failed'; readonly message: string };
+	| {
+			readonly kind: 'failed';
+			readonly message: string;
+			/** 403 や 429 で、こちらからの接続を拒まれている疑いがある */
+			readonly blocked: boolean;
+			/** Retry-After で指定された、次に試してよい時刻 */
+			readonly retryAfter: Date | null;
+	  };
 
 class Stop extends Error {}
+
+/** 成功しなかった応答。科目ごとの失敗として数えるか、取得ごと止めるかを、種類で決める */
+class ResponseFailure extends Error {
+	readonly failure: FetchFailure;
+
+	constructor(failure: FetchFailure) {
+		super(failure.message);
+		this.failure = failure;
+	}
+}
+
+/**
+ * 1 科目の失敗では済まず、取得ごと止める失敗か。
+ * 遮断の疑いやメンテナンスの最中に残りの科目を取りに行くと、相手への負荷と遮断の理由を増やすだけになる
+ */
+function stopsWholeRun(error: unknown): boolean {
+	if (error instanceof ResponseFailure) {
+		return error.failure.blocked || error.failure.kind === 'unavailable';
+	}
+	if (error instanceof Stop || error instanceof PortalError) return false;
+	const { kind } = describeThrownFailure(error);
+	return kind === 'dns' || kind === 'connect-timeout' || kind === 'connection-refused';
+}
+
+const failed = (message: string, failure?: FetchFailure): FetchSyllabusResult => ({
+	kind: 'failed',
+	message,
+	blocked: failure?.blocked ?? false,
+	retryAfter: failure?.retryAfter ?? null,
+});
 
 const form = (entries: Iterable<[string, string]>) => new URLSearchParams([...entries]).toString();
 
@@ -96,14 +144,13 @@ export async function fetchSyllabusCatalog(deps: FetchSyllabusDeps): Promise<Fet
 	const get = async (url: string) => {
 		await pace();
 		const response = await session.request(url);
-		if (!response.ok)
-			throw new Stop(`HTTP ${response.status} が返りました (${new URL(url).pathname})`);
+		if (!response.ok) throw new ResponseFailure(describeResponseFailure(response, new Date()));
 		return readHtml(response);
 	};
 	const post = async (body: string) => {
 		await pace();
 		const response = await session.request(LIST_URL, { method: 'POST', body });
-		if (!response.ok) throw new Stop(`検索が HTTP ${response.status} を返しました`);
+		if (!response.ok) throw new ResponseFailure(describeResponseFailure(response, new Date()));
 		return readHtml(response);
 	};
 
@@ -157,14 +204,11 @@ export async function fetchSyllabusCatalog(deps: FetchSyllabusDeps): Promise<Fet
 				};
 			}
 			for (const row of next.rows) rows.set(row.lessonId, row);
-			if (rows.size > MAX_ENTRIES) return { kind: 'failed', message: '科目の数が多すぎます' };
+			if (rows.size > MAX_ENTRIES) return failed('科目の数が多すぎます');
 			page = next;
 		}
 		if (rows.size < total * MIN_COLLECTED_RATIO) {
-			return {
-				kind: 'failed',
-				message: `検索結果は ${total} 件ですが、${rows.size} 件しか集まりませんでした`,
-			};
+			return failed(`検索結果は ${total} 件ですが、${rows.size} 件しか集まりませんでした`);
 		}
 
 		const entries: SyllabusEntry[] = [];
@@ -189,14 +233,25 @@ export async function fetchSyllabusCatalog(deps: FetchSyllabusDeps): Promise<Fet
 				else if (parsed.kind === 'no-term') entries.push({ row, detail: null });
 				else fail(parsed.reason);
 			} catch (error) {
-				// 中断は、そのまま止める。1 科目の通信の失敗は、数えて続ける
+				// 中断と、相手に拒まれているときは、そのまま止める。1 科目の失敗は、数えて続ける
 				if (error instanceof Stop && error.message === '中断されました') throw error;
-				fail(error instanceof Error ? error.message : String(error));
+				if (stopsWholeRun(error)) throw error;
+				fail(
+					error instanceof ResponseFailure || error instanceof PortalError
+						? error.message
+						: describeThrownFailure(error).message,
+				);
 			}
 		}
 		return { kind: 'ok', year: deps.academicYear, entries, failedDetails, failedEntries };
 	} catch (error) {
-		const reason = error instanceof Error ? error.message : String(error);
-		return { kind: 'failed', message: `公開シラバスから取得できませんでした: ${reason}` };
+		if (error instanceof ResponseFailure) {
+			return failed(`公開シラバスから取得できませんでした: ${error.message}`, error.failure);
+		}
+		const reason =
+			error instanceof Stop || error instanceof PortalError
+				? error.message
+				: describeThrownFailure(error).message;
+		return failed(`公開シラバスから取得できませんでした: ${reason}`);
 	}
 }
