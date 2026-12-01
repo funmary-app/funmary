@@ -133,6 +133,26 @@ describe('createDiscordBot', () => {
 		]);
 	});
 
+	it('ファイルを添付して送る。文字は UTF-8 のバイト列にする', async () => {
+		const { bot, calls } = setup();
+		await bot.postMessage('5', '失敗しました', [], [{ name: 'log.txt', text: 'ログの行' }]);
+		expect(calls[0]).toEqual([
+			'channels.createMessage',
+			'5',
+			{
+				content: '失敗しました',
+				allowed_mentions: { parse: [], roles: [] },
+				files: [
+					{
+						name: 'log.txt',
+						data: Buffer.from('ログの行', 'utf8'),
+						contentType: 'text/plain; charset=utf-8',
+					},
+				],
+			},
+		]);
+	});
+
 	it('埋め込みを送る。既定ではメンションを効かせない', async () => {
 		const { bot, calls } = setup();
 		const embed = { title: 't', color: 1 };
