@@ -637,10 +637,12 @@ const jobRun = defineCommand({
 		const database = openConfiguredDatabase(config);
 		try {
 			const alerter = createCliAlerter(config, database);
+			const log = createLogger({ level: config.logLevel, format: 'text', mode: 'production' });
 			const jobs = createJobDefinitions({
 				config,
 				database,
 				alert: (alert) => alerter.send(alert),
+				log,
 			});
 			if (!jobs.some((candidate) => candidate.name === args.name)) {
 				console.error(`定期処理 ${args.name} はありません。動かせるのは次のとおりです。`);
@@ -653,7 +655,7 @@ const jobRun = defineCommand({
 			const runner = createJobRunner({
 				jobs,
 				store: createJobRunStore(database),
-				log: createLogger({ level: config.logLevel, format: 'text', mode: 'production' }),
+				log,
 			});
 			const result = await runner.runNow(args.name);
 			const detail = result.message ? `: ${result.message}` : '';

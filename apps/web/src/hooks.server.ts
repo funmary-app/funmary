@@ -212,6 +212,7 @@ export const init: ServerInit = () => {
 		config: result.config,
 		database,
 		alert: (alert) => alerter.send(alert),
+		log: logger,
 	});
 	// 予定のまとめは、利用者の Discord 連携 (Bot が送る) を使う。送る処理の中で getServices を呼ぶ (services はこのあと入れる)
 	if (discordBot) jobs.push(createSendDailyDigestJob(dailyDigestDeps(getServices, discordBot)));
@@ -239,14 +240,17 @@ export const init: ServerInit = () => {
 		jobs,
 		store: jobRunStore,
 		log: logger,
-		// 失敗したら、管理者に知らせる。同じタスクの失敗は、1 時間に 1 回までにまとまる
-		onFinish: async (job, outcome) => {
+		// 失敗したら、その回のログを添付して、管理者に知らせる。同じタスクの失敗は、1 時間に 1 回までにまとまる
+		onFinish: async (job, outcome, { log }) => {
 			if (outcome.status !== 'failed') return;
 			await alerter.send({
 				severity: 'error',
 				title: `定期処理 ${job} が失敗しました`,
 				...(outcome.message && { message: outcome.message }),
 				key: `job:${job}`,
+				...(log.length > 0 && {
+					attachment: { name: `${job}.log`, text: `${log.join('\n')}\n` },
+				}),
 			});
 		},
 	});
