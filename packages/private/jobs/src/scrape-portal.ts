@@ -179,6 +179,7 @@ export function createScrapePortalJob(deps: ScrapePortalDeps): JobDefinition {
 			if (page.kind === 'structure-changed') {
 				return fail(page.message, { title: 'ポータルのログイン画面の形が変わりました' });
 			}
+			if (page.kind === 'failed') return failSource(run, page.message, undefined, page);
 			if (page.kind !== 'ok') return fail(page.message);
 
 			const contentHash = sha256(page.html);

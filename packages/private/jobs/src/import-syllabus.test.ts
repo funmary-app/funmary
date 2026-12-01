@@ -244,7 +244,9 @@ describe('公開シラバスの定期処理', () => {
 	});
 
 	it('取得に失敗したら、失敗を数えて例外にする', async () => {
-		const t = setup({ result: { kind: 'failed', message: '通信できませんでした' } });
+		const t = setup({
+			result: { kind: 'failed', message: '通信できませんでした', blocked: false, retryAfter: null },
+		});
 		await expect(t.job.run(t.context)).rejects.toThrow('通信できませんでした');
 		expect(t.health().consecutiveFailures).toBe(1);
 		expect(t.upserts).toHaveLength(0);

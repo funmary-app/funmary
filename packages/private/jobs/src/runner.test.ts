@@ -220,6 +220,44 @@ describe('onFinish', () => {
 		expect(seen).toEqual([['test-job', 'failed']]);
 	});
 
+	it('その回に出たログを、始まりから結果の 1 行まで渡す。ほかの回のログは混ぜない', async () => {
+		const log = createLogger({
+			level: 'error',
+			format: 'text',
+			mode: 'production',
+			write: () => {},
+			now: fixedNow,
+		});
+		const received: (readonly string[])[] = [];
+		const { store } = memoryStore();
+		const runner = createJobRunner({
+			jobs: [
+				{
+					name: 'scrape-portal',
+					schedule: '0 7 * * *',
+					timeoutMs: 1000,
+					run: ({ log: jobLog }) => {
+						jobLog.debug('GET /Login → 失敗 (10012 ms)');
+						return Promise.reject(new Error('接続できませんでした'));
+					},
+				},
+			],
+			store,
+			log,
+			now: fixedNow,
+			onFinish: (_job, _result, details) => void received.push(details.log),
+		});
+		log.info('関係のないログ');
+		await runner.runNow('scrape-portal');
+		await runner.runNow('scrape-portal');
+		expect(received).toHaveLength(2);
+		expect(received[1]).toEqual([
+			'2026-10-01T00:00:00.000Z INFO [scrape-portal] 始めます',
+			'2026-10-01T00:00:00.000Z DEBUG [scrape-portal] GET /Login → 失敗 (10012 ms)',
+			'2026-10-01T00:00:00.000Z ERROR [scrape-portal] 失敗 (0 ms): 接続できませんでした',
+		]);
+	});
+
 	it('onFinish で例外が出ても、実行の結果は変わらない', async () => {
 		const { runner, runs } = setup(
 			{ run: () => Promise.resolve() },

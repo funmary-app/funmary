@@ -33,14 +33,26 @@ export interface SourceRun {
 	readonly intervalMs: number;
 }
 
-/** 失敗を記録して、例外にする。alertNow があれば、不調になるのを待たずに、すぐ知らせる */
+/** 取得元が、こちらからの接続を拒んでいる疑い (403、429) と、次に試してよい時刻 (Retry-After) */
+export interface RefusedFetch {
+	readonly blocked: boolean;
+	readonly retryAfter: Date | null;
+}
+
+/**
+ * 失敗を記録して、例外にする。alertNow があれば、不調になるのを待たずに、すぐ知らせる。
+ * refused で遮断の疑いを伝えると、間を空けたうえで、すぐ知らせる (不調になるまで待つと、知るのが何日も遅れるため)
+ */
 export async function failSource(
 	run: SourceRun,
 	message: string,
 	alertNow?: { title: string },
+	refused?: RefusedFetch,
 ): Promise<never> {
 	const { health: next, becameUnhealthy } = recordFailure(run.health, run.at, message, {
 		intervalMs: run.intervalMs,
+		notBefore: refused?.retryAfter ?? null,
+		blocked: refused?.blocked ?? false,
 	});
 	run.save(next);
 	if (alertNow) {
@@ -49,6 +61,13 @@ export async function failSource(
 			title: alertNow.title,
 			message,
 			key: `${run.source}:structure`,
+		});
+	} else if (refused?.blocked) {
+		await run.alert({
+			severity: 'error',
+			title: `${run.label}への接続を拒まれています (遮断の可能性)`,
+			message,
+			key: `${run.source}:blocked`,
 		});
 	} else if (becameUnhealthy) {
 		await run.alert({
