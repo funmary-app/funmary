@@ -72,10 +72,12 @@ function setup(
 }
 
 describe('ポータルの定期処理', () => {
-	it('日本時間の 7 時、12 時、18 時に動く', () => {
+	it('日本時間の 7 時、12 時、18 時の前後 15 分のどこかで動く', () => {
 		const { job } = setup();
 		expect(job.name).toBe('scrape-portal');
-		expect(job.schedule).toBe('0 7,12,18 * * *');
+		// 実行の仕組みは、時刻から後ろへだけずらすので、15 分前から 30 分の幅にする
+		expect(job.schedule).toBe('45 6,11,17 * * *');
+		expect(job.jitterMs).toBe(30 * 60 * 1000);
 	});
 
 	it('休講情報を取り込み、変更と取得の成功を記録する', async () => {
