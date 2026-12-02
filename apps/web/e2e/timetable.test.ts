@@ -122,6 +122,36 @@ test.describe('今日と週の時間割', () => {
 		);
 	});
 
+	test('幅が狭いときに 1 日ずつ横に送っても、時限の列と見出しは左に残り、授業名が上に重ならない', async ({
+		page,
+	}) => {
+		await loginAs(page);
+		registerSubject();
+		await page.setViewportSize({ width: 390, height: 800 });
+		await page.goto('/app/week?date=2026-10-07');
+		const third = page.getByRole('rowheader', { name: /^3 限/ });
+		// 月曜から数えて 2 つ目 (火曜) のセルに、科目が入っている
+		const cell = page.getByRole('row').filter({ has: third }).getByRole('cell').nth(1);
+		await expect(cell.getByRole('link')).not.toHaveCount(0);
+
+		// 送っている途中の位置で止め、火曜の列の左端を時限の列の下に入れる
+		const scroller = page.locator('.scroll');
+		const shift = (await cell.boundingBox())!.x - (await third.boundingBox())!.x;
+		await scroller.evaluate((element, by) => {
+			element.style.scrollSnapType = 'none';
+			element.scrollLeft += by;
+		}, shift);
+
+		const topmostIn = (locator: Locator) =>
+			locator.evaluate((element) => {
+				const box = element.getBoundingClientRect();
+				const hit = document.elementFromPoint(box.x + 8, box.y + box.height / 2);
+				return hit !== null && element.contains(hit);
+			});
+		expect(await topmostIn(third)).toBe(true);
+		expect(await topmostIn(page.getByRole('columnheader', { name: '時限' }))).toBe(true);
+	});
+
 	test('週の時間割に、教室変更と補講を文字で出し、補講の仮の教室を示す', async ({ page }) => {
 		await loginAs(page);
 		registerSubject();

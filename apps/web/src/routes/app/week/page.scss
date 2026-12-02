@@ -130,18 +130,19 @@ td {
 	vertical-align: top;
 	text-align: left;
 }
-// 時限の列は、時刻 (09:00-10:30) が 1 行に収まる幅にする
-tbody th {
+// 時限の列は、時刻 (09:00-10:30) が 1 行に収まる幅にし、1 日ずつ横に送っても左に残す。
+// コマのセルは中身を重ねるために position を持ち、時限の列より後に描かれるので、z-index で時限の列を上にする
+tbody th,
+thead th:first-child {
 	width: 6.5rem;
 	position: sticky;
 	left: 0;
-	background: var(--fm-background);
+	z-index: 1;
+}
+tbody th {
 	white-space: nowrap;
 }
-thead th:first-child {
-	width: 6.5rem;
-}
-thead th {
+th {
 	background: var(--fm-background);
 }
 .today {
