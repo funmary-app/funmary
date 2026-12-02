@@ -33,7 +33,7 @@ export interface CalendarDayEvent {
 	readonly summary: string;
 }
 
-/** 利用者が足した予定 (Issue #144)。繰り返しは、展開せずに RRULE のまま書く */
+/** 利用者が足した予定。繰り返しは、展開せずに RRULE のまま書く */
 export interface CalendarUserEvent {
 	/** DB の予定の ID。UID に使う (予定を直しても、UID は変わらない) */
 	readonly id: number;
