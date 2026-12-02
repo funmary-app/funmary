@@ -103,8 +103,7 @@ function hasPendingMigrations(sqlite: BetterSqlite3.Database, migrationsFolder: 
 }
 
 /**
- * Drizzle 1.0 より前に作ったマイグレーションの記録の表か。migrate() は、この表に列を足して作り替えるので、
- * 当てるマイグレーションがなくても DB が変わる
+ * Drizzle 1.0 より前に作ったマイグレーションの記録の表か。migrate() は、この表に列を足して作り替えるので、当てるマイグレーションがなくても DB が変わる
  */
 function hasLegacyMigrationsTable(sqlite: BetterSqlite3.Database): boolean {
 	const columns = sqlite.prepare('PRAGMA table_info(__drizzle_migrations)').all() as {

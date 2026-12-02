@@ -1,5 +1,5 @@
 // 利用者だけに見える、曜日と時限の書き換え (personal_timetable_slots)。
-// 共有の枠 (timetable_slots) はほかの利用者と共有するが、これは本人にしか効かない。
+// 共有の枠 (timetable_slots) はほかの利用者と共有するが、これは本人の時間割にだけ反映される。
 // 「だれでも共有の枠を登録できる」設定を絞っていても、これは常に使える
 import { and, eq } from 'drizzle-orm';
 import type { Database } from './database.ts';

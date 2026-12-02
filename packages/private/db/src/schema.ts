@@ -1,7 +1,6 @@
 // DB のスキーマ。変えたら `pnpm --filter @funmary/db generate` でマイグレーションを作る。
 // マイグレーションは列やテーブルを足す方向だけにし、1 つ前の版のアプリがそのまま動くようにする。
-// 一意の制約は、列の .unique() ではなく、表の後ろの uniqueIndex で書く。Drizzle 1.0 は .unique() を列の制約として扱い、
-// これまでの DB の一意のインデックスと食い違うので、表を作り直すマイグレーションを作ってしまう。
+// 一意の制約は、列の .unique() ではなく、表の後ろの uniqueIndex で書く。Drizzle 1.0 は .unique() を列の制約として扱い、これまでの DB の一意のインデックスと食い違うので、表を作り直すマイグレーションを作ってしまう。
 import { sql } from 'drizzle-orm';
 import {
 	type AnySQLiteColumn,
@@ -844,7 +843,7 @@ export const jobRuns = sqliteTable(
 
 /**
  * 利用者が全体に影響する操作 (シラバスにない授業の公開、情報の変更、削除、授業名の紐づけなど) をしたときの記録。
- * 消せない (管理画面でも削除の口は作らない)。行った人が退会しても、記録は summary の文だけ残す
+ * 消せない (管理画面でも削除の操作は作らない)。行った人が退会しても、記録は summary の文だけ残す
  */
 export const auditLogEntries = sqliteTable(
 	'audit_log_entries',

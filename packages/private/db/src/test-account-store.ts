@@ -10,7 +10,7 @@ import {
 	users,
 } from './schema.ts';
 
-/** 管理者 1 人が持てる数。この口で、ログインできるアカウントが際限なく増えないようにする */
+/** 管理者 1 人が持てる数。この上限で、ログインできるアカウントが際限なく増えないようにする */
 export const MAX_TEST_ACCOUNTS_PER_ADMIN = 5;
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
