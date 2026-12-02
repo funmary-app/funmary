@@ -5,7 +5,6 @@ import { describeThrownFailure } from '../net/failure.ts';
 import desktopUserAgents from 'top-user-agents/desktop';
 import * as v from 'valibot';
 
-/** 作者の判断で、一般的なブラウザのものに合わせる */
 const USER_AGENT = desktopUserAgents[0]!;
 const TIMEOUT_MS = 15_000;
 

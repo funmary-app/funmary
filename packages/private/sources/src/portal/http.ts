@@ -7,7 +7,7 @@ import desktopUserAgents from 'top-user-agents/desktop';
 
 export const PORTAL_ORIGIN = 'https://students.fun.ac.jp';
 
-/** 作者の判断で、一般的なブラウザのものに合わせる。人気順のリストの先頭 (最も多いデスクトップのもの) を使う */
+/** 人気順のリストの先頭 (最も多いデスクトップのもの) */
 const USER_AGENT = desktopUserAgents[0]!;
 
 const TIMEOUT_MS = 15_000;
