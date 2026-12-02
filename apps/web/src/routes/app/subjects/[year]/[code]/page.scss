@@ -1,6 +1,5 @@
 // 科目の画面のスタイル。+page.svelte の <style> から @use で読む (長いので分けている)
 @use 'mixins';
-@use 'touch';
 
 .note {
 	color: var(--fm-text-muted);
@@ -83,10 +82,6 @@
 	}
 }
 
-summary {
-	@include touch.summary;
-}
-
 dl {
 	display: grid;
 	grid-template-columns: max-content 1fr;
@@ -117,17 +112,7 @@ dd ul {
 	margin: 0.25rem 0 0.75rem;
 	white-space: pre-line;
 }
-summary {
-	min-height: 48px;
-	display: flex;
-	align-items: center;
-	cursor: pointer;
-	font-weight: bold;
-}
-summary::before {
-	content: '▸';
-	margin-right: 0.5rem;
-}
-details[open] > summary::before {
-	content: '▾';
+// シラバスの各項目の名前は、項目の見出しとして太くする
+.syllabus-section > summary {
+	font-weight: 700;
 }

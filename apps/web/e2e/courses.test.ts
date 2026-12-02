@@ -98,6 +98,13 @@ test.describe('履修科目の登録', () => {
 
 	const loginAs = (page: Page) => signInAs(page, `${sub}@fun.ac.jp`);
 
+	test('畳んだ欄の見出しは、1 行でも指で押せる高さがある', async ({ page }) => {
+		await loginAs(page);
+		await page.goto('/app/courses');
+		const summary = page.getByText('公開シラバスに載っていない授業を登録する', { exact: true });
+		expect((await summary.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+	});
+
 	test('科目を探して登録し、曜日と時限を足し、登録を取り消せる', async ({ page }) => {
 		await loginAs(page);
 		await page

@@ -58,11 +58,6 @@
 {/if}
 
 <style lang="scss">
-	@use 'touch';
-
-	summary {
-		@include touch.summary;
-	}
 	summary h2 {
 		display: inline;
 		font-size: 1rem;

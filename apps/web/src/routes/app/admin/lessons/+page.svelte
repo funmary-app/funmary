@@ -191,14 +191,10 @@
 	@use 'mixins';
 	@use 'surfaces';
 	@use 'text';
-	@use 'touch';
 
 	.lessons {
 		padding: 0;
 		list-style: none;
-	}
-	summary {
-		@include touch.summary;
 	}
 	.create {
 		display: flex;

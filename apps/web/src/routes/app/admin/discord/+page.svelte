@@ -264,7 +264,6 @@
 	@use 'mixins';
 	@use 'surfaces';
 	@use 'text';
-	@use 'touch';
 
 	section {
 		margin-top: 2rem;
@@ -289,9 +288,6 @@
 	}
 	.meta {
 		@include text.muted;
-	}
-	summary {
-		@include touch.summary;
 	}
 	.replace {
 		display: flex;

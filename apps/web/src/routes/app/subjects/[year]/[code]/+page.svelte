@@ -315,7 +315,7 @@
 			<p>シラバスの内容は、まだ取り込まれていません。</p>
 		{:else}
 			{#each data.subject.syllabus as [label, text] (label)}
-				<details open={text.length <= LONG_SECTION}>
+				<details class="syllabus-section" open={text.length <= LONG_SECTION}>
 					<summary>{label}</summary>
 					<p class="section">{text}</p>
 				</details>
