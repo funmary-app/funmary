@@ -1,4 +1,4 @@
-// 予定のまとめ (#207) を、Discord と連携した利用者に送る定期処理。
+// 予定のまとめを、Discord と連携した利用者に送る定期処理。
 // 5 分ごとに動き、利用者が選んだ時刻になった人にだけ送る。送る時刻を逃しても、少しの間なら遅れて送る (@funmary/core の dueDailyDigest)。
 import {
 	dueDailyDigest,
