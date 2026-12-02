@@ -340,6 +340,7 @@
 </div>
 
 <style lang="scss">
+	@use 'text';
 	@use 'touch';
 
 	section {
@@ -403,7 +404,10 @@
 		font-weight: 700;
 	}
 
-	.description,
+	.description {
+		@include text.muted;
+	}
+
 	.description.attention {
 		color: var(--fm-primary);
 		font-weight: 700;
