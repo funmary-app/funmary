@@ -42,7 +42,6 @@
 		display: flex;
 		width: 100%;
 		align-items: center;
-		gap: 0.25rem;
 		min-width: 0;
 	}
 	/* 伏せても表示しても、欄の幅は変えない (長いときは末尾を省く) */
