@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// funmary コマンドの入口。本物の端末、環境変数、設定の置き場所、通信を、cli.ts に渡す。
+// funmary コマンドのエントリーポイント。本物の端末、環境変数、設定の置き場所、通信を、cli.ts に渡す。
 import { createFunmaryClient } from '@funmary/client';
 import { runStdioServer } from '@funmary/mcp';
 import { readFileSync } from 'node:fs';

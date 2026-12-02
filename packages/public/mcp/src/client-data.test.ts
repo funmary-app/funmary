@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { createClientData } from './client-data.ts';
 import { FunmaryToolFailure } from './data.ts';
 
-/** 使う口だけを、偽物にする。使わない口を呼んだら、テストが落ちる */
+/** 使うメソッドだけを、偽物にする。使わないメソッドを呼んだら、テストが落ちる */
 function fakeClient(overrides: Record<string, unknown> = {}) {
 	return {
 		subjects: {

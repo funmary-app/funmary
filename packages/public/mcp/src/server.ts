@@ -9,7 +9,7 @@ import {
 	type ToolOutput,
 } from './tools.ts';
 
-/** registerTool の型は、引数の形ごとに細かく分かれているので、ここで使う分だけの口にそろえる */
+/** registerTool の型は、引数の形ごとに細かく分かれているので、ここで使う分だけの型にそろえる */
 interface RegistrableServer {
 	registerTool(
 		name: string,
