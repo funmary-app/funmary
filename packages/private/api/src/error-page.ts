@@ -1,4 +1,4 @@
-// Hono の口のエラーの画面。ブラウザから開かれたときだけ、画面のエラー (apps/web の +error.svelte) と同じく、状態の番号の猫 (http.cat) を出す。カレンダーアプリなどには、今までどおり文字だけを返す。
+// Hono のエンドポイントのエラーの画面。ブラウザから開かれたときだけ、画面のエラー (apps/web の +error.svelte) と同じく、状態の番号の猫 (http.cat) を出す。カレンダーアプリなどには、今までどおり文字だけを返す。
 // 見た目は apps/web/src/error.html とそろえる
 import type { Context } from 'hono';
 

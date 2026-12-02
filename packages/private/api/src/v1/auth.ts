@@ -17,7 +17,7 @@ export interface V1AuthVariables {
 
 export interface V1AuthDeps {
 	readonly accessTokens: Pick<AccessTokenStore, 'findOwner' | 'markUsed'>;
-	/** あれば、持ち主がこの版の利用規約に同意するまで、どの口も 403 を返す */
+	/** あれば、持ち主がこの版の利用規約に同意するまで、どのエンドポイントも 403 を返す */
 	readonly termsGate?: TermsGate | undefined;
 }
 

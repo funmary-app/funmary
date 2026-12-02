@@ -1,4 +1,4 @@
-// MCP の認可 (OAuth 2.1) の口のうち、画面を持たないもの: 発見用の情報、クライアントの動的登録、トークンの発行。
+// MCP の認可 (OAuth 2.1) のエンドポイントのうち、画面を持たないもの: 発見用の情報、クライアントの動的登録、トークンの発行。
 // 同意画面 (/oauth/authorize) は、ログインの Cookie を使うので、SvelteKit 側にある。
 // claude.ai などのコネクタは、この流れでしか認証できない。個人用のアクセストークンは、そのまま使える。
 import { createHash, timingSafeEqual } from 'node:crypto';
@@ -62,7 +62,7 @@ export function createOAuthRoutes(deps: OAuthRoutesDeps): Hono {
 	const origin = deps.origin.replace(/\/$/, '');
 	const resource = `${origin}/mcp`;
 
-	// 外から誰でも呼べる口なので、全体で回数を絞る (ログインのような個人を特定する鍵がない)
+	// 外から誰でも呼べるエンドポイントなので、全体で回数を絞る (ログインのような個人を特定する鍵がない)
 	const globalLimit = (limit: number) =>
 		rateLimiter({
 			windowMs: 60 * 1000,

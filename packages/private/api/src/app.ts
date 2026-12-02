@@ -1,4 +1,4 @@
-// 機械向けの口。SvelteKit のフックから、決まったパスだけがここに渡される。
+// 機械向けのエンドポイント。SvelteKit のフックから、決まったパスだけがここに渡される。
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import { createAuthRoutes, type AuthRoutesDeps } from './auth-routes.ts';
@@ -17,17 +17,17 @@ import { createV1Routes, type V1RoutesDeps } from './v1/routes.ts';
 export interface ApiDeps {
 	/** 処理の途中で例外が出たときに呼ぶ。画面には内部の情報を出さず、ここで記録する */
 	readonly onError?: (error: Error, path: string) => void;
-	/** ログインとログアウト。ないときは、その口を開けない */
+	/** ログインとログアウト。ないときは、そのエンドポイントを作らない */
 	readonly auth?: AuthRoutesDeps;
-	/** カレンダー購読の ICS。ないときは、その口を開けない */
+	/** カレンダー購読の ICS。ないときは、そのエンドポイントを作らない */
 	readonly calendar?: CalendarRoutesDeps;
-	/** 通知のフィード (RSS、Atom、JSON Feed)。ないときは、その口を開けない */
+	/** 通知のフィード (RSS、Atom、JSON Feed)。ないときは、そのエンドポイントを作らない */
 	readonly feed?: FeedRoutesDeps;
-	/** 公開 API (/api/v1)。ないときは、その口を開けない */
+	/** 公開 API (/api/v1)。ないときは、そのエンドポイントを作らない */
 	readonly v1?: V1RoutesDeps;
-	/** MCP サーバー (/mcp)。ないときは、その口を開けない */
+	/** MCP サーバー (/mcp)。ないときは、そのエンドポイントを作らない */
 	readonly mcp?: McpRoutesDeps;
-	/** MCP の認可 (OAuth 2.1)。ないときは、その口を開けない */
+	/** MCP の認可 (OAuth 2.1)。ないときは、そのエンドポイントを作らない */
 	readonly oauth?: OAuthRoutesDeps;
 	/** Discord のスラッシュコマンドの設定。省略するとエンドポイントを登録しない */
 	readonly discordInteractions?: DiscordInteractionsDeps;
