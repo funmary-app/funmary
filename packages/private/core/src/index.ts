@@ -33,6 +33,7 @@ export {
 	recordFailure,
 	recordSuccess,
 	shouldAttempt,
+	type FailureOptions,
 	type IntervalOptions,
 	type SourceHealth,
 } from './source-health.ts';

@@ -67,27 +67,36 @@ export function recordSuccess(
 	};
 }
 
+export interface FailureOptions extends IntervalOptions {
+	/** 相手が指定した、次に試してよい時刻 (Retry-After)。ふつうの間隔より遅ければ、こちらに従う */
+	readonly notBefore?: Date | null;
+	/** 403 や 429 など、遮断の疑いがある失敗。失敗の回数によらず、上限の間隔を空ける */
+	readonly blocked?: boolean;
+}
+
 export function recordFailure(
 	health: SourceHealth,
 	now: Date,
 	error: string,
-	options: IntervalOptions,
+	options: FailureOptions,
 ): { readonly health: SourceHealth; readonly becameUnhealthy: boolean } {
 	const consecutiveFailures = health.consecutiveFailures + 1;
-	const delayMs =
-		consecutiveFailures < UNHEALTHY_AFTER
+	const backoffMs = options.blocked
+		? MAX_BACKOFF_MS
+		: consecutiveFailures < UNHEALTHY_AFTER
 			? (options.retryMs ?? options.intervalMs)
 			: // 3 回目は 2 倍、4 回目は 4 倍と倍々にし、上限で止める
 				Math.min(
 					options.intervalMs * 2 ** (consecutiveFailures - UNHEALTHY_AFTER + 1),
 					MAX_BACKOFF_MS,
 				);
+	const nextAttemptAt = Math.max(now.getTime() + backoffMs, options.notBefore?.getTime() ?? 0);
 	return {
 		health: {
 			...health,
 			lastAttemptAt: now,
 			consecutiveFailures,
-			nextAttemptAt: new Date(now.getTime() + delayMs),
+			nextAttemptAt: new Date(nextAttemptAt),
 			lastError: error.slice(0, MAX_ERROR_LENGTH),
 		},
 		// 不調になった、その 1 回だけ true にする。管理者への知らせを 1 回にするため

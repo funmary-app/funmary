@@ -2,6 +2,7 @@
 // 手元の開発 (端末) では consola の標準の表示を使い、本番では 1 行 1 件の素の文字列か JSON にする。
 // どちらも、出力の前に redact で秘密の値を伏せる。
 import { createConsola, type ConsolaInstance, type ConsolaReporter } from 'consola';
+import { appendCollectedLog } from './collect.ts';
 import { redact } from './redact.ts';
 
 export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
@@ -69,19 +70,25 @@ function productionReporter(options: LoggerOptions): ConsolaReporter {
 	};
 }
 
-function wrap(instance: ConsolaInstance): Logger {
+function wrap(instance: ConsolaInstance, now: () => Date, tag: string | undefined): Logger {
 	const emit =
 		(type: LogLevel) =>
 		(...args: unknown[]) => {
 			// 伏せるのは、consola に渡す前の 1 か所だけ
-			instance[type](redact(args.map(stringify).join(' ')));
+			const message = redact(args.map(stringify).join(' '));
+			appendCollectedLog(now(), type, tag, message);
+			instance[type](message);
 		};
 	return {
 		debug: emit('debug'),
 		info: emit('info'),
 		warn: emit('warn'),
 		error: emit('error'),
-		withTag: (tag) => wrap(instance.withTag(redact(tag))),
+		withTag: (next) => {
+			const safe = redact(next);
+			// consola と同じく、重ねたタグは : でつなぐ
+			return wrap(instance.withTag(safe), now, tag ? `${tag}:${safe}` : safe);
+		},
 	};
 }
 
@@ -90,5 +97,5 @@ export function createLogger(options: LoggerOptions): Logger {
 		level: CONSOLA_LEVEL[options.level],
 		...(options.mode === 'production' && { reporters: [productionReporter(options)] }),
 	});
-	return wrap(instance);
+	return wrap(instance, options.now ?? (() => new Date()), undefined);
 }

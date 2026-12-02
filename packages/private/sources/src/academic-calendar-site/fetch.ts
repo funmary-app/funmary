@@ -4,6 +4,7 @@
 import { fromHtml } from 'hast-util-from-html';
 import { selectAll } from 'hast-util-select';
 import { toText } from 'hast-util-to-text';
+import { describeResponseFailure, describeThrownFailure } from '../net/failure.ts';
 import { readHtml } from '../portal/http.ts';
 
 export const ACADEMIC_INFO_URL = 'https://www.fun.ac.jp/about/univ-academic/';
@@ -58,7 +59,7 @@ export async function fetchAcademicCalendarPdf(
 		if (!page.ok) {
 			return {
 				kind: 'failed',
-				message: `教育に関する情報のページが HTTP ${page.status} を返しました`,
+				message: `教育に関する情報のページを取得できませんでした: ${describeResponseFailure(page, new Date()).message}`,
 			};
 		}
 		const [latest] = findAcademicCalendarLinks(await readHtml(page));
@@ -70,7 +71,10 @@ export async function fetchAcademicCalendarPdf(
 		}
 		const response = await deps.fetch(latest.url, init);
 		if (!response.ok) {
-			return { kind: 'failed', message: `学年暦の PDF が HTTP ${response.status} を返しました` };
+			return {
+				kind: 'failed',
+				message: `学年暦の PDF を取得できませんでした: ${describeResponseFailure(response, new Date()).message}`,
+			};
 		}
 		const bytes = new Uint8Array(await response.arrayBuffer());
 		if (bytes.byteLength > MAX_PDF_BYTES) {
@@ -81,7 +85,9 @@ export async function fetchAcademicCalendarPdf(
 		}
 		return { kind: 'ok', year: latest.year, url: latest.url, bytes };
 	} catch (error) {
-		const reason = error instanceof Error ? error.message : String(error);
-		return { kind: 'failed', message: `学年暦の PDF を取得できませんでした: ${reason}` };
+		return {
+			kind: 'failed',
+			message: `学年暦の PDF を取得できませんでした: ${describeThrownFailure(error).message}`,
+		};
 	}
 }

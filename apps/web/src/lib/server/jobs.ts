@@ -26,6 +26,7 @@ import {
 	createSyncBusJob,
 	type JobDefinition,
 } from '@funmary/jobs';
+import type { Logger } from '@funmary/log';
 import type { AdminAlert } from '@funmary/notify';
 import {
 	fetchAcademicCalendarPdf,
@@ -63,10 +64,16 @@ export interface JobFactoryDeps {
 	readonly config: Config;
 	readonly database: Database;
 	readonly alert: (alert: AdminAlert) => Promise<unknown>;
+	readonly log: Logger;
 }
 
 /** 予定のまとめ (サーバーの services が要る) を除いた、定期処理の一覧 */
-export function createJobDefinitions({ config, database, alert }: JobFactoryDeps): JobDefinition[] {
+export function createJobDefinitions({
+	config,
+	database,
+	alert,
+	log,
+}: JobFactoryDeps): JobDefinition[] {
 	const jobs: JobDefinition[] = [];
 	const changeStore = createClassChangeStore(database);
 	const unmatchedStore = createUnmatchedLessonStore(database);
@@ -181,6 +188,8 @@ export function createJobDefinitions({ config, database, alert }: JobFactoryDeps
 						credentials: portal,
 						lastAttemptAt,
 						now: new Date(),
+						// どの段階で止まったか、どれだけかかったかを、失敗の知らせの添付から読めるようにする
+						trace: (line) => log.withTag('portal').info(line),
 					}),
 				disabledSources: config.sourcesDisabled,
 				health: createSourceHealthStore(database),

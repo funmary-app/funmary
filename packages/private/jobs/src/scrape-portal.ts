@@ -145,11 +145,11 @@ export function createScrapePortalJob(deps: ScrapePortalDeps): JobDefinition {
 		deps.matching ? matchPending(deps.matching, deps.alert, at) : Promise.resolve('');
 	return {
 		name: 'scrape-portal',
-		// 日本時間の 7 時、12 時、18 時
-		schedule: '0 7,12,18 * * *',
+		// 日本時間の 7 時、12 時、18 時の前後 15 分のどこかで動かし、毎日同じ時刻の接続に見えないようにする。
+		// ゆらぎは時刻から後ろへだけ入るので、15 分前から 30 分の幅にする
+		schedule: '45 6,11,17 * * *',
 		timeoutMs: 2 * 60 * 1000,
-		// 時刻ぴったりに集中しないよう、最大 5 分ずらす
-		jitterMs: 5 * 60 * 1000,
+		jitterMs: 30 * 60 * 1000,
 		async run({ now, log }) {
 			const at = now();
 			if (isSourceDisabled(deps.disabledSources, PORTAL_SOURCE)) {
@@ -179,6 +179,7 @@ export function createScrapePortalJob(deps: ScrapePortalDeps): JobDefinition {
 			if (page.kind === 'structure-changed') {
 				return fail(page.message, { title: 'ポータルのログイン画面の形が変わりました' });
 			}
+			if (page.kind === 'failed') return failSource(run, page.message, undefined, page);
 			if (page.kind !== 'ok') return fail(page.message);
 
 			const contentHash = sha256(page.html);

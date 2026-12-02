@@ -109,6 +109,33 @@ describe('recordFailure', () => {
 		expect(gaps).toEqual([2, 4, 6, 6, 6, 6]);
 	});
 
+	it('相手が指定した時刻 (Retry-After) があれば、それより前には試さない', () => {
+		const later = recordFailure(INITIAL_SOURCE_HEALTH, at('2026-09-26T00:00:00Z'), 'HTTP 503', {
+			...options,
+			notBefore: at('2026-09-26T03:00:00Z'),
+		});
+		expect(later.health.nextAttemptAt).toEqual(at('2026-09-26T03:00:00Z'));
+		// ふつうの間隔のほうが遅ければ、ふつうの間隔に従う
+		const earlier = recordFailure(INITIAL_SOURCE_HEALTH, at('2026-09-26T00:00:00Z'), 'HTTP 503', {
+			...options,
+			notBefore: at('2026-09-26T00:10:00Z'),
+		});
+		expect(earlier.health.nextAttemptAt).toEqual(at('2026-09-26T01:00:00Z'));
+	});
+
+	it('遮断の疑いがあれば、1 回目の失敗から上限の 6 時間を空ける', () => {
+		const { health } = recordFailure(
+			INITIAL_SOURCE_HEALTH,
+			at('2026-09-26T00:00:00Z'),
+			'HTTP 403',
+			{
+				...options,
+				blocked: true,
+			},
+		);
+		expect(health.nextAttemptAt).toEqual(at('2026-09-26T06:00:00Z'));
+	});
+
 	it('エラーの文が長ければ切り詰める', () => {
 		const { health } = recordFailure(
 			INITIAL_SOURCE_HEALTH,

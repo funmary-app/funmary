@@ -1,7 +1,7 @@
 // 定期処理の実行の仕組み。同じプロセスの中で croner が起動する。
 // 守ること: 同じタスクは同時に 1 つだけ、タスクごとに締め切りを設ける、取得の時刻にゆらぎを入れる、1 つの失敗をほかのタスクや画面に波及させない、停止するときは実行中の処理を待つ。
 // 記録先は JobRunStore として受け取る (実際の保存は @funmary/db)。時刻、乱数、待ちは差し替えられる。
-import type { Logger } from '@funmary/log';
+import { collectLogs, type Logger } from '@funmary/log';
 import { Cron } from 'croner';
 
 export type JobStatus = 'running' | 'succeeded' | 'failed' | 'skipped';
@@ -63,8 +63,15 @@ export interface JobRunnerOptions {
 	readonly now?: () => Date;
 	readonly random?: () => number;
 	readonly sleep?: (ms: number) => Promise<void>;
-	/** 処理が終わるたびに呼ぶ (管理者への知らせなどに使う)。ここで例外が出ても、実行の結果には影響しない */
-	readonly onFinish?: (job: string, result: JobResult) => void | Promise<void>;
+	/**
+	 * 処理が終わるたびに呼ぶ (管理者への知らせなどに使う)。ここで例外が出ても、実行の結果には影響しない。
+	 * details.log は、その回に出たログ (debug を含み、秘密の値は伏せたもの)
+	 */
+	readonly onFinish?: (
+		job: string,
+		result: JobResult,
+		details: { readonly log: readonly string[] },
+	) => void | Promise<void>;
 }
 
 export interface JobRunner {
@@ -125,59 +132,63 @@ export function createJobRunner(options: JobRunnerOptions): JobRunner {
 		const controller = new AbortController();
 		const startedAt = now();
 		const id = job.quietWhenIdle ? null : store.start(name, startedAt);
-		if (!job.quietWhenIdle) tagged.info('始めます');
 
-		const work = (async (): Promise<JobResult> => {
-			const timer = setTimeout(
-				() => controller.abort(new Error(`締め切り (${job.timeoutMs} ms) を過ぎました`)),
-				job.timeoutMs,
-			);
-			try {
-				// 締め切りに気づかない処理でも、締め切りで抜けられるように、中断と競わせる
-				const aborted = new Promise<never>((_resolve, reject) => {
-					controller.signal.addEventListener(
-						'abort',
-						() => reject(toError(controller.signal.reason)),
-						{
-							once: true,
-						},
-					);
-				});
-				const outcome = await Promise.race([
-					job.run({ signal: controller.signal, now, log: tagged, manual }),
-					aborted,
-				]);
-				return { status: 'succeeded', message: typeof outcome === 'string' ? outcome : null };
-			} catch (error) {
-				return {
-					status: 'failed',
-					message: error instanceof Error ? error.message : String(error),
-				};
-			} finally {
-				clearTimeout(timer);
+		// running に入れるまでに await を挟まない (同じタスクを重ねて動かさないため)。collectLogs は run をすぐに呼ぶ
+		const { result, lines } = await collectLogs(async () => {
+			if (!job.quietWhenIdle) tagged.info('始めます');
+			const work = (async (): Promise<JobResult> => {
+				const timer = setTimeout(
+					() => controller.abort(new Error(`締め切り (${job.timeoutMs} ms) を過ぎました`)),
+					job.timeoutMs,
+				);
+				try {
+					// 締め切りに気づかない処理でも、締め切りで抜けられるように、中断と競わせる
+					const aborted = new Promise<never>((_resolve, reject) => {
+						controller.signal.addEventListener(
+							'abort',
+							() => reject(toError(controller.signal.reason)),
+							{
+								once: true,
+							},
+						);
+					});
+					const outcome = await Promise.race([
+						job.run({ signal: controller.signal, now, log: tagged, manual }),
+						aborted,
+					]);
+					return { status: 'succeeded', message: typeof outcome === 'string' ? outcome : null };
+				} catch (error) {
+					return {
+						status: 'failed',
+						message: error instanceof Error ? error.message : String(error),
+					};
+				} finally {
+					clearTimeout(timer);
+				}
+			})();
+
+			running.set(name, { done: work, controller });
+			const finished = await work;
+			running.delete(name);
+			const idle = finished.status === 'succeeded' && finished.message === null;
+			if (id !== null) store.finish(id, finished.status, finished.message, now());
+			else if (!idle)
+				store.finish(store.start(name, startedAt), finished.status, finished.message, now());
+			const took = now().getTime() - startedAt.getTime();
+			if (job.quietWhenIdle && idle) return finished;
+			if (finished.status === 'succeeded') {
+				tagged.info(`成功 (${took} ms)${finished.message ? `: ${finished.message}` : ''}`);
+			} else {
+				tagged.error(`失敗 (${took} ms): ${finished.message ?? ''}`);
 			}
-		})();
-
-		running.set(name, { done: work, controller });
-		const result = await work;
-		running.delete(name);
-		const idle = result.status === 'succeeded' && result.message === null;
-		if (id !== null) store.finish(id, result.status, result.message, now());
-		else if (!idle)
-			store.finish(store.start(name, startedAt), result.status, result.message, now());
+			return finished;
+		});
 		try {
-			await options.onFinish?.(name, result);
+			await options.onFinish?.(name, result, { log: lines });
 		} catch (error) {
 			tagged.error(
 				`onFinish で例外が出ました: ${error instanceof Error ? error.message : String(error)}`,
 			);
-		}
-		const took = now().getTime() - startedAt.getTime();
-		if (job.quietWhenIdle && idle) return result;
-		if (result.status === 'succeeded') {
-			tagged.info(`成功 (${took} ms)${result.message ? `: ${result.message}` : ''}`);
-		} else {
-			tagged.error(`失敗 (${took} ms): ${result.message ?? ''}`);
 		}
 		return result;
 	}

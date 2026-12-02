@@ -1,5 +1,6 @@
 // 学生ポータル (students.fun.ac.jp) との通信の共通の部品。ログインが要るページ (Pt/CSLecture) と、公開シラバス (Lesson/*) のどちらも、これを通す。
 // 守ること: Cookie を引き継ぐ、リダイレクトは自分でたどってポータルのホスト以外へは行かない、応答の大きさに上限を設ける、HTML 以外は捨てる。
+// ヘッダーは、ブラウザが画面を開くときと同じ組にそろえる。User-Agent だけがブラウザで、ほかが機械の既定のままだと、機械の通信として弾かれやすいため。
 import type { ReadableStreamReadResult } from 'node:stream/web';
 import { CookieJar } from 'tough-cookie';
 import desktopUserAgents from 'top-user-agents/desktop';
@@ -15,13 +16,19 @@ const MAX_REDIRECTS = 5;
 
 export type PortalFetch = (url: string, init?: RequestInit) => Promise<Response>;
 
-class PortalError extends Error {}
+/** ポータルの応答が、読める形でなかった。通信の失敗とは分けて、理由をそのまま伝える */
+export class PortalError extends Error {}
+
+/** ブラウザ (Chrome と Firefox) が、画面の移動で送る Accept と Accept-Language */
+const NAVIGATION_ACCEPT =
+	'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8';
+const ACCEPT_LANGUAGE = 'ja,en-US;q=0.9,en;q=0.8';
 
 /** 応答の本文を、大きさの上限を守って文字にする。文字コードは Content-Type と meta charset から決める */
 export async function readHtml(response: Response): Promise<string> {
 	const contentType = response.headers.get('Content-Type') ?? '';
 	if (!/^text\/html\b/i.test(contentType)) {
-		throw new PortalError('HTML ではない応答が返りました');
+		throw new PortalError(`HTML ではない応答が返りました (Content-Type: ${contentType || 'なし'})`);
 	}
 	const reader = response.body?.getReader();
 	if (!reader) return '';
@@ -63,9 +70,16 @@ export interface PortalSession {
 	): Promise<Response>;
 }
 
-/** 1 回の取得のための、Cookie の入れ物を持った通信 */
-export function createPortalSession(fetchFn: PortalFetch): PortalSession {
+/**
+ * 1 回の取得のための、Cookie の入れ物を持った通信。
+ * trace を渡すと、リクエストごとに「GET /Login → 200 (120 ms)」の 1 行を渡す。Cookie と問い合わせの文字列は載せない
+ */
+export function createPortalSession(
+	fetchFn: PortalFetch,
+	trace?: (line: string) => void,
+): PortalSession {
 	const jar = new CookieJar();
+	let previousUrl: string | null = null;
 	return {
 		async request(url, init = {}) {
 			let current = url;
@@ -75,17 +89,37 @@ export function createPortalSession(fetchFn: PortalFetch): PortalSession {
 				if (new URL(current).origin !== PORTAL_ORIGIN) {
 					throw new PortalError('ポータル以外のホストへの移動には、従いません');
 				}
-				const headers = new Headers({ 'User-Agent': USER_AGENT, Accept: 'text/html' });
+				const headers = new Headers({
+					'User-Agent': USER_AGENT,
+					Accept: NAVIGATION_ACCEPT,
+					'Accept-Language': ACCEPT_LANGUAGE,
+					'Upgrade-Insecure-Requests': '1',
+					'Sec-Fetch-Dest': 'document',
+					'Sec-Fetch-Mode': 'navigate',
+					// 最初の 1 回は、ブックマークから開いたときと同じく、どこからも来ていない
+					'Sec-Fetch-Site': previousUrl === null ? 'none' : 'same-origin',
+					'Sec-Fetch-User': '?1',
+				});
+				if (previousUrl !== null) headers.set('Referer', previousUrl);
+				if (method === 'POST') headers.set('Origin', PORTAL_ORIGIN);
 				const cookie = await jar.getCookieString(current);
 				if (cookie) headers.set('Cookie', cookie);
 				if (body !== undefined) headers.set('Content-Type', 'application/x-www-form-urlencoded');
+				const label = `${method} ${new URL(current).pathname}`;
+				const startedAt = performance.now();
+				const elapsed = () => Math.round(performance.now() - startedAt);
 				const response = await fetchFn(current, {
 					method,
 					headers,
 					redirect: 'manual',
 					signal: AbortSignal.timeout(TIMEOUT_MS),
 					...(body !== undefined && { body }),
+				}).catch((error: unknown) => {
+					trace?.(`${label} → 失敗 (${elapsed()} ms)`);
+					throw error;
 				});
+				trace?.(`${label} → ${response.status} (${elapsed()} ms)`);
+				previousUrl = current;
 				for (const setCookie of response.headers.getSetCookie()) {
 					await jar.setCookie(setCookie, current, { ignoreError: true });
 				}

@@ -131,7 +131,7 @@ export function createImportSyllabusJob(deps: ImportSyllabusDeps): JobDefinition
 			if (result.kind === 'structure-changed') {
 				return failSource(run, result.message, { title: '公開シラバスの画面の形が変わりました' });
 			}
-			if (result.kind === 'failed') return failSource(run, result.message);
+			if (result.kind === 'failed') return failSource(run, result.message, undefined, result);
 
 			let saved = 0;
 			let fetchedDetails = 0;

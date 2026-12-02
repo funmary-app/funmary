@@ -44,6 +44,12 @@ export interface DiscordEmbed {
 	readonly timestamp?: string;
 }
 
+/** メッセージに添付するテキストのファイル */
+export interface DiscordTextFile {
+	readonly name: string;
+	readonly text: string;
+}
+
 export interface PermissionOverwrite {
 	/** ロールか、メンバー (ユーザー) の ID */
 	readonly id: string;
@@ -70,8 +76,13 @@ export interface DiscordBot {
 	addMemberRole(userId: string, roleId: string): Promise<void>;
 	/** メンバーからロールを外す */
 	removeMemberRole(userId: string, roleId: string): Promise<void>;
-	/** メンションが効くのは、mentionRoles に挙げたロールだけにする */
-	postMessage(channelId: string, content: string, mentionRoles?: readonly string[]): Promise<void>;
+	/** メンションが効くのは、mentionRoles に挙げたロールだけにする。files はテキストのファイルとして添付する */
+	postMessage(
+		channelId: string,
+		content: string,
+		mentionRoles?: readonly string[],
+		files?: readonly DiscordTextFile[],
+	): Promise<void>;
 	/** 埋め込みのメッセージを送る。mentionUserId を渡すと、その利用者だけにメンションする (既定は効かせない) */
 	postEmbed(channelId: string, embed: DiscordEmbed, mentionUserId?: string): Promise<void>;
 	/** 利用者との DM チャンネルを開く。相手が DM を拒否していれば 403 の DiscordApiError */
@@ -195,11 +206,18 @@ export function createDiscordBot(options: DiscordBotOptions): DiscordBot {
 			guarded(() => api.guilds.addRoleToMember(guildId, userId, roleId)),
 		removeMemberRole: (userId, roleId) =>
 			guarded(() => api.guilds.removeRoleFromMember(guildId, userId, roleId)),
-		postMessage: (channelId, content, mentionRoles = []) =>
+		postMessage: (channelId, content, mentionRoles = [], files = []) =>
 			guarded(async () => {
 				await api.channels.createMessage(channelId, {
 					content,
 					allowed_mentions: { parse: [], roles: [...mentionRoles] },
+					...(files.length > 0 && {
+						files: files.map((file) => ({
+							name: file.name,
+							data: Buffer.from(file.text, 'utf8'),
+							contentType: 'text/plain; charset=utf-8',
+						})),
+					}),
 				});
 			}),
 		postEmbed: (channelId, embed, mentionUserId) =>

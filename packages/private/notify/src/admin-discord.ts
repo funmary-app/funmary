@@ -1,6 +1,6 @@
 // 管理用の通知を、Bot でチャンネルに送る部品。通知の種類からチャンネルを選び、必要なときだけロールにメンションする。
 import type { AdminAlertSeverity } from './admin-alert.ts';
-import type { DiscordBot } from './discord-bot.ts';
+import type { DiscordBot, DiscordTextFile } from './discord-bot.ts';
 import type { AdminChannel, AdminRole, DiscordLayout } from './discord-layout.ts';
 
 /** 通知の種類が決まっていないときの種類。error は errors、それ以外は sources */
@@ -21,7 +21,12 @@ export function rolesToMention(channel: AdminChannel, severity: AdminAlertSeveri
 
 export interface AdminDiscordSink {
 	/** 送れたら true。チャンネルが決まっていないときや、送れなかったときは false */
-	post(channel: AdminChannel, severity: AdminAlertSeverity, content: string): Promise<boolean>;
+	post(
+		channel: AdminChannel,
+		severity: AdminAlertSeverity,
+		content: string,
+		attachment?: DiscordTextFile,
+	): Promise<boolean>;
 }
 
 export function createAdminDiscordSink(options: {
@@ -30,7 +35,7 @@ export function createAdminDiscordSink(options: {
 	readonly layout: () => DiscordLayout;
 }): AdminDiscordSink {
 	return {
-		async post(channel, severity, content) {
+		async post(channel, severity, content, attachment) {
 			const layout = options.layout();
 			const target = layout.channels[channel] ?? layout.channels.other;
 			if (!target) return false;
@@ -44,6 +49,7 @@ export function createAdminDiscordSink(options: {
 					target.id,
 					mention ? `${mention}\n${content}` : content,
 					roleIds,
+					attachment ? [attachment] : [],
 				);
 				return true;
 			} catch {

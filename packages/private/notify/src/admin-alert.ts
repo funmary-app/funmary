@@ -5,8 +5,10 @@
 // - 同じ内容は 1 時間に 1 回までにまとめる
 // - 送信が失敗しても再送は 1 回だけにして、あとはログに残して終える (通知の失敗を知らせようとして、失敗が続くのを防ぐ)
 // - Webhook が空か、Discord の Webhook の URL でなければ、ログにだけ残す。dry-run のときも送らない
+// - 添付 (定期処理のその回のログなど) も、本文と同じく伏せてから送る
 import { redact, type Logger } from '@funmary/log';
 import { defaultChannel, type AdminDiscordSink } from './admin-discord.ts';
+import type { DiscordTextFile } from './discord-bot.ts';
 import type { AdminChannel } from './discord-layout.ts';
 
 export type AdminAlertSeverity = 'info' | 'warn' | 'error';
@@ -19,6 +21,8 @@ export interface AdminAlert {
 	readonly key?: string;
 	/** Bot で送るときのチャンネル。省くと、error は errors、それ以外は sources */
 	readonly category?: AdminChannel;
+	/** テキストのファイルとして添付する。ログには出さない (ログの行を集めたものなので、二重に残さないため) */
+	readonly attachment?: DiscordTextFile;
 }
 
 export type AdminAlertResult = 'sent' | 'logged' | 'suppressed' | 'failed';
@@ -59,13 +63,31 @@ export function createAdminAlerter(options: AdminAlerterOptions): AdminAlerter {
 	}
 	const lastSent = new Map<string, number>();
 
-	async function post(content: string): Promise<boolean> {
+	async function post(content: string, attachment: DiscordTextFile | undefined): Promise<boolean> {
+		// メンションを効かせない。本文に @everyone を混ぜられても、通知が飛ばないようにする
+		const payload = { content, allowed_mentions: { parse: [] } };
+		const init: RequestInit = attachment
+			? {
+					// 添付は multipart で送り、本文は payload_json に入れる (Discord の Webhook の決まり)
+					body: (() => {
+						const form = new FormData();
+						form.set(
+							'payload_json',
+							JSON.stringify({ ...payload, attachments: [{ id: 0, filename: attachment.name }] }),
+						);
+						form.set(
+							'files[0]',
+							new Blob([attachment.text], { type: 'text/plain; charset=utf-8' }),
+							attachment.name,
+						);
+						return form;
+					})(),
+				}
+			: { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) };
 		try {
 			const response = await doFetch(webhookUrl!, {
 				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				// メンションを効かせない。本文に @everyone を混ぜられても、通知が飛ばないようにする
-				body: JSON.stringify({ content, allowed_mentions: { parse: [] } }),
+				...init,
 				signal: AbortSignal.timeout(TIMEOUT_MS),
 			});
 			return response.ok;
@@ -92,11 +114,20 @@ export function createAdminAlerter(options: AdminAlerterOptions): AdminAlerter {
 			const content = redact(
 				`**${alert.title}**${alert.message ? `\n${alert.message}` : ''}`,
 			).slice(0, MAX_CONTENT);
+			const attachment = alert.attachment && {
+				name: alert.attachment.name,
+				text: redact(alert.attachment.text),
+			};
 			const { discord } = options;
 			const send = discord
 				? () =>
-						discord.post(alert.category ?? defaultChannel(alert.severity), alert.severity, content)
-				: () => post(content);
+						discord.post(
+							alert.category ?? defaultChannel(alert.severity),
+							alert.severity,
+							content,
+							attachment,
+						)
+				: () => post(content, attachment);
 			// 1 回目が失敗したら、1 回だけ再送する
 			if ((await send()) || (await send())) return 'sent';
 			log.error(`管理用の通知を Discord に送れませんでした: ${alert.title}`);

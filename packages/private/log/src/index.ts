@@ -1,3 +1,4 @@
+export { collectLogs } from './collect.ts';
 export {
 	createLogger,
 	type LogFormat,

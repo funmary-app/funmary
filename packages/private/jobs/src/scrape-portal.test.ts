@@ -72,10 +72,12 @@ function setup(
 }
 
 describe('ポータルの定期処理', () => {
-	it('日本時間の 7 時、12 時、18 時に動く', () => {
+	it('日本時間の 7 時、12 時、18 時の前後 15 分のどこかで動く', () => {
 		const { job } = setup();
 		expect(job.name).toBe('scrape-portal');
-		expect(job.schedule).toBe('0 7,12,18 * * *');
+		// 実行の仕組みは、時刻から後ろへだけずらすので、15 分前から 30 分の幅にする
+		expect(job.schedule).toBe('45 6,11,17 * * *');
+		expect(job.jitterMs).toBe(30 * 60 * 1000);
 	});
 
 	it('休講情報を取り込み、変更と取得の成功を記録する', async () => {
@@ -136,11 +138,33 @@ describe('ポータルの定期処理', () => {
 	});
 
 	it('取得に失敗したら、失敗を数え、例外にして、監視サービスには知らせない', async () => {
-		const t = setup({ page: { kind: 'failed', message: '通信できませんでした' } });
+		const t = setup({
+			page: { kind: 'failed', message: '通信できませんでした', blocked: false, retryAfter: null },
+		});
 		await expect(t.job.run(t.context)).rejects.toThrow('通信できませんでした');
 		expect(t.health().consecutiveFailures).toBe(1);
 		expect(t.pings).toHaveLength(0);
 		expect(t.applied).toHaveLength(0);
+	});
+
+	it('遮断の疑いがあれば、1 回目からすぐ管理者に知らせ、Retry-After まで次の試行を遅らせる', async () => {
+		const retryAfter = new Date(NOW.getTime() + 8 * 60 * 60 * 1000);
+		const t = setup({
+			page: {
+				kind: 'failed',
+				message: 'ログイン画面を取得できませんでした: HTTP 403 で拒否されました (遮断の可能性)',
+				blocked: true,
+				retryAfter,
+			},
+		});
+		await expect(t.job.run(t.context)).rejects.toThrow('HTTP 403');
+		expect(t.health().nextAttemptAt).toEqual(retryAfter);
+		expect(t.alerts).toEqual([
+			expect.objectContaining({
+				severity: 'error',
+				title: 'ポータルへの接続を拒まれています (遮断の可能性)',
+			}),
+		]);
 	});
 
 	it('3 回続けて失敗したら、不調になった 1 回だけ管理者に知らせる', async () => {
