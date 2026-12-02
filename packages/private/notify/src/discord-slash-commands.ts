@@ -1,4 +1,4 @@
-// Discord のスラッシュコマンドの定義と、その登録 (#36)。
+// Discord のスラッシュコマンドの定義と、その登録。
 // グローバルコマンドとして登録し、サポートサーバーとユーザーインストールの両方で使えるようにする (integration_types と contexts)。
 // 反映までは最大 1 時間かかる。Bot のトークンは、ログにも例外の文にも出さない。
 const DISCORD_API = 'https://discord.com/api/v10';
