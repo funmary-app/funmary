@@ -1,4 +1,4 @@
-// ほかの人の予定を見て、自分の時間割に加える、外す (Issue #145)。
+// ほかの人の予定を見て、自分の時間割に加える、外す。
 // ref は、限定公開の共有のリンクの値か、全体に公開された予定の番号。開けるかは、ストアが決める。持ち主の情報は出さない。
 import { error, fail, type Actions, type ServerLoad } from '@sveltejs/kit';
 import { summarizeEvent } from '#lib/server/event-summary.ts';

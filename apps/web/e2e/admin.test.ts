@@ -199,7 +199,7 @@ test.describe('管理画面', () => {
 });
 
 test.describe('曜日と時限の確認', () => {
-	/** ログイン済みの利用者を、直接 DB でモデレーターにする (昇格の画面はまだない、#15) */
+	/** ログイン済みの利用者を、直接 DB でモデレーターにする (昇格の画面はまだない) */
 	function promoteToModerator(email: string) {
 		const dataDir = testDataDir();
 		const database = openDatabase(join(dataDir, 'funmary.db'), {

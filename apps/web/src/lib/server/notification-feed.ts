@@ -78,7 +78,7 @@ export function loadNotificationFeed(
 			title: 'Funmary の通知',
 			link: `${sources.origin}/app/notifications`,
 			description: '休講、補講、教室変更などの通知です。',
-			// Atom は feed か各項目に author が要る。利用者の名前は入れない (14.9 の個人情報を載せない決まりと同じ考え方)
+			// Atom は feed か各項目に author が要る。フィードは購読 URL を知っていれば読めるので、利用者の名前は入れない
 			author: { name: 'Funmary' },
 			updated: items[0]?.published ?? now,
 		},

@@ -1,4 +1,4 @@
-// 予定を足す (Issue #144)。
+// 予定を足す。
 import { fail, redirect, type Actions, type ServerLoad } from '@sveltejs/kit';
 import { jstDateTime } from '@funmary/core';
 import { echoFormValues, emptyFormValues, parseEventForm } from '#lib/event-form.ts';

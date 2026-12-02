@@ -1,4 +1,4 @@
-// 予定のまとめ (#207) の文面。今日か明日の授業と予定を、Discord のメッセージ 1 通にする。
+// 予定のまとめの文面。今日か明日の授業と予定を、Discord のメッセージ 1 通にする。
 // メンションは送信の側 (allowed_mentions) で止めるので、ここでは書式に効く記号だけをただの文字にする。
 import { buildUserTimetable, type DayNote, type TimetableLesson } from '@funmary/api';
 import {

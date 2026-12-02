@@ -1,4 +1,4 @@
-// 予定のまとめ (#207) の設定のフォームを読む。
+// 予定のまとめの設定のフォームを読む。
 import { DAILY_DIGEST_STEP_MINUTES, isDigestTime, type DailyDigestSettings } from '@funmary/core';
 
 export type DailyDigestFormResult =

@@ -60,7 +60,7 @@ export interface Services {
 			enabled(): boolean;
 			setEnabled(enabled: boolean): void;
 		};
-		/** 利用者の Discord 連携 (#163) */
+		/** 利用者の Discord 連携 */
 		readonly link: {
 			/** OAuth の Client ID と Secret が設定されているか。false なら連携の入口を出さない */
 			readonly configured: boolean;
@@ -92,7 +92,7 @@ export interface Services {
 		 */
 		sendTest(webhook: { url: string; signingKey: string | null }): Promise<SendOutcome>;
 	};
-	/** 予定のまとめ (今日か明日の授業と予定を Discord に送るもの、#207) の、利用者ごとの設定 */
+	/** 予定のまとめ (今日か明日の授業と予定を Discord に送るもの) の、利用者ごとの設定 */
 	readonly dailyDigest: DailyDigestStore;
 	/** 利用者だけに見える、曜日と時限の書き換え */
 	readonly personalSlots: PersonalSlotStore;
@@ -103,7 +103,7 @@ export interface Services {
 	readonly subjects: SubjectStore;
 	/** 時間割のセルだけに使う、利用者ごとの科目の略称 */
 	readonly subjectAbbreviations: SubjectAbbreviationStore;
-	/** 予定や科目を、特定のメールアドレスの人にだけ見せる招待 (限定公開、Issue #215) */
+	/** 予定や科目を、特定のメールアドレスの人にだけ見せる招待 (限定公開) */
 	readonly accessGrants: AccessGrantStore;
 	readonly classChanges: ClassChangeStore;
 	readonly unmatchedLessons: UnmatchedLessonStore;

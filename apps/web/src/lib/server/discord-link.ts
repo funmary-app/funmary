@@ -1,4 +1,4 @@
-// 利用者の Discord 連携 (#163)。OAuth の途中経過 (state) の封印と、認可コードを受け取ったあとの、ギルドへの参加、スレッドか DM の用意、紐付けの保存をまとめる。
+// 利用者の Discord 連携。OAuth の途中経過 (state) の封印と、認可コードを受け取ったあとの、ギルドへの参加、スレッドか DM の用意、紐付けの保存をまとめる。
 import type { DiscordBot, DiscordOAuthClient } from '@funmary/notify';
 import {
 	DEFAULT_CHANNEL_KINDS,
@@ -90,7 +90,7 @@ export async function prepareChannel(
 
 /**
  * 種類ごとの送り先の設定で、その送り先 (thread か dm) のチャンネルがまだ無ければ用意する。
- * もう有れば、そのまま返す (#163)
+ * もう有れば、そのまま返す
  */
 export async function ensureChannel(
 	bot: DiscordBot,
@@ -156,7 +156,7 @@ export async function completeDiscordLink(
 	}
 	if ('error' in channel) return { ok: false, message: channel.error };
 
-	// 届ける種類ごとの設定は、まず選んだ送り先にそろえる (まとめて設定、#163)。あとで種類ごとに変えられる
+	// 届ける種類ごとの設定は、まず選んだ送り先にそろえる (まとめて設定)。あとで種類ごとに変えられる
 	const kindSettings: DiscordLinkKindSettings = Object.fromEntries(
 		DEFAULT_CHANNEL_KINDS.map((kind) => [
 			kind,

@@ -113,7 +113,7 @@ export function deliverNotificationsDeps(
 			}
 			if (!bot) return { status: 'retry', afterMs: null, reason: 'Bot が設定されていません' };
 			// both (スレッドと DM の両方) なら、2 件に送る。片方だけ失敗したら再送し、両方に送り直す
-			// (届いた方には重複が届くが、害はない。#163)
+			// (届いた方には重複が届くが、害はない)
 			const outcomes = await Promise.all(
 				delivery.target.destinations.map((destination) =>
 					sendViaBot(bot, destination.channelId, message, destination.mentionUserId ?? undefined),

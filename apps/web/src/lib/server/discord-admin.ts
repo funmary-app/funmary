@@ -25,7 +25,7 @@ export function readPresenceEnabled(value: unknown): boolean {
 	);
 }
 
-/** 利用者の Discord 連携 (#163) を、管理者が有効にしたかを保存する設定の名前。値は { enabled: boolean }。なければ、無効 (新しい機能なので既定はオフ) */
+/** 利用者の Discord 連携を、管理者が有効にしたかを保存する設定の名前。値は { enabled: boolean }。なければ無効 */
 export const DISCORD_LINKING_KEY = 'discord-linking';
 
 export function readLinkingEnabled(value: unknown): boolean {

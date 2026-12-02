@@ -175,7 +175,7 @@ export const actions: Actions = {
 		);
 		return { message: '授業を直しました。' };
 	},
-	/** シラバスにない授業の公開範囲を変える (足した人と管理者だけ)。#215 */
+	/** シラバスにない授業の公開範囲を変える (足した人と管理者だけ) */
 	setVisibility: async ({ request, locals, params }) => {
 		requireSignedIn(locals);
 		const { subject } = findSubject(params, locals.user);
@@ -209,7 +209,7 @@ export const actions: Actions = {
 		return { message: `公開範囲を ${label} に変えました。` };
 	},
 	/**
-	 * メールアドレスで、特定の人を招待する (足した人と管理者だけ)。#215
+	 * メールアドレスで、特定の人を招待する (足した人と管理者だけ)
 	 * そのメールアドレスの利用者がいるかどうかは確かめず、常に同じ案内を返す (存在を教えないため)
 	 */
 	grantAccess: async ({ request, locals, params }) => {

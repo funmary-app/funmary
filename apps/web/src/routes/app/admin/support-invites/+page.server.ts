@@ -1,4 +1,4 @@
-// Discord のサポートサーバーの招待リンク (#214)。Bot で発行するか、自分で作った URL を登録し、公開と取り消しを選ぶ
+// Discord のサポートサーバーの招待リンク。Bot で発行するか、自分で作った URL を登録し、公開と取り消しを選ぶ
 import { fail, type Actions, type ServerLoad } from '@sveltejs/kit';
 import { jstDateTime } from '@funmary/core';
 import { CHANNEL_TYPES, DiscordApiError, type DiscordBot } from '@funmary/notify';
