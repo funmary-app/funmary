@@ -12,7 +12,7 @@ export const ACADEMIC_CALENDAR_SOURCE = 'academic-calendar';
 /** 次に試すまでの間隔 (失敗のあとの待ちの基準) */
 const INTERVAL_MS = 24 * 60 * 60 * 1000;
 
-/** 手で取り込むときの案内。管理者への知らせに付ける */
+/** 手で取り込むときの案内。管理用の通知に付ける */
 const MANUAL_HINT =
 	'設定の管理の「学年暦」の画面で、大学サイトの学年暦の PDF を上げて取り込んでください (管理用コマンドの calendar import でもよい)。';
 
