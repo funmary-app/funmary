@@ -20,7 +20,7 @@ updates:
       # SMUI は版をそろえて使うので、ほかとは別の PR にする
       smui:
         patterns: ['@smui/*', '@smui-extra/*', 'smui-theme']
-      # patterns: ['*'] のグループは cooldown が効かなくなるので、除外の指定でまとめる
+      # patterns: ['*'] のグループは cooldown が適用されなくなるので、除外の指定でまとめる
       non-major:
         exclude-patterns: ['@smui/*', '@smui-extra/*', 'smui-theme']
         update-types: [minor, patch]

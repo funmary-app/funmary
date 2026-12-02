@@ -1,4 +1,4 @@
-// できあがったリリースを、本番と同じ入口 (node server.js) で起動して、応答するかを確かめる。
+// できあがったリリースを、本番と同じエントリーポイント (node server.js) で起動して、応答するかを確かめる。
 // 使い方: node scripts/package-release.js <版> のあとに、node scripts/smoke-release.js <版>
 // CI で動かす。環境変数ファイルの、空の値 (HOST=、PORT= など) の入ったままの形も、わざと再現する。
 import { execSync, spawn } from 'node:child_process';

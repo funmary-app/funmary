@@ -67,7 +67,7 @@ describe('npm に公開するパッケージ', () => {
 			expect(pkg.publishConfig).toMatchObject({ access: 'public', provenance: true });
 			expect(pkg.files).toEqual(['dist']);
 			expect(pkg.license).toBe('(BSD-3-Clause OR Apache-2.0)');
-			// 公開する版の入口は、ビルドした dist を指す (開発では src を指す)
+			// 公開するパッケージのエントリーポイントは、ビルドした dist を指す (開発では src を指す)
 			expect(JSON.stringify(pkg.publishConfig?.exports)).toContain('dist/');
 			// npm のサイトの TS の印は、exports ではなく、types の項目を見る
 			expect(pkg.publishConfig?.types).toBe('./dist/index.d.ts');
