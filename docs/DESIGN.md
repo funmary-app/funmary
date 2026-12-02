@@ -31,7 +31,7 @@ Funmary の画面を作るときに使う、レイアウト、文字、配色の
   - `_forms.scss`: チェックボックスの行 (`choice-row()`)、縦に並べたフォーム (`column()`)
   - `_surfaces.scss`: 線で囲んだ入れ物 (`outlined()`)、薄い背景の入れ物 (`muted-panel`)、秘密の値の枠 (`secret-box`)
   - `_text.scss`: 補足の小さな文字 (`muted()`)、一覧の 1 件の名前 (`item-title`)、状態の札 (`badge`)
-  - `_touch.scss`: 押せる高さのリンク (`target()`)、`<details>` の見出し (`summary`)
+  - `_touch.scss`: 押せる高さのリンク (`target()`)。`<details>` の見出し (`summary`) は、`base.scss` ですべて押せる高さにしてある
   - `_chrome.scss`、`_header-action.scss`: レイアウトのロゴとフッター、上のバーの操作
 - ページ本文の幅は `.page` (既定 44rem)。広い表だけ `.page-w-<rem>` で広げる
 - SMUI にある部品は SMUI を使う。`@smui/<部品>` を import すれば、その部品の CSS は自動で読まれる。SMUI の見た目を変えるときは `smui-overrides.scss` に書く (CSS のレイヤーで、部品より強くなる)
