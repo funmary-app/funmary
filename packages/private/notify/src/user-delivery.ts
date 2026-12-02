@@ -133,7 +133,7 @@ export async function sendViaWebhook(
 		response = await doFetch(url, {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
-			// メンションは効かせない。通知の題に @everyone を混ぜられても、飛ばない
+			// メンションで通知させない。通知の題に @everyone を混ぜられても、全員には通知されない
 			body: JSON.stringify({ embeds: [discordEmbed(message)], allowed_mentions: { parse: [] } }),
 			redirect: 'manual',
 			signal: AbortSignal.timeout(TIMEOUT_MS),

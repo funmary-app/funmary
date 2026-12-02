@@ -76,14 +76,14 @@ export interface DiscordBot {
 	addMemberRole(userId: string, roleId: string): Promise<void>;
 	/** メンバーからロールを外す */
 	removeMemberRole(userId: string, roleId: string): Promise<void>;
-	/** メンションが効くのは、mentionRoles に挙げたロールだけにする。files はテキストのファイルとして添付する */
+	/** メンションで通知するのは、mentionRoles に挙げたロールだけにする。files はテキストのファイルとして添付する */
 	postMessage(
 		channelId: string,
 		content: string,
 		mentionRoles?: readonly string[],
 		files?: readonly DiscordTextFile[],
 	): Promise<void>;
-	/** 埋め込みのメッセージを送る。mentionUserId を渡すと、その利用者だけにメンションする (既定は効かせない) */
+	/** 埋め込みのメッセージを送る。mentionUserId を渡すと、その利用者だけにメンションする (既定はメンションで通知しない) */
 	postEmbed(channelId: string, embed: DiscordEmbed, mentionUserId?: string): Promise<void>;
 	/** 利用者との DM チャンネルを開く。相手が DM を拒否していれば 403 の DiscordApiError */
 	createDm(userId: string): Promise<string>;
