@@ -9,6 +9,7 @@
 	import FormNotice from '#lib/components/FormNotice.svelte';
 	import StatusBadge from '#lib/components/StatusBadge.svelte';
 	import { resolve } from '$app/paths';
+	import Breadcrumb from '#lib/components/Breadcrumb.svelte';
 	import { formatSlot, formatTerm } from '#lib/term-label.ts';
 	import SlotFields from '#lib/components/SlotFields.svelte';
 
@@ -74,7 +75,10 @@
 </svelte:head>
 
 <div class="page page-w-40">
-	<p><a href={resolve('app/courses')}>科目</a></p>
+	<Breadcrumb
+		trail={[{ label: '科目', href: resolve('app/courses') }]}
+		current={data.subject.name}
+	/>
 	<h1>{data.subject.name}</h1>
 	{#if data.subject.userAdded}
 		<p class="note">

@@ -2,6 +2,7 @@
 	import Button, { Label } from '@smui/button';
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
+	import Breadcrumb from '#lib/components/Breadcrumb.svelte';
 	import type { DayNote } from '@funmary/api';
 	import { confirmSubmit } from '#lib/actions/confirm-submit.ts';
 	import FormNotice from '#lib/components/FormNotice.svelte';
@@ -53,10 +54,11 @@
 </svelte:head>
 
 <div class="page">
+	<Breadcrumb
+		trail={[{ label: '時間割', href: resolve(`app/week?date=${data.date}`) }]}
+		current={`${formatDate(data.date)} ${data.period} 限`}
+	/>
 	<h1>{formatDate(data.date)} {data.period} 限</h1>
-	<p>
-		<a href={resolve(`app/week?date=${data.date}`)}>時間割に戻る</a>
-	</p>
 	{#if data.note}
 		<p class="note">{formatDayNote(data.note)}</p>
 	{/if}

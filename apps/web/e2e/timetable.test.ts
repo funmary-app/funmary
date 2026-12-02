@@ -242,7 +242,10 @@ test.describe('今日と週の時間割', () => {
 		await expect(registered).toContainText('架空のコマ演習');
 		await expect(candidates).not.toContainText('架空のコマ演習');
 
-		await page.getByRole('link', { name: '時間割に戻る' }).click();
+		await page
+			.getByRole('navigation', { name: 'パンくず' })
+			.getByRole('link', { name: '時間割' })
+			.click();
 		await expect(page).toHaveURL('/app/week?date=2026-10-07');
 		const sixth = table
 			.getByRole('row')
@@ -292,7 +295,10 @@ test.describe('今日と週の時間割', () => {
 		await expect(page.getByRole('status')).toHaveText('自分だけに使う曜日と時限を登録しました。');
 		await expect(registered).toContainText('架空のほかのコマ演習');
 
-		await page.getByRole('link', { name: '時間割に戻る' }).click();
+		await page
+			.getByRole('navigation', { name: 'パンくず' })
+			.getByRole('link', { name: '時間割' })
+			.click();
 		const sixth = table
 			.getByRole('row')
 			.filter({ has: page.getByRole('rowheader', { name: /^6 限/ }) });
@@ -543,6 +549,10 @@ test.describe('自分の予定', () => {
 
 		// 毎週 月と水、時限で、4 回まで
 		await page.getByRole('link', { name: '予定を足す' }).click();
+		// どの画面の下にいるかが分かり、上の階層へ戻れる
+		await expect(
+			page.getByRole('navigation', { name: 'パンくず' }).getByRole('listitem'),
+		).toHaveText(['時間割', '自分の予定', '予定を足す']);
 		await page.getByLabel('予定の名前').fill('架空のサークル練習');
 		await page.getByLabel('場所 (任意)').fill('架空の部室');
 		await page.getByLabel('開始日').fill(isoDate(startDate));
