@@ -1,4 +1,4 @@
-// 予定のまとめ (Issue #207)。今日か明日の授業と予定を、利用者が選んだ時刻に Discord へ送る。
+// 予定のまとめ。今日か明日の授業と予定を、利用者が選んだ時刻に Discord へ送る。
 // ここでは、いつ、どの日の分を送るかだけを決める。I/O は持たず、現在時刻は引数で受け取る。
 import { addDays, type CalendarDate } from './calendar-date.ts';
 
@@ -16,7 +16,7 @@ export interface DailyDigestSettings {
 	readonly sendWhenEmpty: boolean;
 }
 
-/** Discord と連携した利用者は、設定を変えなければ、前日の夜に送る (作者の判断) */
+/** Discord と連携した利用者は、設定を変えなければ、前日の夜に送る */
 export const DEFAULT_DAILY_DIGEST_SETTINGS: DailyDigestSettings = {
 	enabled: true,
 	timing: 'evening',

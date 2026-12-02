@@ -23,7 +23,7 @@ function thirdMondayOfSeptember(year: number): CalendarDate {
 }
 
 /**
- * 既定の規則による、前期と後期の期間 (作者が決めた仮の規則)。
+ * 既定の規則による、前期と後期の期間 (仮の規則)。
  * 前期は 4/1 から 7/31、後期は 9 月の第 3 月曜日から翌年の 1/31 までとする。
  * 大学の学年暦の授業期間より広めなので、推定の間は、管理画面と管理用の通知で入力を促す。
  */
@@ -65,7 +65,7 @@ export function resolveAcademicTerms(
 			byTerm.set(estimate.term, { ...estimate, source: 'estimated' });
 		}
 	}
-	// クォーターの期間がなければ、それを含む前期か後期の期間をそのまま使う (作者の判断)
+	// クォーターの期間がなければ、それを含む前期か後期の期間をそのまま使う
 	for (const [quarter, semester] of QUARTER_SEMESTERS) {
 		const period = byTerm.get(semester);
 		if (period && !byTerm.has(quarter)) {

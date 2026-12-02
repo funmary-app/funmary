@@ -87,7 +87,7 @@ describe('resolveAcademicTerms', () => {
 		});
 	});
 
-	it('1Q と 2Q の期間がなければ前期の期間を、3Q と 4Q の期間がなければ後期の期間を、推定として使う (作者の判断)', () => {
+	it('1Q と 2Q の期間がなければ前期の期間を、3Q と 4Q の期間がなければ後期の期間を、推定として使う', () => {
 		const result = resolveAcademicTerms(2026, [
 			stored('fall', '2026-09-24', '2027-01-21', 'manual'),
 		]);
