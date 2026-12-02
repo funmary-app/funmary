@@ -90,7 +90,7 @@ Funmary (ファンマリー) は、公立はこだて未来大学の学生向け
 ```
 funmary/
 ├── apps/
-│   └── web/          # SvelteKit の画面。本番の入口と、管理用コマンドもここ
+│   └── web/          # SvelteKit の画面。本番のエントリーポイントと、管理用コマンドもここ
 ├── packages/
 │   ├── public/       # npm に公開するパッケージ
 │   │   ├── client/   # @funmary/client (公開 API のクライアント)

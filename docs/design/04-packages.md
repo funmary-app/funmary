@@ -123,7 +123,7 @@ SMUI を使うにあたって、次のように決めています。
 | パッケージ                                                                                  | 用途                                                                                           |
 | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | `typescript` (6 系)、`@typescript/native` (7 系)                                            | 型検査 ([5.2](05-tooling.md#52-typescript-7-は-tsc-に使い型情報を読むツールには-6-系を渡す))   |
-| `svelte-check`、`vite`、`@sveltejs/vite-plugin-svelte`、`tsdown`                            | `.svelte` の型検査、開発サーバーとビルド、入口の 1 ファイル化                                  |
+| `svelte-check`、`vite`、`@sveltejs/vite-plugin-svelte`、`tsdown`                            | `.svelte` の型検査、開発サーバーとビルド、エントリーポイントのバンドル                         |
 | `eslint`、`typescript-eslint`、`eslint-plugin-svelte`、`prettier`、`prettier-plugin-svelte` | lint と整形 ([5.3](05-tooling.md#53-eslint-と-prettier))                                       |
 | `simple-git-hooks`、`lint-staged`、`@commitlint/*`                                          | コミット前の検査とコミットメッセージの検査                                                     |
 | `vitest`、`@playwright/test`、`fast-check`                                                  | 単体テスト、ブラウザを通したテスト、崩れた HTML を大量に作って解析器に与える性質ベースのテスト |

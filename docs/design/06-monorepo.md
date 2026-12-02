@@ -5,7 +5,7 @@
 ```text
 funmary/
 ├── apps/
-│   └── web/           # SvelteKit。本番の入口 (server.ts) と、管理用コマンド (cli.ts) もここに置く
+│   └── web/           # SvelteKit。本番のエントリーポイント (server.ts) と、管理用コマンド (cli.ts) もここに置く
 │       └── src/theme/ # SMUI のテーマ (ライト用とダーク用)
 ├── packages/
 │   ├── public/        # npm に公開するパッケージ (3 つだけ。公開の手順は 5.6)
