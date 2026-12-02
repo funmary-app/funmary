@@ -114,7 +114,8 @@ export default defineConfig({
 			env: serverEnv(port, E2E_DATA_DIR),
 		},
 		{
-			command: `pnpm preview --port ${sharedPort} --strictPort`,
+			// Vite は同じプロジェクトの preview が 2 つ動くのを止めるので、2 つ目だけその検査を外す
+			command: `pnpm preview --port ${sharedPort} --strictPort --bypass-lock`,
 			port: sharedPort,
 			stdout: 'pipe',
 			stderr: 'pipe',
