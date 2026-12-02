@@ -156,7 +156,6 @@
 
 <style lang="scss">
 	@use 'mixins';
-	@use 'touch';
 
 	section {
 		margin-top: 2rem;
@@ -197,7 +196,6 @@
 	}
 
 	summary {
-		@include touch.summary;
 		font-weight: 700;
 	}
 

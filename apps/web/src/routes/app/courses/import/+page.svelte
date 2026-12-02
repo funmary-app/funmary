@@ -2,8 +2,10 @@
 	import SegmentedButton, { Label as SegmentLabel, Segment } from '@smui/segmented-button';
 	import Button, { Label } from '@smui/button';
 	import { enhance } from '$app/forms';
+	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
 	import { createCopyState } from '#lib/clipboard.svelte.ts';
+	import Breadcrumb from '#lib/components/Breadcrumb.svelte';
 	import FormNotice from '#lib/components/FormNotice.svelte';
 
 	interface ImportSummary {
@@ -54,11 +56,15 @@
 </script>
 
 <svelte:head>
-	<title>時間割の取り込み - Funmary</title>
+	<title>ポータルの時間割から取り込む - Funmary</title>
 	<meta name="robots" content="noindex" />
 </svelte:head>
 
 <div class="page page-w-40">
+	<Breadcrumb
+		trail={[{ label: '科目', href: resolve('app/courses') }]}
+		current="ポータルの時間割から取り込む"
+	/>
 	<h1>ポータルの時間割から取り込む</h1>
 
 	<p class="note">

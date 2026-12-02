@@ -7,10 +7,3 @@
 	align-items: center;
 	min-height: $min-height;
 }
-
-/// 開いたり閉じたりする <details> の見出し。1 行でも押せる高さにし、文字は上下の中央に置く
-@mixin summary {
-	align-content: center;
-	min-height: 44px;
-	cursor: pointer;
-}

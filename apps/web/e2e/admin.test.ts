@@ -305,6 +305,24 @@ test.describe('学年暦の管理', () => {
 
 	const loginAsAdmin = (page: Page) => signInAs(page, 'e2e-admin@fun.ac.jp');
 
+	test('設定の項目の説明は、学年暦が推定のままの項目だけを強調し、ほかは補足の文字で出す', async ({
+		page,
+	}) => {
+		await loginAsAdmin(page);
+		await page.goto('/app/settings');
+		const style = (text: string | RegExp) =>
+			page.getByText(text, { exact: true }).evaluate((element) => {
+				const { color, fontWeight } = getComputedStyle(element);
+				return { color, fontWeight };
+			});
+		const muted = await style('管理者にだけ出ています。');
+		const plain = await style('休講などの通知を、RSS リーダーで受け取る');
+		const attention = await style(/推定のままです$/);
+		expect(plain.color).toBe(muted.color);
+		expect(attention.color).not.toBe(muted.color);
+		expect(Number(attention.fontWeight)).toBeGreaterThan(Number(plain.fontWeight));
+	});
+
 	test('学期の期間、振替授業日、全学の休講日を入れて消せる。入れた値は時間割に使われる', async ({
 		page,
 	}) => {

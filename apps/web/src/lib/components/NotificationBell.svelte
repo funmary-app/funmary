@@ -31,10 +31,6 @@
 		text-decoration: none;
 		@include header-action.base;
 	}
-	/* バッジがアイコンの右にはみ出すので、文字との間を広く取る */
-	.bell:not(.compact) {
-		gap: 1.375rem;
-	}
 	.compact {
 		@include header-action.compact;
 	}
@@ -42,11 +38,11 @@
 		position: relative;
 		display: inline-flex;
 	}
-	/* 未読があっても、押せる範囲と位置は変えない (アイコンの上に重ねる) */
+	/* 未読があっても、押せる範囲と位置、文字の位置は変えない (アイコンの右上に重ね、文字に触れない程度にはみ出す) */
 	.badge {
 		position: absolute;
 		top: -0.375rem;
-		right: -0.625rem;
+		right: -0.5rem;
 		min-width: 1.125rem;
 		padding: 0 0.25rem;
 		border-radius: 999px;

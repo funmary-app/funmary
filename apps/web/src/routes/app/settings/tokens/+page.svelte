@@ -232,14 +232,10 @@
 
 	fieldset {
 		@include mixins.stack(0.5rem);
-		padding: 0.75rem 1rem;
-		border: 1px solid var(--fm-divider);
-		border-radius: 0.5rem;
+		@include surfaces.outlined($margin: 0);
 
 		legend {
 			padding: 0 0.25rem;
-			font-size: 0.875rem;
-			font-weight: 700;
 		}
 	}
 

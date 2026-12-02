@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import Breadcrumb from '#lib/components/Breadcrumb.svelte';
 	import type { EventSummary } from '#lib/server/event-summary.ts';
 
 	let { data }: { data: { events: (EventSummary & { subscribed: boolean })[] } } = $props();
@@ -11,7 +12,13 @@
 </svelte:head>
 
 <div class="page">
-	<p><a href={resolve('app/events')}>自分の予定</a></p>
+	<Breadcrumb
+		trail={[
+			{ label: '時間割', href: resolve('app/week') },
+			{ label: '自分の予定', href: resolve('app/events') },
+		]}
+		current="みんなの予定"
+	/>
 	<h1>みんなの予定</h1>
 	<p>
 		Funmary
