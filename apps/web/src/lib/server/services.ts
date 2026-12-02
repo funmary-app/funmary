@@ -62,7 +62,7 @@ export interface Services {
 		};
 		/** 利用者の Discord 連携 */
 		readonly link: {
-			/** OAuth の Client ID と Secret が設定されているか。false なら連携の入口を出さない */
+			/** OAuth の Client ID と Secret が設定されているか。false なら連携へのリンクを出さない */
 			readonly configured: boolean;
 			readonly oauth: DiscordOAuthClient | null;
 			readonly store: DiscordLinkStore;
@@ -115,7 +115,7 @@ export interface Services {
 	readonly campus: {
 		/** 環境変数 CAMPUS_IP_RANGES で設定した範囲。管理画面からは変えられない */
 		readonly envRanges: readonly string[];
-		/** 環境変数と、管理画面で登録した範囲を合わせたもの。呼ぶたびに読むので、登録がすぐ効く */
+		/** 環境変数と、管理画面で登録した範囲を合わせたもの。呼ぶたびに読むので、登録がすぐ反映される */
 		ranges(): readonly string[];
 	};
 	readonly sourceHealth: SourceHealthStore;
@@ -158,7 +158,7 @@ export interface Services {
 	readonly brandDir: string | null;
 	/** 問い合わせ先のメールアドレス。設定されていなければ null */
 	readonly contactEmail: string | null;
-	/** 管理者への知らせ。秘密の値を含めない */
+	/** 管理用の通知。秘密の値を含めない */
 	readonly alertAdmin: (alert: {
 		severity: 'info' | 'warn' | 'error';
 		title: string;

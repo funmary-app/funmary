@@ -1,5 +1,5 @@
 // 予定のまとめの文面。今日か明日の授業と予定を、Discord のメッセージ 1 通にする。
-// メンションは送信の側 (allowed_mentions) で止めるので、ここでは書式に効く記号だけをただの文字にする。
+// メンションは送信の側 (allowed_mentions) で止めるので、ここでは書式になる記号だけをただの文字にする。
 import { buildUserTimetable, type DayNote, type TimetableLesson } from '@funmary/api';
 import {
 	DEFAULT_PERIODS,
@@ -25,7 +25,7 @@ export interface DailyDigestContent {
 	readonly weekUrl: string;
 }
 
-/** Discord の Markdown として効く記号の前に \ を置く */
+/** Discord の Markdown で書式になる記号の前に \ を置く */
 export function plain(text: string): string {
 	return text.replace(/[\\*_`~|>#[\]()-]/g, (char) => `\\${char}`);
 }

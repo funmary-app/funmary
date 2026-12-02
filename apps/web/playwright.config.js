@@ -76,8 +76,7 @@ export default defineConfig({
 			testMatch: 'registration.setup.ts',
 			dependencies: ['server'],
 		},
-		// 全体の設定 (曜日と時限の登録のしかた、学期の期間、招待の方式、Webhook の上限など) を変えるファイルは、
-		// 2 つ目のサーバーで、ほかのファイルと同時に動かす。この 2 つのファイルは、互いに別の設定を変えるので、並べて動かせる。
+		// 全体の設定 (曜日と時限の登録のしかた、学期の期間、招待の方式、Webhook の上限など) を変えるファイルは、2 つ目のサーバーで、ほかのファイルと同時に動かす。この 2 つのファイルは、互いに別の設定を変えるので、並べて動かせる。
 		// Playwright は、同時に動かせるテストを projects の順に配るので、時間のかかるこのファイルを先に置いて、最後まで残らないようにする
 		{ ...sharedServer, name: 'shared-server', testMatch: 'healthz.test.ts' },
 		{

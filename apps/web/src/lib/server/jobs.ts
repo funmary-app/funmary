@@ -188,7 +188,7 @@ export function createJobDefinitions({
 						credentials: portal,
 						lastAttemptAt,
 						now: new Date(),
-						// どの段階で止まったか、どれだけかかったかを、失敗の知らせの添付から読めるようにする
+						// どの段階で止まったか、どれだけかかったかを、失敗の通知の添付から読めるようにする
 						trace: (line) => log.withTag('portal').info(line),
 					}),
 				disabledSources: config.sourcesDisabled,

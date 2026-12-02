@@ -139,7 +139,7 @@ test.describe('管理画面', () => {
 
 	test('照合できなかった授業名を、候補の科目に紐付けられる', async ({ page }) => {
 		await signInAs(page, 'e2e-admin@fun.ac.jp');
-		// 管理者には、設定の中に管理の節が出る。前の管理の入口は、そこへ転送する
+		// 管理者には、設定の中に管理の節が出る。前の管理の画面の URL は、そこへ転送する
 		await page.goto('/app/admin');
 		await expect(page).toHaveURL('/app/settings#admin');
 		// 管理の節は、ふだん使う項目の邪魔にならないよう、アカウント (ログアウト) より下に出す
@@ -612,7 +612,7 @@ test.describe('取得元と実行履歴', () => {
 		});
 	});
 
-	// 手元では DB が残るので、入れた行を消す (今日の画面の「まだ取得していません」のテストに響くため)
+	// 手元では DB が残るので、入れた行を消す (今日の画面の「まだ取得していません」のテストの結果が変わるため)
 	test.afterAll(() => {
 		seedSubjects((database) => {
 			database.sqlite.prepare("DELETE FROM source_status WHERE source = 'portal'").run();

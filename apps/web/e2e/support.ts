@@ -28,7 +28,7 @@ async function control(path: string, body: object) {
 }
 
 /**
- * 次にログインする人と、ID トークンの改ざんを決める。決めた値は、このワーカーのブラウザからのログインにだけ効く
+ * 次にログインする人と、ID トークンの改ざんを決める。決めた値は、このワーカーのブラウザからのログインにだけ使われる
  * (ブラウザは x-e2e-worker ヘッダーでワーカーを名乗る。playwright.config.js)
  */
 export const oidc = {

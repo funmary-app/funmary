@@ -97,7 +97,7 @@ function linkGuidance(origin: string): string {
 
 /**
  * コマンドの答え。連携の確認から本文の作成までを行い、本人にだけ見せる文を返す。
- * 例外は握って、案内の文に置き換える (3 秒以内に応答するため、読み取りだけを同期で行う)
+ * 例外は catch して、案内の文に置き換える (3 秒以内に応答するため、読み取りだけを同期で行う)
  */
 export function answerCommand(
 	services: Services,

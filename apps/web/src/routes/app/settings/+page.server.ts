@@ -9,15 +9,15 @@ import { requireSignedIn } from '#lib/server/admin.ts';
 export const load: ServerLoad = ({ locals }) => {
 	requireSignedIn(locals);
 	const services = getServices();
-	// 招待コードを発行できる人 (今月の上限に達した人も含む) にだけ、招待の入口を出す
+	// 招待コードを発行できる人 (今月の上限に達した人も含む) にだけ、招待へのリンクを出す
 	const { issuance } = loadInviteStatus(services, locals.user, new Date());
 	return {
 		canInvite: issuance.kind !== 'not-allowed',
 		documents: loadOfficialDocuments(services.settings),
 		admin: locals.user.role === 'admin' ? loadAdminSummary(services, new Date()) : null,
-		// 管理者は「管理」の節に、監査と確認の入口も持つので、ここは moderator だけに出す
+		// 管理者は「管理」の節に、監査と確認へのリンクも出すので、ここは moderator だけに出す
 		moderator: locals.user.role === 'moderator',
-		// OAuth の Client ID と Secret が設定されているときだけ入口を出す
+		// OAuth の Client ID と Secret が設定されているときだけ連携へのリンクを出す
 		discordLinkAvailable: services.discord.link.configured,
 	};
 };

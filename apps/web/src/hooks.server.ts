@@ -95,7 +95,7 @@ import { readRegistration } from '#lib/server/registration.ts';
 import { parseThemePreference, THEME_COOKIE } from '#lib/theme.ts';
 
 /** Hono に渡すパス。これ自身か、この下のパスが対象になる */
-// 同意画面 (/oauth/authorize) は SvelteKit の画面なので、/oauth の全体ではなく、口ごとに書く
+// 同意画面 (/oauth/authorize) は SvelteKit の画面なので、/oauth の全体ではなく、エンドポイントごとに書く
 const API_PATHS = [
 	'/.well-known',
 	'/api',

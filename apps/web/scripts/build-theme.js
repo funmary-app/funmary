@@ -1,7 +1,7 @@
 // SMUI のテーマ (src/theme) と、入れてある SMUI の部品のスタイルを CSS に変換する。
 // - generated/smui.css: 色の CSS 変数とダーク用だけ。どのページでも読む
 // - generated/smui/<部品>.css: 部品ごとのスタイル。その部品を import したモジュールに、vite.config.js の smuiStyles が読み込みを足すので、部品を使うページだけで読まれる (全部のページで全部の部品の CSS を読まない)
-// ダーク用は色の CSS 変数だけで、端末の設定がダークのときだけ効くよう @media で囲んで後ろに足す。
+// ダーク用は色の CSS 変数だけで、端末の設定がダークのときだけ適用されるよう @media で囲んで後ろに足す。
 // smui-theme の compile は、pnpm の置き方では入れた部品のスタイルを見つけられないので使わず、Sass を直接呼ぶ。
 // pnpm dev と pnpm build の前に動かす。部品を足したら、ここで作り直される。
 import { mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
@@ -58,7 +58,7 @@ const found = new Set();
 for (const name of smuiPackages) collectStores(join(webRoot, 'node_modules', name), found);
 const stores = [...found];
 // @smui/common は部品の依存で、apps/web からは直接見えない。どの部品からも同じ @smui/common を読むよう、先頭に置く
-// (テーマの設定 (with) は、同じ場所から読んだモジュールにだけ効くため)
+// (テーマの設定 (with) は、同じ場所から読んだモジュールにだけ適用されるため)
 const commonStore = storeOf(join(stores[0] ?? '', '@smui/common'));
 const loadPaths = [commonStore, ...stores];
 

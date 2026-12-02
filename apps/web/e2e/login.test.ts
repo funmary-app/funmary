@@ -117,7 +117,7 @@ test('大学のアカウントでログインでき、ログアウトできる',
 
 	await expect(page).toHaveURL('/app');
 	// メールアドレスの @ より前は、押すまで出さない。メールアドレスは PC の左のメニューにだけ出る
-	// (スマホの下のメニューも同じ名前で、画面の CSS が効く前は両方が見えるので、メールアドレスで絞る)
+	// (スマホの下のメニューも同じ名前で、画面の CSS が読み込まれる前は両方が見えるので、メールアドレスで絞る)
 	const menu = page.getByRole('navigation', { name: 'メニュー' }).filter({ hasText: '@fun.ac.jp' });
 	await expect(menu).toContainText('••••••••@fun.ac.jp');
 	await expect(menu).not.toContainText('taro@');
@@ -137,7 +137,7 @@ test('大学のアカウントでログインでき、ログアウトできる',
 	await page.goto('/login');
 	await expect(page).toHaveURL('/app');
 
-	// 紹介の画面は、ログインしていても見られ、アプリへの入口を出す
+	// 紹介の画面は、ログインしていても見られ、アプリへのリンクを出す
 	await page.goto('/');
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText(
 		'大学の「知りたい」を、すべて。',
