@@ -1,6 +1,6 @@
 // 利用者の通知欄。通知はまずここに入り、送り先 (Discord など) へは送信待ちを経て送る。
 // 同じ出来事は、dedupeKey で利用者ごとに 1 回だけ足す
-import { and, desc, eq, gte, isNotNull, isNull, lt, sql } from 'drizzle-orm';
+import { and, count, desc, eq, gte, isNotNull, isNull, lt } from 'drizzle-orm';
 import type { Database } from './database.ts';
 import { classChanges, courseRegistrations, notifications, subjects } from './schema.ts';
 
@@ -109,7 +109,7 @@ export function createNotificationStore(database: Database): NotificationStore {
 		unreadCount(userId) {
 			return (
 				db
-					.select({ count: sql<number>`count(*)` })
+					.select({ count: count() })
 					.from(notifications)
 					.where(and(eq(notifications.userId, userId), isNull(notifications.readAt)))
 					.get()?.count ?? 0

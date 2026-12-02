@@ -2,7 +2,7 @@
 // セッションの ID と招待コードは、DB には SHA-256 だけを保存する。DB が漏れても、そのまま使われないようにするため。
 import { randomBytes } from 'node:crypto';
 import type { Permission } from '@funmary/core';
-import { and, desc, eq, gt, isNull, lt, sql } from 'drizzle-orm';
+import { and, count, desc, eq, gt, isNull, lt, sql } from 'drizzle-orm';
 import type { Database } from './database.ts';
 import { generateToken, hashToken } from './secrets.ts';
 import { inviteCodes, sessions, termsAcceptances, userPermissions, users } from './schema.ts';
@@ -328,7 +328,7 @@ export function createAuthStore(database: Database): AuthStore {
 		countInviteCodesSince(userId, since) {
 			return (
 				db
-					.select({ count: sql<number>`count(*)` })
+					.select({ count: count() })
 					.from(inviteCodes)
 					.where(and(eq(inviteCodes.createdBy, userId), gt(inviteCodes.createdAt, since)))
 					.get()?.count ?? 0
