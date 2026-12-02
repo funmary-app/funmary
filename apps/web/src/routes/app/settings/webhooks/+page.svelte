@@ -314,6 +314,10 @@
 	fieldset {
 		@include mixins.stack(0.25rem);
 		@include surfaces.outlined($margin: 0);
+
+		legend {
+			padding: 0 0.25rem;
+		}
 	}
 
 	.kind-choice {
