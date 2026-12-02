@@ -77,11 +77,11 @@ export function createAuthRoutes(deps: AuthRoutesDeps): Hono {
 	};
 
 	app.get('/auth/google', (c) => goToGoogle(c, null));
-	// 管理者が用意したテストアカウント (大学のアカウントでない Google のアカウント) の入口。
+	// 管理者が用意したテストアカウント (大学のアカウントでない Google のアカウント) のログインのルート。
 	// ここから進んでも、テストアカウントでなければ、コールバックで断られる
 	app.get('/auth/google/test', (c) => goToGoogle(c, null, true));
 
-	// 招待コードがあるときの入口。Google に進む前に、コードを確かめる
+	// 招待コードがあるときのログインのルート。Google に進む前に、コードを確かめる
 	app.get('/signup', (c) => {
 		const code = c.req.query('code')?.trim();
 		if (!code) return c.redirect(loginErrorUrl('invite-unknown'), 302);

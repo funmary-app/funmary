@@ -122,7 +122,7 @@ export function buildUserTimetable(
 			),
 		);
 		const registrations: Registration[] = ofYear.map((subject) => {
-			// 利用者だけの曜日と時限を登録していれば、共有の枠より優先して使う (本人にしか効かない)
+			// 利用者だけの曜日と時限を登録していれば、共有の枠より優先して使う (本人の時間割にだけ反映される)
 			const personal = sources.personalSlots.listForSubject(userId, subject.id);
 			const shared = personal.length > 0 ? personal : sources.courses.slotsOf(subject.id);
 			return {

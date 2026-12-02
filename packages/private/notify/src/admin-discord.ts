@@ -31,7 +31,7 @@ export interface AdminDiscordSink {
 
 export function createAdminDiscordSink(options: {
 	readonly bot: DiscordBot;
-	/** 送るたびに、いまの配置を取る (管理画面で置き換えたものがすぐ効くように) */
+	/** 送るたびに、いまの配置を取る (管理画面で置き換えたものがすぐ反映されるように) */
 	readonly layout: () => DiscordLayout;
 }): AdminDiscordSink {
 	return {

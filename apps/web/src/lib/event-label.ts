@@ -1,4 +1,4 @@
-// 予定の画面に出す表記 (Issue #144)。ical.js は読み込まない。
+// 予定の画面に出す表記。ical.js は読み込まない。
 import { WEEKDAY_NAMES, type EventTime, type Recurrence } from '@funmary/core';
 
 /** 例: "毎週 月、水"、"2 週ごと 金"、"毎月 第 2 火曜日、5 回まで" */

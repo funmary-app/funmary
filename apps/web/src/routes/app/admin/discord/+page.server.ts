@@ -38,7 +38,7 @@ export const load: ServerLoad = async ({ locals }) => {
 			configured: discord.link.configured,
 			enabled: discord.link.enabled(),
 		},
-		// 参加したときに付けるロール (#163)。独自に選んだロールの選択肢に使う
+		// 参加したときに付けるロール。独自に選んだロールの選択肢に使う
 		guildRoles: discord.bot ? await discord.bot.listRoles() : [],
 		joinRole: readDiscordJoinRole(settings.get(DISCORD_JOIN_ROLE_KEY)),
 		invites: readInvites(settings.get(SUPPORT_INVITES_KEY)),
@@ -128,7 +128,7 @@ export const actions: Actions = {
 			message: enabled ? 'オンライン表示を入れました。' : 'オンライン表示を切りました。',
 		};
 	},
-	/** 利用者の Discord 連携 (#163) を、入れる、切る */
+	/** 利用者の Discord 連携を、入れる、切る */
 	linking: async ({ request, locals }) => {
 		requireAdmin(locals);
 		const { discord } = getServices();
@@ -140,7 +140,7 @@ export const actions: Actions = {
 				: '利用者の Discord 連携を無効にしました。',
 		};
 	},
-	/** 参加したときに付けるロールを保存する (#163) */
+	/** 参加したときに付けるロールを保存する */
 	joinRole: async ({ request, locals }) => {
 		requireAdmin(locals);
 		const { settings } = getServices();

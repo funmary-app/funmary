@@ -8,12 +8,12 @@ import type { NotificationKind } from './notification-store.ts';
 import { channels, deliveries, discordLinks, notifications, users } from './schema.ts';
 import type { SecretBox } from './secrets.ts';
 
-/** 取りこぼしていても、これより古い通知は送らない (止まっていたあとに、古い知らせをまとめて送らないため) */
+/** 取りこぼしていても、これより古い通知は送らない (止まっていたあとに、古い通知をまとめて送らないため) */
 const ENQUEUE_WINDOW_MS = 24 * 60 * 60 * 1000;
 /** 続けて失敗した数を数える最大の件数 */
 const STREAK_LOOKBACK = 20;
 
-/** Discord 連携の送り先。both なら 2 件になる (#163) */
+/** Discord 連携の送り先。both なら 2 件になる */
 export interface LinkDestination {
 	readonly channelId: string;
 	/** メンションする相手の Discord のユーザー ID。しなければ null */

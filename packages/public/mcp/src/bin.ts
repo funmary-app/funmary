@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// npx -y @funmary/mcp で起動する入口。接続先とトークンは、環境変数で受け取る。
+// npx -y @funmary/mcp で起動するエントリーポイント。接続先とトークンは、環境変数で受け取る。
 import { runStdioServer } from './stdio.ts';
 
 const baseURL = process.env['FUNMARY_URL'];

@@ -1,4 +1,4 @@
-// 消えたリリースの復元の計画 (restore-releases.yml、Issue #222)。判断の部分だけを持ち、I/O は restore-releases.js が行う。
+// 消えたリリースの復元の計画 (restore-releases.yml)。判断の部分だけを持ち、I/O は restore-releases.js が行う。
 // 以前の Release は、新しいものを 10 個だけ残し、古いリリースをタグと添付のファイルごと消していた。
 import { releaseVersion } from './release-version.js';
 

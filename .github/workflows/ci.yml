@@ -152,7 +152,7 @@ jobs:
           # ジョブを再実行したときに、前の実行が置いたものを置き換える
           overwrite: true
           retention-days: 7
-      # 環境変数ファイルの空の値 (HOST= など) のままでも、本番と同じ入口で起動できるかを確かめる
+      # 環境変数ファイルの空の値 (HOST= など) のままでも、本番と同じエントリーポイントで起動できるかを確かめる
       - name: リリースの起動の確認
         run: node scripts/smoke-release.js "$VERSION"
         env:

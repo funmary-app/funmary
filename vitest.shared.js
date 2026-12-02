@@ -3,8 +3,7 @@
 
 /** @satisfies {import('vitest/config').TestProjectInlineConfiguration['test']} */
 export const sharedTestOptions = {
-	// テストのファイルごとに作業用のプロセスを作り直すと、毎回の import に時間の半分以上を取られるので、
-	// スレッドと読み込んだモジュールを、ファイルどうしで使い回す
+	// テストのファイルごとに作業用のプロセスを作り直すと、毎回の import に時間の半分以上を取られるので、スレッドと読み込んだモジュールを、ファイルどうしで使い回す
 	pool: 'threads',
 	isolate: false,
 	// 使い回すと、差し替えたグローバルや環境変数、vi.spyOn が、後に動くほかのファイルに残る。テストごとに自動で戻す

@@ -1,5 +1,5 @@
 // 通知のフィード (RSS、Atom、JSON Feed) に載せる項目。直近 30 日、最大 50 件。
-// RSS リーダーが取りに来るだけの口なので、送信の失敗が起きない。Discord やプッシュ通知が不調なときの受け皿にもなる
+// RSS リーダーが取りに来るだけのエンドポイントなので、送信の失敗が起きない。Discord やプッシュ通知が不調なときの受け皿にもなる
 import { listUserNotifications, TERMS_REQUIRED, type FeedInput, type FeedItem } from '@funmary/api';
 import { hasAcceptedTerms } from '@funmary/core';
 import {
@@ -78,7 +78,7 @@ export function loadNotificationFeed(
 			title: 'Funmary の通知',
 			link: `${sources.origin}/app/notifications`,
 			description: '休講、補講、教室変更などの通知です。',
-			// Atom は feed か各項目に author が要る。利用者の名前は入れない (14.9 の個人情報を載せない決まりと同じ考え方)
+			// Atom は feed か各項目に author が要る。フィードは購読 URL を知っていれば読めるので、利用者の名前は入れない
 			author: { name: 'Funmary' },
 			updated: items[0]?.published ?? now,
 		},

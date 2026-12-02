@@ -64,7 +64,7 @@ export function createAdminAlerter(options: AdminAlerterOptions): AdminAlerter {
 	const lastSent = new Map<string, number>();
 
 	async function post(content: string, attachment: DiscordTextFile | undefined): Promise<boolean> {
-		// メンションを効かせない。本文に @everyone を混ぜられても、通知が飛ばないようにする
+		// メンションで通知させない。本文に @everyone を混ぜられても、全員に通知されないようにする
 		const payload = { content, allowed_mentions: { parse: [] } };
 		const init: RequestInit = attachment
 			? {

@@ -99,7 +99,7 @@ export function recordFailure(
 			nextAttemptAt: new Date(nextAttemptAt),
 			lastError: error.slice(0, MAX_ERROR_LENGTH),
 		},
-		// 不調になった、その 1 回だけ true にする。管理者への知らせを 1 回にするため
+		// 不調になった、その 1 回だけ true にする。管理用の通知を 1 回にするため
 		becameUnhealthy: consecutiveFailures === UNHEALTHY_AFTER,
 	};
 }

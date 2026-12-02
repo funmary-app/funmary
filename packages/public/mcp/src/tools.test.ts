@@ -6,7 +6,7 @@ import { FunmaryToolFailure, type FunmaryData } from './data.ts';
 import { createFunmaryMcpServer } from './server.ts';
 import { TOOLS } from './tools.ts';
 
-/** すべての口を、決まった値を返す偽物にする。呼ばれ方を見るために、vi.fn にする */
+/** すべてのメソッドを、決まった値を返す偽物にする。呼ばれ方を見るために、vi.fn にする */
 function fakeData(overrides: Partial<Record<keyof FunmaryData, unknown>> = {}) {
 	const empty = { ok: true };
 	const data = {

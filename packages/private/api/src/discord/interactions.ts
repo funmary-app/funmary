@@ -13,7 +13,7 @@ export interface DiscordInteractionsDeps {
 	readonly publicKeyHex: string;
 	/**
 	 * コマンドの答え (本人にだけ見せる本文)。呼んだ人の Discord の ID から、連携の確認と本文の作成までを行う。
-	 * 例外を投げたら、ここで握って案内の文を返すこと
+	 * 例外を投げたら、ここで catch して案内の文を返すこと
 	 */
 	readonly answer: (command: string, discordUserId: string, now: Date) => string;
 }

@@ -39,7 +39,7 @@ export interface ScrapePortalDeps {
 		load(): TrackedChange[];
 		apply(next: readonly TrackedChange[], now: Date): void;
 	};
-	/** 管理者への知らせ。秘密の値を含めない */
+	/** 管理用の通知。秘密の値を含めない */
 	readonly alert: (alert: {
 		severity: 'info' | 'warn' | 'error';
 		title: string;
@@ -185,7 +185,7 @@ export function createScrapePortalJob(deps: ScrapePortalDeps): JobDefinition {
 			const contentHash = sha256(page.html);
 			const done = async (summary: string) => {
 				await succeedSource(run, { contentHash });
-				// 監視サービスへの知らせは、失敗しても、取得の結果を変えない
+				// 監視サービスへの送信は、失敗しても、取得の結果を変えない
 				try {
 					await deps.heartbeat?.();
 				} catch (error) {

@@ -19,7 +19,7 @@
 
 	<p>大学の Google アカウント (@fun.ac.jp) でログインします。</p>
 	<!-- /auth は SvelteKit の画面ではなく、サーバーが処理するので、ページの遷移ではなく通常の移動にする -->
-	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- 画面の経路ではなく、サーバーの口 -->
+	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- 画面の経路ではなく、サーバーのエンドポイント -->
 	<p>
 		<Button href="/auth/google" variant="unelevated" data-sveltekit-reload>
 			<Label>Google でログイン</Label>

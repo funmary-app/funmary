@@ -1,6 +1,6 @@
 // 利用者が全体に影響する操作をしたときの記録 (audit_log_entries)。
 // シラバスにない授業の公開、情報の変更、削除、授業名の紐づけなど、ほかの利用者にも見える変更が対象。
-// 記録は消せない (管理画面にも削除の口を作らない)。行った人が退会しても、summary の文だけ残す
+// 記録は消せない (管理画面にも削除の操作を作らない)。行った人が退会しても、summary の文だけ残す
 import { desc, eq } from 'drizzle-orm';
 import type { Database } from './database.ts';
 import { auditLogEntries, subjects, users } from './schema.ts';

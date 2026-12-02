@@ -141,7 +141,7 @@
 		max-width: 100%;
 	}
 
-	// 全体の入力欄への指定 (base.scss) の高さが、SMUI の欄の中の input に効かないようにする
+	// 全体の入力欄への指定 (base.scss) の高さが、SMUI の欄の中の input に適用されないようにする
 	input.mdc-text-field__input {
 		min-height: 0;
 	}

@@ -63,7 +63,7 @@ export type CompleteLoginResult =
 export interface AuthService {
 	startLogin(input: {
 		inviteCode: string | null;
-		/** 管理者が用意したテストアカウントでログインする入口。Google のアカウントの選択に、大学のドメインの絞り込みを付けない */
+		/** 管理者が用意したテストアカウントでログインする URL。Google のアカウントの選択に、大学のドメインの絞り込みを付けない */
 		testAccount?: boolean;
 	}): Promise<{ redirectTo: string; flow: LoginFlow }>;
 	/** /signup?code=... で、Google に進む前にコードを確かめる */

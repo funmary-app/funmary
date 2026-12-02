@@ -2,7 +2,7 @@
 import * as v from 'valibot';
 import { REPOSITORY_URL } from '#lib/repository.ts';
 
-/** リポジトリの owner/repo。移管 (#114) で REPOSITORY_URL が変わっても、ここは書き換えなくてよい */
+/** REPOSITORY_URL から取り出した owner/repo */
 const REPO_PATH = new URL(REPOSITORY_URL).pathname.replace(/^\//, '');
 const CONTRIBUTORS_URL = `https://api.github.com/repos/${REPO_PATH}/contributors?per_page=100`;
 /** 覚えておく時間 */

@@ -1,4 +1,4 @@
-// 予定を直す、消す (Issue #144)。持ち主の予定だけを開ける。ほかの人の予定は、見つからないことにする。
+// 予定を直す、消す。持ち主の予定だけを開ける。ほかの人の予定は、見つからないことにする。
 import { error, fail, redirect, type Actions, type ServerLoad } from '@sveltejs/kit';
 import { addDays, jstDateTime } from '@funmary/core';
 import { expandUserEvents } from '@funmary/core/event-expansion';
@@ -40,7 +40,7 @@ export const load: ServerLoad = ({ locals, params, url }) => {
 		keptExclusions: event.excludedDates.filter((date) => !shown.has(date)),
 		// 限定公開のときの、共有のリンク
 		shareUrl: event.shareToken ? `${url.origin}/app/events/shared/${event.shareToken}` : null,
-		// 非公開のときだけ、メールアドレスで招待した人の一覧を出す (#215)
+		// 非公開のときだけ、メールアドレスで招待した人の一覧を出す
 		grantedEmails:
 			event.visibility === 'private'
 				? getServices()
@@ -87,7 +87,7 @@ export const actions: Actions = {
 		getServices().accessGrants.revokeAll('event', id);
 		redirect(303, '/app/events?saved=deleted');
 	},
-	/** メールアドレスで、非公開の予定を招待する (#215) */
+	/** メールアドレスで、非公開の予定を招待する */
 	grantAccess: async ({ request, locals, params }) => {
 		requireSignedIn(locals);
 		const id = parseId(params['id']);

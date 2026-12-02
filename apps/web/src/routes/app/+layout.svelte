@@ -15,7 +15,7 @@
 	import IconSettings from '~icons/material-symbols/settings-outline';
 	import IconWeek from '~icons/material-symbols/calendar-view-week-outline';
 
-	// スマホの上部バーは、下へのスクロールで隠し、上へのスクロールで出す (Issue #109)。ページの一番上では常に出す
+	// スマホの上部バーは、下へのスクロールで隠し、上へのスクロールで出す。ページの一番上では常に出す
 	let headerHidden = $state(false);
 
 	$effect(() => {

@@ -1,4 +1,4 @@
-// 予定のまとめ (#207) の、利用者ごとの設定と、前に送った日。
+// 予定のまとめの、利用者ごとの設定と、前に送った日。
 import type { CalendarDate, DailyDigestSettings } from '@funmary/core';
 import { DEFAULT_DAILY_DIGEST_SETTINGS } from '@funmary/core';
 import { eq } from 'drizzle-orm';

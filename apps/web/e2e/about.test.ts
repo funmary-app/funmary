@@ -120,7 +120,7 @@ test.describe('このアプリについて', () => {
 		}
 	});
 
-	// E2E のサーバーは DISCORD_CLIENT_ID/SECRET を設定していないので、常にこの状態になる (#163)
+	// E2E のサーバーは DISCORD_CLIENT_ID/SECRET を設定していないので、常にこの状態になる
 	test('Discord 連携の OAuth が設定されていなければ、設定に入口を出さず、直接開いても使えないと出す', async ({
 		page,
 	}) => {

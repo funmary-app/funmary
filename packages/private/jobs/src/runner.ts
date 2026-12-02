@@ -64,7 +64,7 @@ export interface JobRunnerOptions {
 	readonly random?: () => number;
 	readonly sleep?: (ms: number) => Promise<void>;
 	/**
-	 * 処理が終わるたびに呼ぶ (管理者への知らせなどに使う)。ここで例外が出ても、実行の結果には影響しない。
+	 * 処理が終わるたびに呼ぶ (管理用の通知などに使う)。ここで例外が出ても、実行の結果には影響しない。
 	 * details.log は、その回に出たログ (debug を含み、秘密の値は伏せたもの)
 	 */
 	readonly onFinish?: (

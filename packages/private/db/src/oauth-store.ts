@@ -14,7 +14,7 @@ export const OAUTH_ACCESS_TOKEN_LIFETIME_MS = 60 * 60 * 1000;
 const REFRESH_LIFETIME_MS = 90 * 24 * 60 * 60 * 1000;
 /** 使われないまま残った登録を消すまでの日数 */
 const UNUSED_CLIENT_RETENTION_MS = 7 * 24 * 60 * 60 * 1000;
-/** 登録できるクライアントの数。誰でも登録できる口なので、DB が膨らまないよう上限を置く */
+/** 登録できるクライアントの数。誰でも登録できるエンドポイントなので、DB が膨らまないよう上限を置く */
 export const MAX_OAUTH_CLIENTS = 2000;
 
 export interface OAuthClient {

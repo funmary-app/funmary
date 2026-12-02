@@ -73,7 +73,7 @@ export interface ChannelStore {
 	disable(channelId: number, reason: string): void;
 	/** 連携した人には Discord 連携の送り先を作り、連携を解除した人の分は消す */
 	syncLinkChannels(now: Date): void;
-	/** 利用者の Discord 連携の送り先 (#163)。連携していなければ null */
+	/** 利用者の Discord 連携の送り先。連携していなければ null */
 	discordLinkChannel(userId: string): DiscordLinkChannel | null;
 	/** 届ける通知の種類を変える。連携していなければ false */
 	updateDiscordLinkKinds(userId: string, kinds: readonly NotificationKind[] | null): boolean;

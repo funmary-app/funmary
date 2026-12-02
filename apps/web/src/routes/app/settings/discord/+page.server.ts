@@ -1,4 +1,4 @@
-// 利用者の Discord 連携の設定 (#163)。連携する、解除する、認可コードを受け取って完成させる。
+// 利用者の Discord 連携の設定。連携する、解除する、認可コードを受け取って完成させる。
 import { fail, redirect, type Actions, type ServerLoad } from '@sveltejs/kit';
 import {
 	DEFAULT_CHANNEL_KINDS,
@@ -133,7 +133,7 @@ export const load: ServerLoad = async ({ locals, url }) => {
 			? { hasThread: current.threadChannelId !== null, hasDm: current.dmChannelId !== null }
 			: null,
 		digest: current ? dailyDigest.get(locals.user.id) : null,
-		// 届ける通知の種類 (#163)。連携していなければ null
+		// 届ける通知の種類。連携していなければ null
 		kinds: current
 			? [
 					...(channels.discordLinkChannel(locals.user.id)?.notificationKinds ??
@@ -141,7 +141,7 @@ export const load: ServerLoad = async ({ locals, url }) => {
 				]
 			: null,
 		kindOptions: CHANNEL_KIND_OPTIONS,
-		// 種類ごとの送り先とメンション (#163)。連携していなければ null
+		// 種類ごとの送り先とメンション。連携していなければ null
 		routing: current
 			? CHANNEL_KIND_OPTIONS.map((option) => ({
 					kind: option.kind,
@@ -173,7 +173,7 @@ export const actions: Actions = {
 		});
 		redirect(303, link.oauth.authorizationUrl(sealed));
 	},
-	/** 予定のまとめ (#207) の設定を保存する */
+	/** 予定のまとめの設定を保存する */
 	digest: async ({ request, locals }) => {
 		requireSignedIn(locals);
 		const { discord, dailyDigest } = getServices();
@@ -184,7 +184,7 @@ export const actions: Actions = {
 		dailyDigest.save(locals.user.id, parsed.settings, new Date());
 		return { message: '予定のまとめの設定を保存しました。' };
 	},
-	/** 届ける通知の種類を保存する (#163) */
+	/** 届ける通知の種類を保存する */
 	kinds: async ({ request, locals }) => {
 		requireSignedIn(locals);
 		const { channels, discord } = getServices();
@@ -196,7 +196,7 @@ export const actions: Actions = {
 		channels.updateDiscordLinkKinds(locals.user.id, kinds);
 		return { message: '届ける通知の種類を保存しました。' };
 	},
-	/** 種類ごとに、送り先 (スレッド/DM/両方) とメンションを決める (#163) */
+	/** 種類ごとに、送り先 (スレッド/DM/両方) とメンションを決める */
 	routing: async ({ request, locals }) => {
 		requireSignedIn(locals);
 		const { discord } = getServices();

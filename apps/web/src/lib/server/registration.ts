@@ -8,7 +8,7 @@ const SETTINGS_KEY = 'registration';
 
 const registrationSchema = v.picklist(REGISTRATIONS);
 
-/** 保存された方式。保存していないか、値が壊れていれば、これまでの既定と同じ招待制にする */
+/** 保存された方式。保存していないか、値が壊れていれば、招待制にする */
 export function readRegistration(settings: SettingsStore): Registration {
 	const parsed = v.safeParse(registrationSchema, settings.get(SETTINGS_KEY));
 	return parsed.success ? parsed.output : 'invite';

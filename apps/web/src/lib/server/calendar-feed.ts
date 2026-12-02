@@ -19,7 +19,7 @@ export interface CalendarFeedSources extends TimetableSources {
 	readonly feedTokens: Pick<FeedTokenStore, 'findOwner' | 'markUsed'>;
 	/** 利用者が足した予定 */
 	readonly userEvents: Pick<UserEventStore, 'listByOwner' | 'listSubscribed'>;
-	/** 招待 (#215) の確認に使う、持ち主のメールアドレスを調べるため */
+	/** 招待の確認に使う、持ち主のメールアドレスを調べるため */
 	readonly auth: Pick<AuthStore, 'findUserById'>;
 	/** 公開 URL の origin。授業の詳細画面の URL に使う */
 	readonly origin: string;

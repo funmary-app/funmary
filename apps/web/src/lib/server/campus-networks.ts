@@ -1,4 +1,4 @@
-// 学内の Wi-Fi の IP アドレスの範囲 (#359)。バスの画面が、向きをはじめに決めるのに使う。
+// 学内の Wi-Fi の IP アドレスの範囲。バスの画面が、向きをはじめに決めるのに使う。
 // 環境変数 CAMPUS_IP_RANGES の範囲に加えて、管理者が画面から登録した範囲を、DB の settings に置く
 import { randomUUID } from 'node:crypto';
 import { findIpRange, ipRangeContaining, normalizeIpRange } from '@funmary/core';

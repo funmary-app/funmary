@@ -1,4 +1,4 @@
-// 学内の Wi-Fi の IP アドレスの範囲 (#359)。バスの向きをはじめに決めるのに使う。
+// 学内の Wi-Fi の IP アドレスの範囲。バスの向きをはじめに決めるのに使う。
 // 開いている人のいまのアドレスと、登録済みかを出し、そのアドレスの登録、範囲の入力による登録、削除ができる
 import { fail, type Actions, type ServerLoad } from '@sveltejs/kit';
 import { jstDateTime } from '@funmary/core';

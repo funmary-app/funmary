@@ -92,7 +92,7 @@ if [ ! -d "$release_dir" ]; then
   mv "$release_dir.new" "$release_dir"
 fi
 
-# 管理用コマンドと、反映の入口を、この版のものに置き換える。install は新しいファイルに差し替えるので、動いていても安全
+# 管理用コマンドと、反映のスクリプトを、この版のものに置き換える。install は新しいファイルに差し替えるので、動いていても安全
 install -d -m 755 "$BIN_DIR" "$SBIN_DIR"
 install -m 755 "$release_dir/deploy/funmary-admin" "$BIN_DIR/funmary-admin"
 install -m 755 "$release_dir/deploy/funmary-update" "$SBIN_DIR/funmary-update"

@@ -1,4 +1,4 @@
-// 環境変数を読み、型の付いた設定にする。ファイルは読まない (.env は入口で読み込む)。
+// 環境変数を読み、型の付いた設定にする。ファイルは読まない (.env はエントリーポイントで読み込む)。
 // 誤りの説明には、受け取った値を載せない。パスワードや鍵がログに残らないようにするため。
 import * as v from 'valibot';
 
@@ -42,7 +42,7 @@ export interface Config {
 	/** 管理用の Discord の Bot。トークンとギルドの ID の両方があるときだけある */
 	readonly discordBot: { readonly token: string; readonly guildId: string } | undefined;
 	/**
-	 * 利用者の Discord 連携 (#163) の OAuth。Bot と同じ Discord Application の OAuth2 タブにある Client ID と Client Secret。両方あるときだけある
+	 * 利用者の Discord 連携の OAuth。Bot と同じ Discord Application の OAuth2 タブにある Client ID と Client Secret。両方あるときだけある
 	 */
 	readonly discordOAuth: { readonly clientId: string; readonly clientSecret: string } | undefined;
 	/** Discord のリクエストの署名を検証する公開鍵 (16 進数)。未設定の場合はスラッシュコマンドを受け付けない */
@@ -53,7 +53,7 @@ export interface Config {
 	readonly logFormat: 'text' | 'json';
 	/** リバースプロキシ経由で利用者の IP アドレスを得るための設定 */
 	readonly proxy: { readonly addressHeader: string; readonly xffDepth: number } | undefined;
-	/** セルフホストの運営者の情報 (Issue #109)。フッターに出す。設定しなければ出さない */
+	/** セルフホストの運営者の情報。フッターに出す。設定しなければ出さない */
 	readonly operator: { readonly name: string; readonly url: string } | undefined;
 	/** ロゴ、アイコン、OGP の画像を差し替えるディレクトリ (LICENSE-ASSETS)。設定しなければ同梱の画像を使う */
 	readonly brandDir: string | undefined;

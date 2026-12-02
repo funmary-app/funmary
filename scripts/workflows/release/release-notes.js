@@ -47,7 +47,7 @@ const SECTIONS = [
 ];
 
 /**
- * 題や説明に含まれる、Markdown として効いてしまう記号を、ただの文字にする
+ * 題や説明に含まれる、Markdown の書式になってしまう記号を、ただの文字にする
  * @param {string} text
  * @returns {string}
  */

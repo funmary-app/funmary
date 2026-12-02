@@ -21,7 +21,7 @@ import {
 	type Database,
 } from '@funmary/db';
 import { createJobRunner } from '@funmary/jobs';
-// 入口 (@funmary/sources) からだと、取得の部品と依存まで cli.js にまとまるので、PDF の読み取りだけを読み込む
+// エントリーポイント (@funmary/sources) からだと、取得の部品と依存まで cli.js にまとまるので、PDF の読み取りだけを読み込む
 import { parseTimetablePdf } from '@funmary/sources/timetable-pdf';
 import { parseAcademicCalendarPdf } from '@funmary/sources/academic-calendar-pdf';
 import { academicYearOf, jstDateTime, resolveAcademicTerms } from '@funmary/core';
@@ -82,7 +82,7 @@ function openConfiguredDatabase(config: Config): Database {
 	});
 }
 
-/** 管理用の Discord への知らせ。Bot があれば Bot、なければ Webhook に送る (サーバーと同じ) */
+/** 管理用の通知。Bot があれば Bot、なければ Webhook に送る (サーバーと同じ) */
 function createCliAlerter(config: Config, database: Database) {
 	const bot = config.discordBot ? createDiscordBot(config.discordBot) : null;
 	const settings = createSettingsStore(database);
