@@ -124,8 +124,7 @@ export const inviteCodes = sqliteTable(
 );
 
 /**
- * 利用者ごとに付けた権限 (例: invite:create は招待コードの発行)。
- * 将来ロールを足すときは、ロールを権限の組として定義し、この表は個別に付けた分だけを持つ
+ * 利用者ごとに付けた権限 (例: invite:create は招待コードの発行)
  */
 export const userPermissions = sqliteTable(
 	'user_permissions',
@@ -172,7 +171,7 @@ export const subjects = sqliteTable(
 			onDelete: 'set null',
 		}),
 		/**
-		 * 公開範囲 (source が user のときだけ意味を持つ。syllabus は常に public)。Issue #164。
+		 * 公開範囲 (source が user のときだけ意味を持つ。syllabus は常に public)。
 		 * public は誰でも探せる、link は URL を知っていれば開ける、private は足した人と管理者だけ
 		 */
 		visibility: text('visibility', { enum: ['public', 'link', 'private'] })
@@ -356,7 +355,7 @@ export const unmatchedLessons = sqliteTable(
 	(table) => [uniqueIndex('unmatched_lessons_unique').on(table.academicYear, table.lessonName)],
 );
 
-/** 利用者が自分の時間割に足す予定 (Issue #144)。繰り返しは RRULE の文字列で持つ */
+/** 利用者が自分の時間割に足す予定。繰り返しは RRULE の文字列で持つ */
 export const userEvents = sqliteTable(
 	'user_events',
 	{
@@ -420,7 +419,7 @@ export const accessGrants = sqliteTable(
 	],
 );
 
-/** ほかの人の予定を、自分の時間割に加えたもの (Issue #145)。持ち主が直すと、加えた人にも反映される */
+/** ほかの人の予定を、自分の時間割に加えたもの。持ち主が直すと、加えた人にも反映される */
 export const eventSubscriptions = sqliteTable(
 	'event_subscriptions',
 	{
@@ -693,7 +692,7 @@ export const discordLinks = sqliteTable(
 		/** DM チャンネルの ID。まだ用意していない間は null */
 		dmChannelId: text('dm_channel_id'),
 		/**
-		 * 通知の種類ごとの送り先とメンション (#163)。
+		 * 通知の種類ごとの送り先とメンション。
 		 * JSON (Partial<Record<NotificationKind, { destination: 'thread' | 'dm' | 'both'; mention: boolean }>>)。
 		 * 無い種類は、スレッド、メンション無しとみなす
 		 */
@@ -704,7 +703,7 @@ export const discordLinks = sqliteTable(
 );
 
 /**
- * 予定のまとめ (今日か明日の授業と予定を Discord に送るもの、#207) の、利用者ごとの設定。
+ * 予定のまとめ (今日か明日の授業と予定を Discord に送るもの) の、利用者ごとの設定。
  * 行がなければ既定の設定 (@funmary/core の DEFAULT_DAILY_DIGEST_SETTINGS) とみなす。列の既定値もそれに合わせる
  */
 export const dailyDigestSettings = sqliteTable('daily_digest_settings', {

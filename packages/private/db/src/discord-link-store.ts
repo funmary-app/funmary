@@ -1,6 +1,6 @@
 // 利用者の Discord アカウントと Funmary のアカウントの紐付け。
 // トークンは SecretBox で暗号化して保存し、読み出すときだけ復号する。
-// 本人だけのスレッドと DM は、両方を同時に持てる (通知の種類ごとに送り先を振り分けられるようにするため、#163)
+// 本人だけのスレッドと DM は、両方を同時に持てる (通知の種類ごとに送り先を振り分けられるようにするため)
 import { eq } from 'drizzle-orm';
 import type { Database } from './database.ts';
 import type { NotificationKind } from './notification-store.ts';
