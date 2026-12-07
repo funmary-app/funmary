@@ -17,7 +17,7 @@
 		"hast-util-to-text": "^4.0.5",
 		"papaparse": "^5.7.1",
 		"pdfjs-dist": "^6.5.438",
-		"top-user-agents": "^2.1.148",
+		"top-user-agents": "^2.1.149",
 		"tough-cookie": "^6.1.0",
 		"valibot": "catalog:"
 	},
