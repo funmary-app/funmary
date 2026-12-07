@@ -2,6 +2,7 @@
 	import Button, { Label } from '@smui/button';
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
+	import Breadcrumb from '#lib/components/Breadcrumb.svelte';
 	import FormNotice from '#lib/components/FormNotice.svelte';
 	import type { EventSummary } from '#lib/server/event-summary.ts';
 
@@ -24,7 +25,13 @@
 </svelte:head>
 
 <div class="page page-w-40">
-	<p><a href={resolve('app/events')}>自分の予定</a></p>
+	<Breadcrumb
+		trail={[
+			{ label: '時間割', href: resolve('app/week') },
+			{ label: '自分の予定', href: resolve('app/events') },
+		]}
+		current={data.event.title}
+	/>
 	<h1>{data.event.title}</h1>
 
 	<FormNotice error={form?.error} message={form?.message} />

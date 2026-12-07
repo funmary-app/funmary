@@ -380,14 +380,12 @@
 
 <style lang="scss">
 	@use 'mixins';
-	@use 'touch';
 
 	details {
 		margin-top: 1rem;
 	}
 
 	summary {
-		@include touch.summary;
 		font-size: 0.875rem;
 	}
 

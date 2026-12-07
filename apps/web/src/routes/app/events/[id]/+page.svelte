@@ -3,6 +3,7 @@
 	import Button, { Label } from '@smui/button';
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
+	import Breadcrumb from '#lib/components/Breadcrumb.svelte';
 	import { confirmSubmit } from '#lib/actions/confirm-submit.ts';
 	import EventForm from '#lib/components/EventForm.svelte';
 	import FormNotice from '#lib/components/FormNotice.svelte';
@@ -29,7 +30,13 @@
 </svelte:head>
 
 <div class="page">
-	<p><a href={resolve('app/events')}>自分の予定</a></p>
+	<Breadcrumb
+		trail={[
+			{ label: '時間割', href: resolve('app/week') },
+			{ label: '自分の予定', href: resolve('app/events') },
+		]}
+		current="予定を直す"
+	/>
 	<h1>予定を直す</h1>
 	<FormNotice message={form?.message} />
 	<EventForm

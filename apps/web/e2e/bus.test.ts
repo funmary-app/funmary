@@ -55,7 +55,7 @@ test.describe('バス', () => {
 		await signInAs(page, email);
 		await page.goto('/app/bus');
 		await page.getByRole('link', { name: /出発.*函館駅前/ }).click();
-		await expect(page.getByRole('heading', { level: 1, name: 'バス停選択' })).toBeVisible();
+		await expect(page.getByRole('heading', { level: 1, name: 'バス停の選択' })).toBeVisible();
 		// 未来大そのものは選べない
 		await expect(page.getByRole('button', { name: 'はこだて未来大学' })).toHaveCount(0);
 		await page.getByRole('button', { name: '函館駅前' }).click();

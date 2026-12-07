@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Button, { Label } from '@smui/button';
 	import { resolve } from '$app/paths';
+	import Breadcrumb from '#lib/components/Breadcrumb.svelte';
 	import FormNotice from '#lib/components/FormNotice.svelte';
 	import type { EventSummary } from '#lib/server/event-summary.ts';
 
@@ -21,7 +22,7 @@
 </svelte:head>
 
 <div class="page">
-	<p><a href={resolve('app/week')}>時間割</a></p>
+	<Breadcrumb trail={[{ label: '時間割', href: resolve('app/week') }]} current="自分の予定" />
 	<h1>自分の予定</h1>
 	<p>
 		サークルや合宿など、授業以外の予定を追加できます。予定はホームと週の時間割に表示されます。公開範囲の初期値は「自分だけ」です。公開するとほかの利用者も自分の時間割に追加できます。

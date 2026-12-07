@@ -51,6 +51,19 @@
 		font-size: 1.125rem;
 	}
 
+	// ブラウザの既定 (1.17em) のままだと h2 より大きくなるので、本文と同じ大きさの太字にする
+	h3 {
+		margin: 1.5rem 0 0.5rem;
+		font-size: 1rem;
+	}
+
+	// 開いたり閉じたりする <details> の見出し。1 行でも指で押せる高さにし、文字は上下の中央に置く
+	summary {
+		align-content: center;
+		min-height: 44px;
+		cursor: pointer;
+	}
+
 	a {
 		color: var(--fm-link);
 		text-underline-offset: 0.2em;

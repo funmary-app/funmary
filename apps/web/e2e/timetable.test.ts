@@ -122,6 +122,36 @@ test.describe('今日と週の時間割', () => {
 		);
 	});
 
+	test('幅が狭いときに 1 日ずつ横に送っても、時限の列と見出しは左に残り、授業名が上に重ならない', async ({
+		page,
+	}) => {
+		await loginAs(page);
+		registerSubject();
+		await page.setViewportSize({ width: 390, height: 800 });
+		await page.goto('/app/week?date=2026-10-07');
+		const third = page.getByRole('rowheader', { name: /^3 限/ });
+		// 月曜から数えて 2 つ目 (火曜) のセルに、科目が入っている
+		const cell = page.getByRole('row').filter({ has: third }).getByRole('cell').nth(1);
+		await expect(cell.getByRole('link')).not.toHaveCount(0);
+
+		// 送っている途中の位置で止め、火曜の列の左端を時限の列の下に入れる
+		const scroller = page.locator('.scroll');
+		const shift = (await cell.boundingBox())!.x - (await third.boundingBox())!.x;
+		await scroller.evaluate((element, by) => {
+			element.style.scrollSnapType = 'none';
+			element.scrollLeft += by;
+		}, shift);
+
+		const topmostIn = (locator: Locator) =>
+			locator.evaluate((element) => {
+				const box = element.getBoundingClientRect();
+				const hit = document.elementFromPoint(box.x + 8, box.y + box.height / 2);
+				return hit !== null && element.contains(hit);
+			});
+		expect(await topmostIn(third)).toBe(true);
+		expect(await topmostIn(page.getByRole('columnheader', { name: '時限' }))).toBe(true);
+	});
+
 	test('週の時間割に、教室変更と補講を文字で出し、補講の仮の教室を示す', async ({ page }) => {
 		await loginAs(page);
 		registerSubject();
@@ -212,7 +242,10 @@ test.describe('今日と週の時間割', () => {
 		await expect(registered).toContainText('架空のコマ演習');
 		await expect(candidates).not.toContainText('架空のコマ演習');
 
-		await page.getByRole('link', { name: '時間割に戻る' }).click();
+		await page
+			.getByRole('navigation', { name: 'パンくず' })
+			.getByRole('link', { name: '時間割' })
+			.click();
 		await expect(page).toHaveURL('/app/week?date=2026-10-07');
 		const sixth = table
 			.getByRole('row')
@@ -262,7 +295,10 @@ test.describe('今日と週の時間割', () => {
 		await expect(page.getByRole('status')).toHaveText('自分だけに使う曜日と時限を登録しました。');
 		await expect(registered).toContainText('架空のほかのコマ演習');
 
-		await page.getByRole('link', { name: '時間割に戻る' }).click();
+		await page
+			.getByRole('navigation', { name: 'パンくず' })
+			.getByRole('link', { name: '時間割' })
+			.click();
 		const sixth = table
 			.getByRole('row')
 			.filter({ has: page.getByRole('rowheader', { name: /^6 限/ }) });
@@ -513,6 +549,10 @@ test.describe('自分の予定', () => {
 
 		// 毎週 月と水、時限で、4 回まで
 		await page.getByRole('link', { name: '予定を足す' }).click();
+		// どの画面の下にいるかが分かり、上の階層へ戻れる
+		await expect(
+			page.getByRole('navigation', { name: 'パンくず' }).getByRole('listitem'),
+		).toHaveText(['時間割', '自分の予定', '予定を足す']);
 		await page.getByLabel('予定の名前').fill('架空のサークル練習');
 		await page.getByLabel('場所 (任意)').fill('架空の部室');
 		await page.getByLabel('開始日').fill(isoDate(startDate));

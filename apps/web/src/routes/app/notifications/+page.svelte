@@ -105,30 +105,24 @@
 
 <style lang="scss">
 	@use 'mixins';
+	@use 'toolbar-button';
 
+	/* 休講、補講、教室変更の画面の絞り込みと同じ形にする。選んでも太字にせず、ボタンの幅を変えない */
 	.filters {
-		@include mixins.wrap-row(0.5rem);
+		@include mixins.wrap-row(0.25rem);
 		margin: 1rem 0;
 		padding: 0;
 		list-style: none;
 
 		a {
-			display: inline-flex;
-			align-items: center;
-			min-height: 40px;
-			padding: 0 0.875rem;
-			border: 1px solid var(--fm-divider);
-			border-radius: 999px;
-			color: var(--fm-text);
-			font-size: 0.875rem;
-			text-decoration: none;
+			@include toolbar-button.base;
+			padding: 0 1rem;
 		}
 
 		a[aria-current='page'] {
 			border-color: var(--fm-primary);
 			background: var(--fm-primary-soft);
 			color: var(--fm-primary);
-			font-weight: 700;
 		}
 	}
 

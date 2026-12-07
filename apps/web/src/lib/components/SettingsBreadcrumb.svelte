@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
+	import Breadcrumb from './Breadcrumb.svelte';
 
 	let {
 		current,
@@ -12,40 +13,11 @@
 		public?: boolean;
 	} = $props();
 
-	const toTop = $derived(isPublic && page.data['user'] == null);
+	const parent = $derived(
+		isPublic && page.data['user'] == null
+			? { label: 'トップ', href: resolve('/') }
+			: { label: '設定', href: resolve('app/settings') },
+	);
 </script>
 
-<nav aria-label="パンくず" class="breadcrumb">
-	<ol>
-		<li>
-			{#if toTop}
-				<a href={resolve('/')}>トップ</a>
-			{:else}
-				<a href={resolve('app/settings')}>設定</a>
-			{/if}
-		</li>
-		<li aria-current="page">{current}</li>
-	</ol>
-</nav>
-
-<style lang="scss">
-	@use 'text';
-	@use 'touch';
-
-	.breadcrumb ol {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		@include text.muted;
-		padding: 0;
-		list-style: none;
-	}
-	li + li::before {
-		content: '>';
-		margin: 0 0.5rem;
-	}
-	a {
-		@include touch.target;
-		/* 押せる範囲を 44px 以上にする */
-	}
-</style>
+<Breadcrumb trail={[parent]} {current} />
