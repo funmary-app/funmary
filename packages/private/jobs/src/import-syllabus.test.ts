@@ -44,11 +44,11 @@ function setup(
 	let health = options.health ?? INITIAL_SOURCE_HEALTH;
 	const upserts: { academicYear: number; syllabusId: string; name: string; term: string }[] = [];
 	const alerts: { severity: string; title: string; message?: string }[] = [];
-	const needs: ((row: SyllabusListRow) => boolean)[] = [];
+	const selects: ((rows: readonly SyllabusListRow[]) => ReadonlySet<string>)[] = [];
 	const years: number[] = [];
 	const fetchCatalog = vi.fn<ImportSyllabusDeps['fetchCatalog']>((input) => {
 		years.push(input.academicYear);
-		needs.push(input.needsDetail);
+		selects.push(input.selectDetails);
 		const result = options.result ?? {
 			kind: 'ok',
 			year: input.academicYear,
@@ -91,7 +91,7 @@ function setup(
 		fetchCatalog,
 		upserts,
 		alerts,
-		needs,
+		selects,
 		years,
 		health: () => health,
 	};
@@ -135,10 +135,8 @@ describe('公開シラバスの定期処理', () => {
 		]);
 		const t = setup({ stored });
 		await t.job.run(t.context);
-		const needsDetail = t.needs[0]!;
-		expect(needsDetail(row('fresh'))).toBe(false);
-		expect(needsDetail(row('stale'))).toBe(true);
-		expect(needsDetail(row('new'))).toBe(true);
+		const selected = t.selects[0]!([row('fresh'), row('stale'), row('new')]);
+		expect([...selected].sort()).toEqual(['new', 'stale']);
 	});
 
 	describe('取得の頻度 (#122)', () => {

@@ -29,7 +29,7 @@ const FAILED_DETAIL_ALERT_RATIO = 0.2;
 export interface ImportSyllabusDeps {
 	readonly fetchCatalog: (input: {
 		academicYear: number;
-		needsDetail: (row: SyllabusListRow) => boolean;
+		selectDetails: (rows: readonly SyllabusListRow[]) => ReadonlySet<string>;
 		signal: AbortSignal;
 	}) => Promise<FetchSyllabusResult>;
 	/** SOURCES_DISABLED */
@@ -114,10 +114,15 @@ export function createImportSyllabusJob(deps: ImportSyllabusDeps): JobDefinition
 				const stored = deps.subjects.updatedAtBySyllabus(year);
 				result = await deps.fetchCatalog({
 					academicYear: year,
-					needsDetail: (row) => {
-						const updated = stored.get(row.lessonId);
-						return !updated || at.getTime() - updated.getTime() >= DETAIL_REFRESH_MS;
-					},
+					selectDetails: (rows) =>
+						new Set(
+							rows
+								.filter((row) => {
+									const updated = stored.get(row.lessonId);
+									return !updated || at.getTime() - updated.getTime() >= DETAIL_REFRESH_MS;
+								})
+								.map((row) => row.lessonId),
+						),
 					signal,
 				});
 				usedYear = year;
