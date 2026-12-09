@@ -79,6 +79,35 @@ describe('SubjectStore', () => {
 		expect(store.list(2026).map((s) => s.name)).toEqual(['あ', 'い']);
 	});
 
+	it('科目の要約を、シラバスの本文を含めずに、名前の順で返す', () => {
+		const store = createSubjectStore(database);
+		const later = store.upsert(subject({ syllabusId: '2', name: 'い' }), T0);
+		const earlier = store.upsert(subject({ syllabusId: '1', name: 'あ', teacher: null }), T0);
+		store.upsert(subject({ academicYear: 2025, syllabusId: '3', name: 'う' }), T0);
+		expect(store.listSummaries(2026)).toEqual([
+			{
+				id: earlier,
+				academicYear: 2026,
+				syllabusId: '1',
+				name: 'あ',
+				teacher: null,
+				term: 'fall',
+				source: 'syllabus',
+				visibility: 'public',
+			},
+			{
+				id: later,
+				academicYear: 2026,
+				syllabusId: '2',
+				name: 'い',
+				teacher: '平野　智紀',
+				term: 'fall',
+				source: 'syllabus',
+				visibility: 'public',
+			},
+		]);
+	});
+
 	it('外から来た文字列 (__proto__ など) をキーにしても、安全に保存できる', () => {
 		const store = createSubjectStore(database);
 		store.upsert(

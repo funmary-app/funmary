@@ -2,7 +2,7 @@ import type { BusCatalog, BusStopTimetable } from '@funmary/core';
 import { createBusStore, createHolidayStore, type Database } from '@funmary/db';
 import { useTestDatabase } from '@funmary/db/testing';
 import { describe, expect, it } from 'vitest';
-import { getBusLeg, type BusSources } from './bus.ts';
+import { getBusLeg, getBusLegsByDay, type BusSources } from './bus.ts';
 
 let database: Database;
 useTestDatabase('funmary-bus-leg-', (db) => (database = db));
@@ -130,6 +130,26 @@ describe('getBusLeg', () => {
 		expect(leg?.todayDay).toBe('weekday');
 		expect(leg?.departures.map((d) => d.time)).toEqual(['10:05']);
 		expect(leg?.upcoming).toEqual([]);
+	});
+
+	it('日の区分をまとめて指定すると、区分ごとの発車表を一度に返す', () => {
+		const legs = getBusLegsByDay(seeded(), MONDAY_8AM, {
+			stopId: '14013',
+			direction: 'toUniversity',
+			days: ['weekday', 'holiday'],
+			limit: 2,
+		});
+		expect(legs?.weekday.departures.map((d) => d.time)).toEqual(['08:05', '09:05']);
+		expect(legs?.weekday.upcoming.map((u) => u.time)).toEqual(['08:05', '09:05']);
+		expect(legs?.holiday).toMatchObject({ day: 'holiday', todayDay: 'weekday', upcoming: [] });
+		expect(legs?.holiday.departures.map((d) => d.time)).toEqual(['10:05']);
+		expect(
+			getBusLegsByDay(seeded(), MONDAY_8AM, {
+				stopId: '14023',
+				direction: 'toUniversity',
+				days: ['weekday'],
+			}),
+		).toBeNull();
 	});
 
 	it('未来大そのものと、一覧にない停留所は null', () => {

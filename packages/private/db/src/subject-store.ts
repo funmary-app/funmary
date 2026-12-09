@@ -32,6 +32,12 @@ export interface StoredSubject extends SubjectInput {
 	readonly visibility: SubjectVisibility;
 }
 
+/** 一覧や検索に出すための、シラバスの本文を含まない科目 */
+export type SubjectSummary = Pick<
+	StoredSubject,
+	'id' | 'academicYear' | 'syllabusId' | 'name' | 'teacher' | 'term' | 'source' | 'visibility'
+>;
+
 /** シラバスにない授業として足す科目 */
 export interface UserSubjectInput {
 	readonly academicYear: number;
@@ -48,6 +54,8 @@ export interface SubjectStore {
 	findById(id: number): StoredSubject | null;
 	/** 年度の科目を、名前の順に返す */
 	list(academicYear: number): StoredSubject[];
+	/** 年度の科目の要約を、名前の順に返す。シラバスの本文を読まないので、list より軽い */
+	listSummaries(academicYear: number): SubjectSummary[];
 	/** 年度の科目の、シラバスの番号ごとの更新の時刻。詳細を取り直すかの判断に使う */
 	updatedAtBySyllabus(academicYear: number): Map<string, Date>;
 	/**
@@ -131,6 +139,23 @@ export function createSubjectStore(database: Database): SubjectStore {
 				.orderBy(subjects.name, desc(subjects.id))
 				.all()
 				.map(toStored);
+		},
+		listSummaries(academicYear) {
+			return db
+				.select({
+					id: subjects.id,
+					academicYear: subjects.academicYear,
+					syllabusId: subjects.syllabusId,
+					name: subjects.name,
+					teacher: subjects.teacher,
+					term: subjects.term,
+					source: subjects.source,
+					visibility: subjects.visibility,
+				})
+				.from(subjects)
+				.where(eq(subjects.academicYear, academicYear))
+				.orderBy(subjects.name, desc(subjects.id))
+				.all();
 		},
 		updatedAtBySyllabus(academicYear) {
 			const rows = db

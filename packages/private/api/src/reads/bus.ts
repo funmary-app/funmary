@@ -324,6 +324,42 @@ export function getBusLeg(
 		readonly limit?: number | undefined;
 	},
 ): PublicBusLeg | null {
+	const prepared = prepareBusLeg(sources, now, options);
+	return prepared && prepared.legOn(options.day ?? prepared.todayDay);
+}
+
+/**
+ * getBusLeg を、日の区分ごとにまとめて求める。向きの判定は日の区分によらないので、1 回だけ行う。
+ * 未来大そのもの、一覧にない停留所は null
+ */
+export function getBusLegsByDay<D extends BusDayType>(
+	sources: BusSources,
+	now: Date,
+	options: {
+		readonly stopId: string;
+		readonly direction: BusDirection;
+		readonly days: readonly D[];
+		readonly limit?: number | undefined;
+	},
+): Record<D, PublicBusLeg> | null {
+	const prepared = prepareBusLeg(sources, now, options);
+	if (!prepared) return null;
+	return Object.fromEntries(options.days.map((day) => [day, prepared.legOn(day)])) as Record<
+		D,
+		PublicBusLeg
+	>;
+}
+
+/** 発車表を読んで向きを判定するところまでを済ませ、日の区分ごとの区間を返す関数を作る */
+function prepareBusLeg(
+	sources: BusSources,
+	now: Date,
+	options: {
+		readonly stopId: string;
+		readonly direction: BusDirection;
+		readonly limit?: number | undefined;
+	},
+) {
 	if (!sources.bus || options.stopId === UNIVERSITY_STOP.id) return null;
 	const stored = sources.bus.getCatalog();
 	const stop = stored?.catalog.stops.find((candidate) => candidate.id === options.stopId);
@@ -341,7 +377,6 @@ export function getBusLeg(
 	const current = jstDateTime(now);
 	const holidays = holidayDates(sources, current.date);
 	const todayDay = busDayType(current.date, holidays);
-	const day = options.day ?? todayDay;
 	const generation = generationForDate(stored.catalog.generations, current.date);
 	const timetableOf = (stopId: string) =>
 		generation ? (sources.bus?.getTimetable(stopId, generation.code) ?? null) : null;
@@ -426,80 +461,84 @@ export function getBusLeg(
 		marks: departure.marks,
 	});
 
-	const ofDayLists = sourcesOfLeg.map((source) => {
-		const sorted = source.timetables
-			.filter((timetable) => timetable.day === day)
-			.flatMap((timetable) => timetable.departures.map((departure) => ({ timetable, departure })))
-			.toSorted(
-				(a, b) =>
-					a.departure.time.localeCompare(b.departure.time) ||
-					a.timetable.platformNo - b.timetable.platformNo,
-			);
-		const counterpart = source.counterpart
-			.filter((timetable) => timetable.day === day)
-			.flatMap((timetable) => timetable.departures)
-			.toSorted((a, b) => a.time.localeCompare(b.time));
-		const arrivals = matchArrivals(
-			sorted.map((item) => item.departure),
-			counterpart,
-		);
-		return sorted.map(({ timetable, departure }, index): PublicLegDeparture => ({
-			time: departure.time,
-			arrivalTime: arrivals[index] ?? null,
-			...decorate(source, timetable, departure),
-		}));
-	});
-	const departures = ofDayLists
-		.flat()
-		.toSorted((a, b) => a.time.localeCompare(b.time) || a.platformNo - b.platformNo);
-
 	const limit = Math.min(
 		Math.max(options.limit ?? DEFAULT_LEG_UPCOMING_LIMIT, 1),
 		MAX_NEXT_BUS_LIMIT,
 	);
-	const upcoming: PublicLegUpcoming[] =
-		day === todayDay
-			? sourcesOfLeg
-					.flatMap((source) =>
-						upcomingDepartures(source.timetables, { now: current, holidays, limit }).map(
-							(item): PublicLegUpcoming => ({
-								time: item.departure.time,
-								serviceDate: item.serviceDate,
-								minutesUntil: item.minutesUntil,
-								from: source.from,
-								to: source.to,
-								platformNo: item.platformNo,
-								platformName: item.platformName ?? null,
-								routes: item.departure.routes,
-								via: item.departure.via ?? null,
-								destination: item.departure.destination ?? null,
-								marks: item.departure.marks,
-							}),
-						),
-					)
-					.toSorted((a, b) => a.minutesUntil - b.minutesUntil || a.platformNo - b.platformNo)
-					.slice(0, limit)
-			: [];
 
-	return {
-		stop,
-		direction: options.direction,
-		from: own.from,
-		to: own.to,
-		day,
-		todayDay,
-		generation,
-		checkedAt: stopTimetable?.checkedAt.toISOString() ?? null,
-		departures,
-		upcoming,
-		notes: [
-			...new Set(
-				sourcesOfLeg.flatMap((source) =>
-					source.timetables
-						.filter((timetable) => timetable.day === day)
-						.flatMap((timetable) => timetable.notes),
+	const legOn = (day: BusDayType): PublicBusLeg => {
+		const ofDayLists = sourcesOfLeg.map((source) => {
+			const sorted = source.timetables
+				.filter((timetable) => timetable.day === day)
+				.flatMap((timetable) => timetable.departures.map((departure) => ({ timetable, departure })))
+				.toSorted(
+					(a, b) =>
+						a.departure.time.localeCompare(b.departure.time) ||
+						a.timetable.platformNo - b.timetable.platformNo,
+				);
+			const counterpart = source.counterpart
+				.filter((timetable) => timetable.day === day)
+				.flatMap((timetable) => timetable.departures)
+				.toSorted((a, b) => a.time.localeCompare(b.time));
+			const arrivals = matchArrivals(
+				sorted.map((item) => item.departure),
+				counterpart,
+			);
+			return sorted.map(({ timetable, departure }, index): PublicLegDeparture => ({
+				time: departure.time,
+				arrivalTime: arrivals[index] ?? null,
+				...decorate(source, timetable, departure),
+			}));
+		});
+		const departures = ofDayLists
+			.flat()
+			.toSorted((a, b) => a.time.localeCompare(b.time) || a.platformNo - b.platformNo);
+
+		const upcoming: PublicLegUpcoming[] =
+			day === todayDay
+				? sourcesOfLeg
+						.flatMap((source) =>
+							upcomingDepartures(source.timetables, { now: current, holidays, limit }).map(
+								(item): PublicLegUpcoming => ({
+									time: item.departure.time,
+									serviceDate: item.serviceDate,
+									minutesUntil: item.minutesUntil,
+									from: source.from,
+									to: source.to,
+									platformNo: item.platformNo,
+									platformName: item.platformName ?? null,
+									routes: item.departure.routes,
+									via: item.departure.via ?? null,
+									destination: item.departure.destination ?? null,
+									marks: item.departure.marks,
+								}),
+							),
+						)
+						.toSorted((a, b) => a.minutesUntil - b.minutesUntil || a.platformNo - b.platformNo)
+						.slice(0, limit)
+				: [];
+
+		return {
+			stop,
+			direction: options.direction,
+			from: own.from,
+			to: own.to,
+			day,
+			todayDay,
+			generation,
+			checkedAt: stopTimetable?.checkedAt.toISOString() ?? null,
+			departures,
+			upcoming,
+			notes: [
+				...new Set(
+					sourcesOfLeg.flatMap((source) =>
+						source.timetables
+							.filter((timetable) => timetable.day === day)
+							.flatMap((timetable) => timetable.notes),
+					),
 				),
-			),
-		],
+			],
+		};
 	};
+	return { todayDay, legOn };
 }
