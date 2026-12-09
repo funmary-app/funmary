@@ -37,8 +37,8 @@ const MAX_FAILED_ENTRIES = 20;
 export interface FetchSyllabusDeps {
 	readonly fetch: PortalFetch;
 	readonly academicYear: number;
-	/** 詳細を取る必要があるか。前回の取得から日が浅い科目は、false を返して省く */
-	readonly needsDetail: (row: SyllabusListRow) => boolean;
+	/** 集めた一覧から、詳細を取りに行く科目の授業番号 (lessonId) を選ぶ。選ばなかった科目は、詳細を取らずに返す */
+	readonly selectDetails: (rows: readonly SyllabusListRow[]) => ReadonlySet<string>;
 	readonly requestIntervalMs?: number;
 	readonly sleep?: (ms: number) => Promise<void>;
 	/** 中断の合図。定期処理の締め切りや停止で、abort される */
@@ -211,11 +211,12 @@ export async function fetchSyllabusCatalog(deps: FetchSyllabusDeps): Promise<Fet
 			return failed(`検索結果は ${total} 件ですが、${rows.size} 件しか集まりませんでした`);
 		}
 
+		const selected = deps.selectDetails([...rows.values()]);
 		const entries: SyllabusEntry[] = [];
 		const failedEntries: FailedSyllabusDetail[] = [];
 		let failedDetails = 0;
 		for (const row of rows.values()) {
-			if (!deps.needsDetail(row)) {
+			if (!selected.has(row.lessonId)) {
 				entries.push({ row, detail: null });
 				continue;
 			}

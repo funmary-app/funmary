@@ -10,11 +10,10 @@ const jst = new Date(now.getTime() + 9 * 60 * 60 * 1000);
 const defaultYear = jst.getUTCMonth() >= 3 ? jst.getUTCFullYear() : jst.getUTCFullYear() - 1;
 const academicYear = Number(process.argv[3] ?? defaultYear);
 
-let detailsRequested = 0;
 const result = await fetchSyllabusCatalog({
 	fetch: (url, init) => fetch(url, init),
 	academicYear,
-	needsDetail: () => detailsRequested++ < detailLimit,
+	selectDetails: (rows) => new Set(rows.slice(0, detailLimit).map((row) => row.lessonId)),
 });
 
 if (result.kind === 'ok') {

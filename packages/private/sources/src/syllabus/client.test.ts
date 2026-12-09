@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { PortalFetch } from '../portal/http.ts';
 import { fetchSyllabusCatalog } from './client.ts';
+import type { SyllabusListRow } from './list.ts';
 
 const listHtml = readFileSync(new URL('./fixtures/list.html', import.meta.url), 'utf8');
 const detailHtml = readFileSync(new URL('./fixtures/detail.html', import.meta.url), 'utf8');
@@ -71,6 +72,7 @@ function fakeSyllabus(
 }
 
 const noSleep = () => Promise.resolve();
+const selectAll = (rows: readonly SyllabusListRow[]) => new Set(rows.map((r) => r.lessonId));
 
 describe('公開シラバスの取得', () => {
 	it('検索し、ページ送りですべての科目を集め、詳細を取る', async () => {
@@ -78,7 +80,7 @@ describe('公開シラバスの取得', () => {
 		const result = await fetchSyllabusCatalog({
 			fetch: portal.fetch,
 			academicYear: 2026,
-			needsDetail: () => true,
+			selectDetails: selectAll,
 			sleep: noSleep,
 		});
 		if (result.kind !== 'ok') throw new Error(`成功するはず: ${JSON.stringify(result)}`);
@@ -93,7 +95,7 @@ describe('公開シラバスの取得', () => {
 		await fetchSyllabusCatalog({
 			fetch: portal.fetch,
 			academicYear: 2026,
-			needsDetail: () => false,
+			selectDetails: () => new Set(),
 			sleep: noSleep,
 		});
 		const posts = portal.calls.filter((c) => c.method === 'POST');
@@ -107,12 +109,12 @@ describe('公開シラバスの取得', () => {
 		expect(posts[1]!.body!.get('ctl00$MainContent$param_Syllabus_year_eq')).toBe('2026');
 	});
 
-	it('詳細が不要な科目は、取りに行かない', async () => {
+	it('選ばれた科目だけ、詳細を取りに行く', async () => {
 		const portal = fakeSyllabus({ 1: resultPage(2, ['1', '2']) });
 		const result = await fetchSyllabusCatalog({
 			fetch: portal.fetch,
 			academicYear: 2026,
-			needsDetail: (row) => row.lessonId === '2',
+			selectDetails: () => new Set(['2']),
 			sleep: noSleep,
 		});
 		if (result.kind !== 'ok') throw new Error('成功するはず');
@@ -125,7 +127,7 @@ describe('公開シラバスの取得', () => {
 		const result = await fetchSyllabusCatalog({
 			fetch: portal.fetch,
 			academicYear: 2026,
-			needsDetail: () => true,
+			selectDetails: selectAll,
 			sleep: noSleep,
 		});
 		if (result.kind !== 'ok') throw new Error('成功するはず');
@@ -145,7 +147,7 @@ describe('公開シラバスの取得', () => {
 		const result = await fetchSyllabusCatalog({
 			fetch: portal.fetch,
 			academicYear: 2026,
-			needsDetail: () => true,
+			selectDetails: selectAll,
 			sleep: noSleep,
 		});
 		expect(result).toMatchObject({
@@ -161,7 +163,7 @@ describe('公開シラバスの取得', () => {
 		const result = await fetchSyllabusCatalog({
 			fetch: portal.fetch,
 			academicYear: 2026,
-			needsDetail: () => true,
+			selectDetails: selectAll,
 			sleep: noSleep,
 		});
 		if (result.kind !== 'ok') throw new Error(`成功するはず: ${JSON.stringify(result)}`);
@@ -176,7 +178,7 @@ describe('公開シラバスの取得', () => {
 		await fetchSyllabusCatalog({
 			fetch: portal.fetch,
 			academicYear: 2026,
-			needsDetail: () => true,
+			selectDetails: selectAll,
 			requestIntervalMs: 1500,
 			sleep: (ms) => {
 				waits.push(ms);
@@ -192,7 +194,7 @@ describe('公開シラバスの取得', () => {
 		const result = await fetchSyllabusCatalog({
 			fetch: portal.fetch,
 			academicYear: 2031,
-			needsDetail: () => true,
+			selectDetails: selectAll,
 			sleep: noSleep,
 		});
 		expect(result).toMatchObject({ kind: 'year-unavailable', availableYears: [2026, 2025] });
@@ -204,7 +206,7 @@ describe('公開シラバスの取得', () => {
 		const result = await fetchSyllabusCatalog({
 			fetch: portal.fetch,
 			academicYear: 2026,
-			needsDetail: () => false,
+			selectDetails: () => new Set(),
 			sleep: noSleep,
 		});
 		expect(result.kind).toBe('failed');
@@ -215,7 +217,7 @@ describe('公開シラバスの取得', () => {
 		const result = await fetchSyllabusCatalog({
 			fetch: portal.fetch,
 			academicYear: 2026,
-			needsDetail: () => true,
+			selectDetails: selectAll,
 			sleep: noSleep,
 		});
 		expect(result).toMatchObject({ kind: 'ok', entries: [] });
@@ -225,7 +227,7 @@ describe('公開シラバスの取得', () => {
 		const result = await fetchSyllabusCatalog({
 			fetch: () => Promise.resolve(html('<html><body>変わった</body></html>')),
 			academicYear: 2026,
-			needsDetail: () => true,
+			selectDetails: selectAll,
 			sleep: noSleep,
 		});
 		expect(result.kind).toBe('structure-changed');
@@ -235,7 +237,7 @@ describe('公開シラバスの取得', () => {
 		const result = await fetchSyllabusCatalog({
 			fetch: () => Promise.reject(new Error('ECONNRESET')),
 			academicYear: 2026,
-			needsDetail: () => true,
+			selectDetails: selectAll,
 			sleep: noSleep,
 		});
 		expect(result.kind).toBe('failed');
@@ -247,7 +249,7 @@ describe('公開シラバスの取得', () => {
 		const result = await fetchSyllabusCatalog({
 			fetch: portal.fetch,
 			academicYear: 2026,
-			needsDetail: () => true,
+			selectDetails: selectAll,
 			signal: controller.signal,
 			sleep: () => {
 				controller.abort();

@@ -82,11 +82,11 @@ export function createJobDefinitions({
 	// 公開シラバスは、ログインが要らないので、ポータルのアカウントがなくても動かす
 	jobs.push(
 		createImportSyllabusJob({
-			fetchCatalog: ({ academicYear, needsDetail, signal }) =>
+			fetchCatalog: ({ academicYear, selectDetails, signal }) =>
 				fetchSyllabusCatalog({
 					fetch: (url, init) => fetch(url, init),
 					academicYear,
-					needsDetail,
+					selectDetails,
 					signal,
 				}),
 			disabledSources: config.sourcesDisabled,
