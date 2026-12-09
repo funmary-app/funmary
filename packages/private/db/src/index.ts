@@ -109,6 +109,7 @@ export {
 export {
 	createSubjectStore,
 	type StoredSubject,
+	type SubjectSummary,
 	type SubjectInput,
 	type SubjectStore,
 	type SubjectVisibility,
