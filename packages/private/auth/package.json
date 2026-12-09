@@ -9,7 +9,7 @@
 	},
 	"dependencies": {
 		"@funmary/db": "workspace:*",
-		"jose": "^6.2.19",
+		"jose": "^6.3.0",
 		"openid-client": "^6.9.1",
 		"valibot": "catalog:"
 	}
