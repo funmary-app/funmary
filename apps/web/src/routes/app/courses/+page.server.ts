@@ -78,12 +78,14 @@ export const load: ServerLoad = ({ locals, url }) => {
 
 	const query = (url.searchParams.get('q') ?? '').slice(0, 100);
 	const registeredIds = new Set(registered.map((subject) => subject.id));
-	const results = searchSubjects(
-		subjects
-			.list(academicYear)
-			.filter((subject) => !registeredIds.has(subject.id) && isSubjectSearchable(subject)),
-		query,
-	).map((subject) => ({
+	// 検索語がなければ、科目の一覧を DB から読まない (ほとんどの表示は、検索をしないで開く)
+	const candidates =
+		query.trim() === ''
+			? []
+			: subjects
+					.listSummaries(academicYear)
+					.filter((subject) => !registeredIds.has(subject.id) && isSubjectSearchable(subject));
+	const results = searchSubjects(candidates, query).map((subject) => ({
 		id: subject.id,
 		name: subject.name,
 		teacher: subject.teacher,
