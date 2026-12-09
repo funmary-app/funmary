@@ -17,6 +17,7 @@ export {
 	DEFAULT_LEG_UPCOMING_LIMIT,
 	DEFAULT_NEXT_BUS_LIMIT,
 	getBusLeg,
+	getBusLegsByDay,
 	getBusStopTimetable,
 	getNextBuses,
 	listBusStops,
