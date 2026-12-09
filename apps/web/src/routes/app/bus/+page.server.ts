@@ -5,7 +5,7 @@
 // 現在地による判定はブラウザ側で行う。
 // 保存した写しだけを読む。BUS_API_BASE_URL がないサーバーでは、この画面はない
 import { error, type ServerLoad } from '@sveltejs/kit';
-import { getBusLeg, listBusStops, type PublicBusLeg } from '@funmary/api';
+import { getBusLegsByDay, listBusStops, type PublicBusLeg } from '@funmary/api';
 import {
 	BUS_DIRECTIONS,
 	UNIVERSITY_STOP,
@@ -40,15 +40,12 @@ export const load: ServerLoad = ({ locals, cookies, getClientAddress }) => {
 	);
 
 	const legs = Object.fromEntries(
-		BUS_DIRECTIONS.map((direction) => [
-			direction,
-			Object.fromEntries(
-				BUS_DAYS.map((day) => [
-					day,
-					stopId ? getBusLeg(services, now, { stopId, direction, day }) : null,
-				]),
-			),
-		]),
+		BUS_DIRECTIONS.map((direction) => {
+			const byDay = stopId
+				? getBusLegsByDay(services, now, { stopId, direction, days: BUS_DAYS })
+				: null;
+			return [direction, Object.fromEntries(BUS_DAYS.map((day) => [day, byDay?.[day] ?? null]))];
+		}),
 	) as Record<BusDirection, Record<BusDayType, PublicBusLeg | null>>;
 	const anyLeg = BUS_DIRECTIONS.flatMap((direction) =>
 		BUS_DAYS.map((day) => legs[direction][day]),
