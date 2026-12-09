@@ -1,4 +1,4 @@
-// 公開シラバスから科目を取り込む定期処理。シラバスは年度の初めに公開されたあとほとんど変わらず、大学のサーバーへの負担も減らしたいので、普段は週に 1 回だけ科目の一覧を取り、詳細は 30 日以上前に取った科目と未取得の科目だけ取り直す。
+// 公開シラバスから科目を取り込む定期処理。シラバスは年度の初めに公開されたあとほとんど変わらず、大学のサーバーへの負担も減らしたいので、普段は週に 1 回だけ科目の一覧を取る。詳細は、未取得の科目をすべてと、30 日以上前に取った科目を古い順に 1 回 30 件まで取り直す。
 // 新年度の公開を待つ時期 (3 月 1 日から 4 月 15 日) と、今年度の科目が 1 件もないときは、毎日確かめる。
 // 新年度のシラバスがまだ公開されていなければ、前年度のものを使い続ける。
 import { isSourceDisabled, shouldAttempt, type SourceHealth } from '@funmary/core';
@@ -10,8 +10,32 @@ import { failSource, japanDate, succeedSource, type SourceRun } from './source-r
 /** SOURCES_DISABLED と source_status で使う、取得元の名前 */
 export const SYLLABUS_SOURCE = 'syllabus';
 
-/** 詳細を取り直す間隔 */
+/** 詳細を取り直す対象になるまでの間隔 */
 const DETAIL_REFRESH_MS = 30 * 24 * 60 * 60 * 1000;
+/**
+ * 1 回の実行で取り直す詳細の上限。全科目の取得日は最初の取り込みでそろうので、上限がないと、全科目 (約 340 件) が同じ日に期限切れになり、1 回で取り直すことになる
+ */
+const MAX_DETAIL_REFRESHES = 30;
+
+/** 詳細を取りに行く科目。未取得の科目はすべて選び、取り直しは古い順に上限まで選ぶ */
+const selectDetailsToFetch = (
+	rows: readonly SyllabusListRow[],
+	updatedAtById: ReadonlyMap<string, Date>,
+	at: Date,
+) => {
+	const missing = rows.filter((row) => !updatedAtById.has(row.lessonId));
+	const stale = rows
+		.flatMap((row) => {
+			const updatedAt = updatedAtById.get(row.lessonId);
+			return updatedAt && at.getTime() - updatedAt.getTime() >= DETAIL_REFRESH_MS
+				? [{ row, updatedAt }]
+				: [];
+		})
+		.sort((a, b) => a.updatedAt.getTime() - b.updatedAt.getTime())
+		.slice(0, MAX_DETAIL_REFRESHES)
+		.map(({ row }) => row);
+	return new Set([...missing, ...stale].map((row) => row.lessonId));
+};
 /** 科目の一覧を取りに行く間隔。毎日動くが、前回の成功からこれだけたつまでは取りに行かない (実行の時刻の揺れで 7 日に届かない日があるので、6 日にする) */
 const LIST_INTERVAL_MS = 6 * 24 * 60 * 60 * 1000;
 
@@ -114,15 +138,7 @@ export function createImportSyllabusJob(deps: ImportSyllabusDeps): JobDefinition
 				const stored = deps.subjects.updatedAtBySyllabus(year);
 				result = await deps.fetchCatalog({
 					academicYear: year,
-					selectDetails: (rows) =>
-						new Set(
-							rows
-								.filter((row) => {
-									const updated = stored.get(row.lessonId);
-									return !updated || at.getTime() - updated.getTime() >= DETAIL_REFRESH_MS;
-								})
-								.map((row) => row.lessonId),
-						),
+					selectDetails: (rows) => selectDetailsToFetch(rows, stored, at),
 					signal,
 				});
 				usedYear = year;

@@ -139,6 +139,28 @@ describe('公開シラバスの定期処理', () => {
 		expect([...selected].sort()).toEqual(['new', 'stale']);
 	});
 
+	it('取り直す科目は、1 回に 30 件までにし、取得日の古いものから選ぶ', async () => {
+		// s0 が最も新しく (31 日前)、s34 が最も古い (65 日前)
+		const ids = Array.from({ length: 35 }, (_, i) => `s${i}`);
+		const stored = new Map(ids.map((id, i) => [id, new Date(NOW.getTime() - (31 + i) * DAY)]));
+		const t = setup({ stored });
+		await t.job.run(t.context);
+		const selected = t.selects[0]!(ids.map(row));
+		expect(selected.size).toBe(30);
+		expect(['s0', 's1', 's2', 's3', 's4'].some((id) => selected.has(id))).toBe(false);
+	});
+
+	it('未取得の科目は、取り直しの上限に関係なく、すべて選ぶ', async () => {
+		const newIds = Array.from({ length: 40 }, (_, i) => `n${i}`);
+		const staleIds = Array.from({ length: 31 }, (_, i) => `s${i}`);
+		const stored = new Map(staleIds.map((id) => [id, new Date(NOW.getTime() - 40 * DAY)]));
+		const t = setup({ stored });
+		await t.job.run(t.context);
+		const selected = t.selects[0]!([...staleIds, ...newIds].map(row));
+		expect(newIds.every((id) => selected.has(id))).toBe(true);
+		expect(selected.size).toBe(40 + 30);
+	});
+
 	describe('取得の頻度 (#122)', () => {
 		const healthAt = (lastSuccessAt: Date): SourceHealth => ({
 			...INITIAL_SOURCE_HEALTH,
