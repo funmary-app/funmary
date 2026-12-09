@@ -214,17 +214,22 @@ export function matchArrivals(
 	to: readonly Departure[],
 ): (string | null)[] {
 	const used = new Set<number>();
+	// 出発の便ごとに、到着の側の全部の便と比べるので、到着の側の行き先と時刻は先に 1 回だけ求めておく
+	const candidates = to.map((candidate) => ({
+		destination: candidate.destination === undefined ? null : normalize(candidate.destination),
+		minutes: minutesOf(candidate.time),
+		routes: candidate.routes,
+	}));
 	return from.map((departure) => {
 		const destination =
 			departure.destination === undefined ? null : normalize(departure.destination);
 		if (destination === null) return null;
 		const start = minutesOf(departure.time);
 		let best: { index: number; minutes: number } | null = null;
-		to.forEach((candidate, index) => {
-			if (used.has(index) || candidate.destination === undefined) return;
-			if (normalize(candidate.destination) !== destination) return;
+		candidates.forEach((candidate, index) => {
+			if (used.has(index) || candidate.destination !== destination) return;
 			if (!candidate.routes.some((route) => departure.routes.includes(route))) return;
-			const elapsed = minutesOf(candidate.time) - start;
+			const elapsed = candidate.minutes - start;
 			if (elapsed <= 0 || elapsed > MAX_TRAVEL_MINUTES) return;
 			if (best === null || elapsed < best.minutes) best = { index, minutes: elapsed };
 		});
