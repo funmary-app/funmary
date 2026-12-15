@@ -14,12 +14,21 @@ export interface Rect {
 }
 
 /**
- * 図に描く区画。classroom は時間割に出る教室で、授業の有無で色を変える。
- * office は番号のある研究室やゼミ室、facility は名前のある部屋、other は名前を出さない部屋 (倉庫や階段など)。
- * restroom はトイレ、space は通路の中の名前のある場所 (床の色のまま名前だけ出す)
+ * 床や部屋の形。ふつうは長方形で、斜めの辺がある所だけ outline に頂点を並べる。
+ * outline があるときの x, y, w, h は、形の内側に収まる、文字を置く長方形
  */
-export interface MapArea extends Rect {
-	readonly kind: 'classroom' | 'office' | 'facility' | 'other' | 'restroom' | 'space';
+export interface Shape extends Rect {
+	readonly outline?: readonly { readonly x: number; readonly y: number }[];
+}
+
+/**
+ * 図に描く区画。classroom は時間割に出る教室で、授業の有無で色を変える。
+ * office は番号のある研究室やゼミ室、facility は名前のある部屋、other は名前を出さない部屋 (倉庫など)。
+ * restroom はトイレ、elevator はエレベーター、stairs は階段、space は通路の中の名前のある場所 (床の色のまま名前だけ出す)
+ */
+export interface MapArea extends Shape {
+	readonly kind:
+		'classroom' | 'office' | 'facility' | 'other' | 'restroom' | 'elevator' | 'stairs' | 'space';
 	/** 図に出す文字。行ごとに分ける */
 	readonly label: readonly string[];
 	/** 時間割の教室の名前 (classroom のとき)。findMapRoom で引く */
@@ -36,7 +45,7 @@ export interface MapFloor {
 	readonly width: number;
 	readonly height: number;
 	/** 床の外形。重なってよい */
-	readonly slabs: readonly Rect[];
+	readonly slabs: readonly Shape[];
 	readonly areas: readonly MapArea[];
 	/** 出入口と、ほかの建物へのつながり。通路の中の、文字の中心の位置 */
 	readonly marks: readonly { readonly x: number; readonly y: number; readonly label: string }[];
@@ -74,6 +83,21 @@ const facility = (label: readonly string[], x: number, y: number, w: number, h: 
 	area('facility', label, x, y, w, h);
 const other = (x: number, y: number, w: number, h: number) => area('other', [], x, y, w, h);
 const restroom = (x: number, y: number, w: number, h: number) => area('restroom', [], x, y, w, h);
+const elevator = (x: number, y: number, w: number, h: number) =>
+	area('elevator', ['EV'], x, y, w, h);
+const stairs = (x: number, y: number, w: number, h: number) => area('stairs', [], x, y, w, h);
+
+/** 升目の頂点の列を、図の上の座標にする */
+const outline = (points: readonly (readonly [number, number])[]) =>
+	points.map(([x, y]) => ({ x: x * CELL, y: y * CELL }));
+
+/** デルタビスタは、通路に接する北の端が細く、東の辺が斜めになっている */
+const DELTA_VISTA_OUTLINE = outline([
+	[12, 45],
+	[14, 45],
+	[16, 56],
+	[12, 56],
+]);
 const office = (number: string, x: number, y: number, w: number, h: number) =>
 	area('office', [number], x, y, w, h);
 
@@ -94,7 +118,7 @@ const mark = (x: number, y: number, label: string) => ({ x: x * CELL, y: y * CEL
 const floor = (
 	meta: Pick<MapFloor, 'id' | 'building' | 'name' | 'tab'>,
 	size: { readonly columns: number; readonly rows: number },
-	slabs: readonly Rect[],
+	slabs: readonly Shape[],
 	areas: readonly MapArea[],
 	marks: MapFloor['marks'] = [],
 ): MapFloor => ({
@@ -120,19 +144,19 @@ export const MAP_FLOORS: readonly MapFloor[] = [
 			...officeRow(descending('', 135, 131), 2, 10, 2, 4),
 			restroom(13, 8, 3, 6),
 			other(16, 8, 2, 2),
-			other(16, 10, 2, 4),
+			stairs(16, 10, 2, 4),
 			...officeRow(descending('', 150, 143), 18, 8, 2, 2),
 			...officeRow(descending('', 130, 122), 18, 10, 2, 4),
 			restroom(34, 8, 2, 2),
 			restroom(37, 8, 3, 2),
 			other(37, 10, 1, 4),
 			office('121', 38, 10, 2, 4),
-			other(40, 10, 2, 4),
+			stairs(40, 10, 2, 4),
 			facility(['食堂'], 42, 11, 6, 16),
 			other(0, 15, 12, 6),
 			classroom('アトリエ', 0, 21, 12, 6),
 			other(18, 15, 18, 3),
-			other(38, 16, 2, 2),
+			elevator(38, 16, 2, 2),
 			area('space', ['プレゼンテー', 'ションベイ B'], 18, 22, 6, 5),
 			area('space', ['プレゼンテー', 'ションベイ G'], 24, 22, 6, 5),
 			area('space', ['プレゼンテー', 'ションベイ R'], 30, 22, 6, 5),
@@ -150,7 +174,7 @@ export const MAP_FLOORS: readonly MapFloor[] = [
 			...officeRow(descending('', 235, 231), 2, 3, 2, 4),
 			restroom(13, 1, 3, 6),
 			other(16, 1, 2, 2),
-			other(16, 3, 2, 4),
+			stairs(16, 3, 2, 4),
 			...officeRow(descending('', 250, 243), 18, 1, 2, 2),
 			...officeRow(descending('', 230, 222), 18, 3, 2, 4),
 			restroom(34, 1, 2, 2),
@@ -158,14 +182,14 @@ export const MAP_FLOORS: readonly MapFloor[] = [
 			other(37, 3, 1, 4),
 			office('221', 38, 3, 2, 4),
 			other(40, 0, 2, 3),
-			other(40, 3, 2, 4),
+			stairs(40, 3, 2, 4),
 			other(42, 0, 6, 7),
 			facility(['購買'], 42, 7, 6, 6),
 			other(0, 8, 12, 5),
-			other(16, 9, 2, 4),
+			stairs(16, 9, 2, 4),
 			other(18, 8, 17, 2),
-			other(40, 9, 2, 4),
-			other(38, 15, 2, 2),
+			stairs(40, 9, 2, 4),
+			elevator(38, 15, 2, 2),
 		],
 	),
 	floor(
@@ -184,7 +208,7 @@ export const MAP_FLOORS: readonly MapFloor[] = [
 			facility(['トレーニング', 'ルーム'], 12, 0, 6, 6),
 			restroom(12, 6, 4, 4),
 			other(12, 10, 1, 2),
-			other(14, 10, 2, 2),
+			stairs(14, 10, 2, 2),
 			other(12, 14, 4, 4),
 			facility(['工房'], 18, 6, 6, 12),
 			classroom('E工房', 24, 6, 6, 12, ['エレクトロ', 'ニクス工房']),
@@ -196,11 +220,11 @@ export const MAP_FLOORS: readonly MapFloor[] = [
 			other(38, 9, 4, 3),
 			other(42, 9, 6, 2),
 			restroom(38, 12, 2, 6),
-			other(40, 12, 2, 5),
+			stairs(40, 12, 2, 5),
 			facility(['ミュージアム'], 42, 11, 6, 7),
-			other(14, 20, 2, 2),
-			other(34, 20, 2, 2),
-			other(38, 20, 2, 2),
+			stairs(14, 20, 2, 2),
+			elevator(34, 20, 2, 2),
+			stairs(38, 20, 2, 2),
 			classroom('大講義室', 0, 24, 12, 7),
 			other(12, 24, 1, 7),
 			facility(['心理学', '実験室'], 13, 24, 3, 5),
@@ -226,11 +250,11 @@ export const MAP_FLOORS: readonly MapFloor[] = [
 			other(0, 39, 12, 5),
 			other(18, 39, 2, 2),
 			other(21, 39, 14, 2),
-			other(16, 40, 2, 4),
-			other(40, 40, 2, 4),
-			other(14, 42, 2, 2),
-			other(38, 42, 2, 2),
-			other(38, 52, 2, 2),
+			stairs(16, 40, 2, 4),
+			stairs(40, 40, 2, 4),
+			stairs(14, 42, 2, 2),
+			stairs(38, 42, 2, 2),
+			elevator(38, 52, 2, 2),
 		],
 		[mark(3, 21, '研究棟へ'), mark(45, 21, '正面入口')],
 	),
@@ -253,7 +277,7 @@ export const MAP_FLOORS: readonly MapFloor[] = [
 			rect(36, 37, 2, 7),
 			rect(38, 42, 2, 2),
 			rect(12, 44, 26, 1),
-			rect(12, 45, 4, 11),
+			{ ...rect(12, 50, 3, 6), outline: DELTA_VISTA_OUTLINE },
 			rect(36, 45, 2, 11),
 			rect(38, 52, 2, 4),
 			rect(40, 54, 2, 2),
@@ -262,9 +286,9 @@ export const MAP_FLOORS: readonly MapFloor[] = [
 		[
 			facility(['体育館'], 0, 0, 12, 18),
 			restroom(14, 6, 2, 4),
-			other(14, 10, 2, 2),
+			stairs(14, 10, 2, 2),
 			office('406', 14, 13, 2, 5),
-			other(14, 20, 2, 2),
+			stairs(14, 20, 2, 2),
 			classroom('495', 18, 6, 6, 6, ['495C&D']),
 			classroom('494', 24, 6, 6, 6, ['494C&D']),
 			classroom('493', 30, 6, 6, 6),
@@ -275,9 +299,9 @@ export const MAP_FLOORS: readonly MapFloor[] = [
 			facility(['事務局'], 42, 6, 6, 10),
 			facility(['局長室'], 43, 16, 5, 2),
 			restroom(38, 13, 2, 5),
-			other(40, 13, 2, 5),
-			other(34, 20, 2, 2),
-			other(38, 20, 2, 2),
+			stairs(40, 13, 2, 5),
+			elevator(34, 20, 2, 2),
+			stairs(38, 20, 2, 2),
 			...officeRow(descending('S-', 15, 10), 0, 24, 2, 2),
 			other(14, 24, 1, 2),
 			restroom(15, 24, 1, 2),
@@ -307,10 +331,10 @@ export const MAP_FLOORS: readonly MapFloor[] = [
 			facility(['サーバー', '事務室'], 43, 37, 3, 3),
 			restroom(46, 37, 2, 3),
 			facility(['サーバー', 'コンピュータ室'], 43, 40, 5, 4),
-			other(14, 42, 2, 2),
-			other(38, 42, 2, 2),
-			facility(['デルタ', 'ビスタ'], 12, 45, 4, 11),
-			other(38, 52, 2, 2),
+			stairs(14, 42, 2, 2),
+			stairs(38, 42, 2, 2),
+			{ ...facility(['デルタ', 'ビスタ'], 12, 50, 3, 6), outline: DELTA_VISTA_OUTLINE },
+			elevator(38, 52, 2, 2),
 			facility(['講堂'], 42, 44, 6, 12),
 		],
 	),
@@ -346,7 +370,7 @@ export const MAP_FLOORS: readonly MapFloor[] = [
 		[
 			other(0, 0, 14, 2),
 			other(14, 0, 2, 10),
-			other(14, 10, 2, 2),
+			stairs(14, 10, 2, 2),
 			restroom(14, 13, 2, 5),
 			classroom('595', 18, 6, 6, 6),
 			classroom('594', 24, 6, 6, 6),
@@ -356,9 +380,9 @@ export const MAP_FLOORS: readonly MapFloor[] = [
 			classroom('583', 30, 13, 6, 5),
 			restroom(38, 13, 2, 5),
 			facility(['共同', '研究室'], 42, 6, 6, 12),
-			other(14, 20, 2, 2),
-			other(34, 20, 2, 2),
-			other(38, 20, 2, 2),
+			stairs(14, 20, 2, 2),
+			elevator(34, 20, 2, 2),
+			stairs(38, 20, 2, 2),
 			...officeRow(descending('', 536, 531), 0, 25, 2, 4),
 			other(14, 25, 2, 4),
 			restroom(18, 25, 1, 4),
@@ -373,9 +397,9 @@ export const MAP_FLOORS: readonly MapFloor[] = [
 			other(43, 36, 4, 2),
 			restroom(43, 38, 4, 3),
 			facility(['調整室'], 43, 42, 4, 2),
-			other(14, 42, 2, 2),
-			other(38, 42, 2, 2),
-			other(38, 52, 2, 2),
+			stairs(14, 42, 2, 2),
+			stairs(38, 42, 2, 2),
+			elevator(38, 52, 2, 2),
 			classroom('講堂', 42, 44, 6, 12),
 		],
 	),
@@ -385,9 +409,9 @@ export const MAP_FLOORS: readonly MapFloor[] = [
 		[rect(0, 0, 22, 30), rect(22, 0, 4, 24)],
 		[
 			...officeColumn(['R611', 'R610'], 0, 0, 4, 2),
-			other(0, 6, 4, 2),
+			stairs(0, 6, 4, 2),
 			...officeColumn(descending('R', 609, 604), 0, 8, 4, 2),
-			other(0, 20, 4, 2),
+			stairs(0, 20, 4, 2),
 			...officeColumn(descending('R', 603, 601), 0, 24, 4, 2),
 			other(5, 0, 3, 3),
 			office('R627', 8, 0, 3, 3),
@@ -406,11 +430,12 @@ export const MAP_FLOORS: readonly MapFloor[] = [
 			restroom(13, 26, 4, 4),
 			other(17, 14, 4, 2),
 			office('R642', 17, 16, 4, 4),
-			other(17, 22, 4, 2),
+			elevator(17, 22, 2, 2),
+			stairs(19, 22, 2, 2),
 			office('R641', 17, 24, 5, 4),
 			other(17, 28, 5, 2),
 			...officeColumn(['R657', 'R656'], 22, 0, 4, 2),
-			other(22, 6, 4, 2),
+			stairs(22, 6, 4, 2),
 			...officeColumn(descending('R', 655, 652), 22, 8, 4, 2),
 			office('R651', 22, 16, 4, 6),
 			other(22, 22, 4, 2),
@@ -444,11 +469,11 @@ export const MAP_FLOORS: readonly MapFloor[] = [
 		],
 		[
 			...officeColumn(['R711', 'R710'], 0, 0, 4, 2),
-			other(0, 6, 4, 2),
+			stairs(0, 6, 4, 2),
 			office('R709', 0, 8, 4, 2),
 			other(0, 10, 4, 4),
 			...officeColumn(descending('R', 706, 704), 0, 14, 4, 2),
-			other(0, 20, 4, 2),
+			stairs(0, 20, 4, 2),
 			...officeColumn(descending('R', 703, 701), 0, 24, 4, 2),
 			other(8, 0, 2, 3),
 			classroom('R725', 9, 8, 2, 4),
@@ -458,13 +483,14 @@ export const MAP_FLOORS: readonly MapFloor[] = [
 			other(10, 28, 1, 2),
 			other(15, 0, 2, 9),
 			...officeColumn(['R757', 'R756'], 22, 0, 4, 2),
-			other(22, 6, 4, 2),
+			stairs(22, 6, 4, 2),
 			...officeColumn(descending('R', 755, 753), 22, 8, 4, 2),
 			other(13, 14, 2, 2),
 			other(15, 14, 2, 2),
 			office('R731', 13, 16, 4, 4),
 			other(17, 14, 9, 6),
-			other(17, 22, 4, 2),
+			elevator(17, 22, 2, 2),
+			stairs(19, 22, 2, 2),
 			other(21, 22, 1, 2),
 			office('R751', 22, 22, 4, 2),
 			other(26, 22, 5, 2),
@@ -472,8 +498,8 @@ export const MAP_FLOORS: readonly MapFloor[] = [
 			other(17, 28, 5, 2),
 			classroom('R781', 31, 22, 4, 8),
 			classroom('R782', 35, 22, 4, 8),
-			other(39, 22, 2, 2),
-			other(39, 26, 1, 2),
+			elevator(39, 22, 2, 2),
+			stairs(39, 26, 1, 2),
 			restroom(41, 26, 2, 4),
 			restroom(39, 28, 2, 2),
 			classroom('R791', 43, 20, 5, 10),
@@ -481,6 +507,12 @@ export const MAP_FLOORS: readonly MapFloor[] = [
 		[mark(28, 21, '本部棟へ')],
 	),
 ];
+
+/** どの階も同じ大きさの枠に描き、階を切り替えても地図の高さが変わらないようにする */
+export const MAP_FRAME = {
+	width: Math.max(...MAP_FLOORS.map((floor) => floor.width)),
+	height: Math.max(...MAP_FLOORS.map((floor) => floor.height)),
+};
 
 /** 全角と半角をそろえ、前後の空白を除く。「E工房(364)」のような括弧の補足は外す */
 const normalizeRoomName = (name: string) =>
