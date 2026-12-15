@@ -10,12 +10,12 @@ test.describe('マップ', () => {
 	const sub = `e2e-map-${Date.now()}`;
 	const email = `${sub}@fun.ac.jp`;
 
-	/** 2026-10-13 (火) の 2 限に、架空の教室 A で授業がある。教室 B は 3 限だけ */
+	/** 2026-10-13 (火) の 2 限に 593 で授業がある。594 は 3 限だけ */
 	const seedRooms = (
 		syllabusId = '900020',
 		slots = [
-			{ weekday: 2, period: 2, room: 'E2E教室A' },
-			{ weekday: 2, period: 3, room: 'E2E教室B' },
+			{ weekday: 2, period: 2, room: '593' },
+			{ weekday: 2, period: 3, room: '594' },
 		],
 	) =>
 		seedSubjects((database) => {
@@ -40,13 +40,13 @@ test.describe('マップ', () => {
 			);
 		});
 
-	test('時限を選ぶと、授業のない教室と授業のある教室を分けて出し、授業の詳細へ移れる', async ({
-		page,
-	}) => {
+	test('時限を選ぶと、教室を授業の有無で分けて出し、授業の詳細へ移れる', async ({ page }) => {
 		await oidc.setIdentity({ sub, email, email_verified: true, hd: 'fun.ac.jp' });
 		await signIn(page);
 		await expect(page).toHaveURL('/app');
 		seedRooms();
+		// 同じ授業の同じ時限には教室を 1 つしか登録できないので、地図にない教室は別の授業にする
+		seedRooms('900023', [{ weekday: 2, period: 3, room: 'E2E地図にない教室' }]);
 
 		await page.getByRole('link', { name: '教室の利用状況' }).click();
 		await expect(page).toHaveURL('/app/map');
@@ -59,11 +59,22 @@ test.describe('マップ', () => {
 
 		const free = page.getByRole('region', { name: /授業なし/ });
 		const used = page.getByRole('region', { name: /授業あり/ });
-		await expect(free.getByText('E2E教室B')).toBeVisible();
-		await expect(free.getByText('E2E教室A')).toHaveCount(0);
-		const roomA = used.getByRole('listitem').filter({ hasText: 'E2E教室A' });
-		await roomA.getByRole('link', { name: '架空の教室演習' }).click();
-		await expect(page).toHaveURL('/app/subjects/2026/900020');
+		await expect(free.getByRole('button', { name: '594', exact: true })).toBeVisible();
+		await expect(free.getByRole('button', { name: '593', exact: true })).toHaveCount(0);
+		// 地図にない教室は、授業のない時限には出さない
+		await expect(page.getByText('E2E地図にない教室')).toHaveCount(0);
+		await expect(
+			used
+				.getByRole('listitem')
+				.filter({ has: page.getByRole('button', { name: '593', exact: true }) })
+				.getByRole('link', { name: '架空の教室演習' }),
+		).toBeVisible();
+
+		// 授業のある時限には、地図にない教室も出す
+		await page.getByLabel('時限', { exact: true }).selectOption('3');
+		const offMap = used.getByRole('listitem').filter({ hasText: 'E2E地図にない教室' });
+		await offMap.getByRole('link', { name: '架空の教室演習' }).click();
+		await expect(page).toHaveURL('/app/subjects/2026/900023');
 	});
 
 	test('一覧の教室を押すと、その教室のある階の地図を開き、その教室に印を付ける', async ({
