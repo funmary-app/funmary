@@ -22,6 +22,7 @@ export {
 	type TermSource,
 } from './academic-terms.ts';
 export { DEFAULT_PERIODS, findPeriod, type Period } from './periods.ts';
+export { roomUsage, type RoomUsage } from './room-usage.ts';
 export {
 	INITIAL_SOURCE_HEALTH,
 	MAX_BACKOFF_MS,
