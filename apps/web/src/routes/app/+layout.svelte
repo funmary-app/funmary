@@ -73,10 +73,10 @@
 			current: page.url.pathname.startsWith('/app/week'),
 		},
 		{
-			href: resolve('app/rooms'),
+			href: resolve('app/map'),
 			label: 'マップ',
 			icon: IconMap,
-			current: page.url.pathname.startsWith('/app/rooms'),
+			current: page.url.pathname.startsWith('/app/map'),
 		},
 		...(data.busEnabled
 			? [

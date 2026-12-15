@@ -74,7 +74,7 @@
 	function loadDay(next: string) {
 		const cached = days.get(next);
 		if (cached) return cached;
-		const loaded = fetch(`${resolve('/app/rooms/day')}?date=${next}`).then(async (response) => {
+		const loaded = fetch(`${resolve('/app/map/day')}?date=${next}`).then(async (response) => {
 			if (!response.ok) throw new Error(`教室の利用状況を読めませんでした (${response.status})`);
 			return (await response.json()) as RoomDay;
 		});

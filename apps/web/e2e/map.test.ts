@@ -1,13 +1,13 @@
-// 教室の利用状況。
+// マップ (教室の利用状況と学内マップ)。
 import { expect, test } from '@playwright/test';
 import { createCourseStore, createSubjectStore } from '@funmary/db';
 import { oidc, signIn, useMockOidc, seedSubjects } from './support.ts';
 
 useMockOidc();
 
-test.describe('教室の利用状況', () => {
+test.describe('マップ', () => {
 	// 手元では DB が残るので、利用者を毎回変える
-	const sub = `e2e-rooms-${Date.now()}`;
+	const sub = `e2e-map-${Date.now()}`;
 	const email = `${sub}@fun.ac.jp`;
 
 	/** 2026-10-13 (火) の 2 限に、架空の教室 A で授業がある。教室 B は 3 限だけ */
@@ -49,13 +49,13 @@ test.describe('教室の利用状況', () => {
 		seedRooms();
 
 		await page.getByRole('link', { name: '教室の利用状況' }).click();
-		await expect(page).toHaveURL('/app/rooms');
+		await expect(page).toHaveURL('/app/map');
 		await page.waitForLoadState('networkidle');
 
 		await page.locator('input[type="date"]').fill('2026-10-13');
 		await page.getByLabel('時限', { exact: true }).selectOption('2');
 		// 選んだ日付と時限は、URL に出さない
-		await expect(page).toHaveURL('/app/rooms');
+		await expect(page).toHaveURL('/app/map');
 
 		const free = page.getByRole('region', { name: /授業なし/ });
 		const used = page.getByRole('region', { name: /授業あり/ });
@@ -74,7 +74,7 @@ test.describe('教室の利用状況', () => {
 		// 595 は、3 限だけ授業がある
 		seedRooms('900021', [{ weekday: 2, period: 3, room: '595' }]);
 
-		await page.goto('/app/rooms');
+		await page.goto('/app/map');
 		// 画面の準備 (hydration) が済む前に選ぶと、選んだものが画面に伝わらない
 		await page.waitForLoadState('networkidle');
 		await page.locator('input[type="date"]').fill('2026-10-13');
@@ -86,7 +86,7 @@ test.describe('教室の利用状況', () => {
 			.getByRole('region', { name: /授業なし/ })
 			.or(page.getByRole('region', { name: /授業あり/ }));
 		await lists.getByRole('button', { name: '595', exact: true }).click();
-		await expect(page).toHaveURL('/app/rooms');
+		await expect(page).toHaveURL('/app/map');
 		await expect(page.getByLabel('階', { exact: true })).toHaveValue('main-5');
 		await expect(map.getByRole('button', { name: '595', exact: true })).toHaveAttribute(
 			'aria-current',
@@ -106,7 +106,7 @@ test.describe('教室の利用状況', () => {
 			.getByRole('navigation', { name: 'メニュー' })
 			.getByRole('link', { name: 'マップ' })
 			.click();
-		await expect(page).toHaveURL('/app/rooms');
+		await expect(page).toHaveURL('/app/map');
 		await expect(
 			page.getByRole('navigation', { name: 'メニュー' }).getByRole('link', { name: 'マップ' }),
 		).toHaveAttribute('aria-current', 'page');
@@ -117,7 +117,7 @@ test.describe('教室の利用状況', () => {
 		await signIn(page);
 		seedRooms('900022', [{ weekday: 2, period: 4, room: '363' }]);
 
-		await page.goto('/app/rooms');
+		await page.goto('/app/map');
 		// 画面の準備 (hydration) が済む前に選ぶと、選んだものが画面に伝わらない
 		await page.waitForLoadState('networkidle');
 		await page.locator('input[type="date"]').fill('2026-10-13');
@@ -136,7 +136,7 @@ test.describe('教室の利用状況', () => {
 		await oidc.setIdentity({ sub, email, email_verified: true, hd: 'fun.ac.jp' });
 		await signIn(page);
 
-		await page.goto('/app/rooms');
+		await page.goto('/app/map');
 		// 画面の準備 (hydration) が済む前に選ぶと、選んだものが画面に伝わらない
 		await page.waitForLoadState('networkidle');
 		await page.getByLabel('時限', { exact: true }).selectOption('other');
@@ -151,7 +151,7 @@ test.describe('教室の利用状況', () => {
 
 		await page.goto('/app/subjects/2026/900021');
 		await page.getByRole('link', { name: '595', exact: true }).click();
-		await expect(page).toHaveURL('/app/rooms');
+		await expect(page).toHaveURL('/app/map');
 		const map = page.getByRole('region', { name: '学内マップ' });
 		await expect(page.getByLabel('階', { exact: true })).toHaveValue('main-5');
 		await expect(map.getByRole('button', { name: '595', exact: true })).toHaveAttribute(

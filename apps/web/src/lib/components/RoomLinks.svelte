@@ -18,10 +18,10 @@
 			return;
 		}
 		event.preventDefault();
-		void goto(resolve('app/rooms'), { state: { room: onMap } });
+		void goto(resolve('app/map'), { state: { room: onMap } });
 	}
 </script>
 
 <!-- 前後の文と空白なしでつなぐため、1 行に書く -->
 <!-- prettier-ignore -->
-{#if parts.length === 0}{room}{:else}{#each parts as part, index (index)}{#if index > 0}、{/if}{#if part.onMap}{@const onMap = part.onMap}<a href={resolve('app/rooms')} onclick={(event) => openOnMap(event, onMap)}>{part.name}</a>{:else}{part.name}{/if}{/each}{/if}
+{#if parts.length === 0}{room}{:else}{#each parts as part, index (index)}{#if index > 0}、{/if}{#if part.onMap}{@const onMap = part.onMap}<a href={resolve('app/map')} onclick={(event) => openOnMap(event, onMap)}>{part.name}</a>{:else}{part.name}{/if}{/each}{/if}
