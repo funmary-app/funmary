@@ -7,30 +7,60 @@ export interface RoomUsage<T> {
 }
 
 const ONLINE = /^(オンライン|online)$/i;
+/** 「オンライン (593)」。教室から配信するので、その教室を使う */
+const ONLINE_FROM_ROOM = /^(?:オンライン|online)\s*\((.+)\)$/i;
+/**
+ * 教室名の後ろの括弧の補足。時間割の PDF の「E工房(364)」は、エレ工が 364 と別の教室なので、
+ * 括弧の中を教室に数えずに外す
+ */
+const TRAILING_NOTE = /\s*\(.*\)$/;
+/** 時間割の PDF は「E工房」と書く。学生の呼び方のエレ工にそろえる */
+const ELECTRONICS_WORKSHOP = 'E工房';
+/** ポータルは「494C&D」、時間割の PDF は「494」と書く。区画の記号を一度外して番号にする */
+const ROOM_SECTIONS = /^(\d+)[A-Z](?:&[A-Z])*$/;
+/** 区画に分かれた教室は、区画の記号まで付けて呼ぶことが多いので、その呼び方にそろえる */
+const SECTIONED_ROOMS = new Map([
+	['494', '494C&D'],
+	['495', '495C&D'],
+]);
+
+/** 1 つの教室名を、同じ教室なら同じ名前になる形にする。教室でないもの (オンラインだけ) は null */
+function canonicalRoomName(name: string): string | null {
+	const trimmed = name.trim();
+	const fromRoom = ONLINE_FROM_ROOM.exec(trimmed)?.[1];
+	if (fromRoom !== undefined) return canonicalRoomName(fromRoom);
+	if (trimmed === '' || ONLINE.test(trimmed)) return null;
+	const withoutNote = trimmed.replace(TRAILING_NOTE, '') || trimmed;
+	if (withoutNote === ELECTRONICS_WORKSHOP) return 'エレ工';
+	const number = ROOM_SECTIONS.exec(withoutNote)?.[1] ?? withoutNote;
+	return SECTIONED_ROOMS.get(number) ?? number;
+}
 
 /**
  * 時間割の枠の教室の欄を、教室ごとに分ける。全角と半角はそろえ、オンラインは教室ではないので除く。
+ * 同じ教室の書き方の違い (「494」と「494C&D」、「E工房(364)」と「E工房」と「エレ工」) は、1 つの名前にそろえる。
  *
  * @example
  * splitRoomNames('363, 364・ｱﾄﾘｴ') // => ['363', '364', 'アトリエ']
  * splitRoomNames('講堂/ｵﾝﾗｲﾝ') // => ['講堂']
+ * splitRoomNames('オンライン (593)、494') // => ['593', '494C&D']
  */
 export function splitRoomNames(room: string | null): string[] {
 	if (room === null) return [];
 	return room
 		.normalize('NFKC')
 		.split(/[,、・/]/)
-		.map((name) => name.trim())
-		.filter((name) => name !== '' && !ONLINE.test(name));
+		.flatMap((name) => canonicalRoomName(name) ?? []);
 }
 
-const NUMBERED_ROOM = /^\d+$/;
+/** 「494C&D」のような区画の記号付きも、番号の教室として番号の順に並べる */
+const ROOM_NUMBER = /^\d+/;
 
 function compareRoomNames(a: string, b: string): number {
-	const aNumbered = NUMBERED_ROOM.test(a);
-	const bNumbered = NUMBERED_ROOM.test(b);
-	if (aNumbered && bNumbered) return Number(a) - Number(b);
-	if (aNumbered !== bNumbered) return aNumbered ? -1 : 1;
+	const aNumber = ROOM_NUMBER.exec(a)?.[0];
+	const bNumber = ROOM_NUMBER.exec(b)?.[0];
+	if (aNumber !== undefined && bNumber !== undefined) return Number(aNumber) - Number(bNumber);
+	if (aNumber !== bNumber) return aNumber !== undefined ? -1 : 1;
 	return a.localeCompare(b, 'ja');
 }
 

@@ -56,7 +56,9 @@
 			lessons: room.lessons.filter((lesson) => lesson.period === period),
 		})),
 	);
-	const free = $derived(rooms.filter((room) => room.lessons.length === 0));
+	// 地図にない教室は、授業がある時限にだけ出す。
+	// 授業のない時限に並べても、地図で場所を示せず、空いている教室を探す役に立たないため
+	const free = $derived(rooms.filter((room) => room.lessons.length === 0 && room.onMap !== null));
 	const used = $derived(rooms.filter((room) => room.lessons.length > 0));
 	const usedRooms = $derived(
 		new Set(used.flatMap((room) => (room.onMap === null ? [] : [room.onMap]))),

@@ -13,8 +13,15 @@ describe('findMapRoom', () => {
 		expect(findMapRoom('ｱﾄﾘｴ')).toMatchObject({ name: 'アトリエ', floor: 'main-1' });
 	});
 
-	it('「E工房(364)」のような括弧の補足は、括弧の前の名前で引く', () => {
-		expect(findMapRoom('E工房(364)')).toMatchObject({ name: 'E工房', floor: 'main-3' });
+	it('時間割の PDF の「E工房」と「E工房(364)」は、エレ工で引く', () => {
+		expect(findMapRoom('E工房')).toMatchObject({ name: 'エレ工', floor: 'main-3' });
+		expect(findMapRoom('E工房(364)')).toMatchObject({ name: 'エレ工', floor: 'main-3' });
+	});
+
+	it('ポータルの「494C&D」や「オンライン (593)」も、地図の教室で引く', () => {
+		expect(findMapRoom('494C&D')).toMatchObject({ name: '494C&D', floor: 'main-4' });
+		expect(findMapRoom('495')).toMatchObject({ name: '495C&D', floor: 'main-4' });
+		expect(findMapRoom('オンライン (593)')).toMatchObject({ name: '593', floor: 'main-5' });
 	});
 
 	it('地図にない教室は null', () => {

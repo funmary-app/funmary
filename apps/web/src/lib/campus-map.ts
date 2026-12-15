@@ -3,6 +3,8 @@
 // 床のうち部屋を置かない所が通路になる。吹き抜けや屋外は床に含めない。
 // 研究棟 2 階は、東の通路で本部棟 3 階のモールの西の端とつながる。並びは公開の資料から読んだもので、測量した図面ではない。
 
+import { splitRoomNames } from '@funmary/core';
+
 export type FloorId =
 	'main-1' | 'main-2' | 'main-3' | 'main-4' | 'main-5' | 'research-1' | 'research-2';
 
@@ -211,7 +213,7 @@ export const MAP_FLOORS: readonly MapFloor[] = [
 			stairs(14, 10, 2, 2),
 			other(12, 14, 4, 4),
 			facility(['工房'], 18, 6, 6, 12),
-			classroom('E工房', 24, 6, 6, 12, ['エレクトロ', 'ニクス工房']),
+			classroom('エレ工', 24, 6, 6, 12, ['エレクトロ', 'ニクス工房']),
 			facility(['医務室'], 30, 6, 6, 2),
 			facility(['映像音響', 'スタジオ'], 30, 8, 6, 4),
 			facility(['社会連携', 'センター'], 30, 12, 6, 6),
@@ -289,8 +291,8 @@ export const MAP_FLOORS: readonly MapFloor[] = [
 			stairs(14, 10, 2, 2),
 			office('406', 14, 13, 2, 5),
 			stairs(14, 20, 2, 2),
-			classroom('495', 18, 6, 6, 6, ['495C&D']),
-			classroom('494', 24, 6, 6, 6, ['494C&D']),
+			classroom('495C&D', 18, 6, 6, 6),
+			classroom('494C&D', 24, 6, 6, 6),
 			classroom('493', 30, 6, 6, 6),
 			classroom('485', 18, 13, 6, 5),
 			classroom('484', 24, 13, 6, 5),
@@ -514,13 +516,6 @@ export const MAP_FRAME = {
 	height: Math.max(...MAP_FLOORS.map((floor) => floor.height)),
 };
 
-/** 全角と半角をそろえ、前後の空白を除く。「E工房(364)」のような括弧の補足は外す */
-const normalizeRoomName = (name: string) =>
-	name
-		.normalize('NFKC')
-		.replace(/\s*\(.*\)\s*$/, '')
-		.trim();
-
 const ROOMS = new Map(
 	MAP_FLOORS.flatMap((floor) =>
 		floor.areas.flatMap((area) =>
@@ -536,14 +531,16 @@ const ROOMS = new Map(
  *
  * @example
  * findMapRoom('３６３') // => { name: '363', floor: 'main-3', area: {...} }
- * findMapRoom('E工房(364)') // => { name: 'E工房', floor: 'main-3', area: {...} }
+ * findMapRoom('E工房(364)') // => { name: 'エレ工', floor: 'main-3', area: {...} }
+ * findMapRoom('494') // => { name: '494C&D', floor: 'main-4', area: {...} }
  */
 export function findMapRoom(
 	name: string,
 ): { readonly name: string; readonly floor: FloorId; readonly area: MapArea } | null {
-	const key = normalizeRoomName(name);
-	const found = ROOMS.get(key);
-	return found ? { name: key, ...found } : null;
+	// 一覧の教室と同じ名前にそろえてから引く。書き方の違いは splitRoomNames がそろえる
+	const [key] = splitRoomNames(name);
+	const found = key === undefined ? undefined : ROOMS.get(key);
+	return key !== undefined && found ? { name: key, ...found } : null;
 }
 
 export function findMapFloor(id: string): MapFloor | undefined {
