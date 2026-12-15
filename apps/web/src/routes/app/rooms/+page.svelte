@@ -133,11 +133,9 @@
 		<ul class="legend">
 			<li><span class="swatch used" aria-hidden="true"></span>この時限に授業あり</li>
 			<li><span class="swatch free" aria-hidden="true"></span>授業なし</li>
+			<li><span class="swatch restroom" aria-hidden="true"></span>トイレ</li>
 		</ul>
-		<p class="muted">
-			部屋の位置はおおよそのものです。建物の外形は © OpenStreetMap contributors
-			のデータを元にしています。
-		</p>
+		<p class="muted">部屋の位置はおおよそのものです。</p>
 	</section>
 
 	{#snippet roomName(room: string, onMap: string | null)}
@@ -271,16 +269,22 @@
 		align-items: center;
 		gap: 0.375rem;
 	}
+	// 地図の教室とトイレの色に合わせる
 	.swatch {
 		width: 1rem;
 		height: 1rem;
-		border: 1px solid var(--fm-outline);
 		border-radius: 0.125rem;
-		background: var(--fm-surface);
+	}
+	.swatch.free {
+		background: color-mix(in srgb, var(--fm-text) 72%, var(--fm-surface));
 	}
 	.swatch.used {
-		border-color: var(--fm-primary);
-		background: var(--fm-primary-soft);
+		background: var(--fm-primary);
+	}
+	.swatch.restroom {
+		background: var(--fm-makeup-soft);
+		outline: 1px solid var(--fm-outline);
+		outline-offset: -1px;
 	}
 	.note {
 		font-weight: 700;
