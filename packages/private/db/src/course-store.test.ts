@@ -209,6 +209,39 @@ describe('CourseStore.subjectsAt', () => {
 	});
 });
 
+describe('CourseStore.listSlotsIn', () => {
+	it('その年度の科目の共有の枠を、科目ごとに返す。ほかの年度の科目の枠は含めない', () => {
+		const { subjectId, courses } = setup();
+		const lastYearId = createSubjectStore(database).upsert(
+			{
+				academicYear: 2025,
+				syllabusId: '100002',
+				name: '架空の科目B',
+				teacher: null,
+				credits: 2,
+				term: 'fall',
+				attributes: {},
+				syllabus: {},
+				syllabusUrl: null,
+			},
+			T0,
+		);
+		courses.addSharedSlots(
+			[
+				{ subjectId, weekday: 4, period: 3, room: '363' },
+				{ subjectId, weekday: 2, period: 1, room: null },
+				{ subjectId: lastYearId, weekday: 2, period: 3, room: '364' },
+			],
+			{ source: 'pdf', createdBy: null },
+			T0,
+		);
+		expect(courses.listSlotsIn(2026)).toEqual([
+			{ subjectId, weekday: 2, period: 1, room: null },
+			{ subjectId, weekday: 4, period: 3, room: '363' },
+		]);
+	});
+});
+
 describe('register と unregister', () => {
 	it('科目を履修登録し、取り消せる。取り消しても共有の枠は残る', () => {
 		const { alice, subjectId, courses } = setup();

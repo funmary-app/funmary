@@ -12,6 +12,7 @@
 	import Breadcrumb from '#lib/components/Breadcrumb.svelte';
 	import { formatSlot, formatTerm } from '#lib/term-label.ts';
 	import SlotFields from '#lib/components/SlotFields.svelte';
+	import RoomLinks from '#lib/components/RoomLinks.svelte';
 
 	interface SubjectView {
 		academicYear: number;
@@ -103,7 +104,11 @@
 			{:else}
 				<ul>
 					{#each data.slots as slot (`${slot.weekday}-${slot.period}`)}
-						<li>{formatSlot(slot)}、{slot.room ?? '教室は未登録'}</li>
+						<li>
+							{formatSlot(slot)}、{#if slot.room}<RoomLinks
+									room={slot.room}
+								/>{:else}教室は未登録{/if}
+						</li>
 					{/each}
 				</ul>
 			{/if}
@@ -117,7 +122,9 @@
 			<ul>
 				{#each data.personalSlots as slot (`${slot.weekday}-${slot.period}`)}
 					<li>
-						{formatSlot(slot)}、{slot.room ?? '教室は未登録'}
+						{formatSlot(slot)}、{#if slot.room}<RoomLinks
+								room={slot.room}
+							/>{:else}教室は未登録{/if}
 						<form method="POST" action="?/removePersonalSlot" use:enhance class="inline">
 							<input type="hidden" name="weekday" value={slot.weekday} />
 							<input type="hidden" name="period" value={slot.period} />

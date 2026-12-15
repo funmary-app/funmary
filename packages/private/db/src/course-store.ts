@@ -76,6 +76,10 @@ export interface CourseStore {
 	slotsOf(subjectId: number): StoredSlot[];
 	/** その曜日と時限に共有の枠を持つ科目の ID */
 	subjectsAt(weekday: number, period: number): number[];
+	/** その年度の科目の共有の枠。科目、曜日、時限の順に並べる */
+	listSlotsIn(
+		academicYear: number,
+	): { subjectId: number; weekday: number; period: number; room: string | null }[];
 	/** その年度の、terms のどれかの学期の科目を 1 つも履修していない、利用中の利用者の ID */
 	usersWithoutRegistrationIn(academicYear: number, terms: readonly string[]): string[];
 }
@@ -285,6 +289,25 @@ export function createCourseStore(database: Database): CourseStore {
 				.orderBy(asc(timetableSlots.subjectId))
 				.all()
 				.map((row) => row.subjectId);
+		},
+
+		listSlotsIn(academicYear) {
+			return db
+				.select({
+					subjectId: timetableSlots.subjectId,
+					weekday: timetableSlots.weekday,
+					period: timetableSlots.period,
+					room: timetableSlots.room,
+				})
+				.from(timetableSlots)
+				.innerJoin(subjects, eq(subjects.id, timetableSlots.subjectId))
+				.where(eq(subjects.academicYear, academicYear))
+				.orderBy(
+					asc(timetableSlots.subjectId),
+					asc(timetableSlots.weekday),
+					asc(timetableSlots.period),
+				)
+				.all();
 		},
 	};
 }

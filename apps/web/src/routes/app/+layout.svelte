@@ -7,12 +7,13 @@
 	import FooterLinks from '#lib/components/FooterLinks.svelte';
 	import MaskedEmail from '#lib/components/MaskedEmail.svelte';
 	import NotificationBell from '#lib/components/NotificationBell.svelte';
+	import SettingsLink from '#lib/components/SettingsLink.svelte';
 	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
 	import type { ThemePreference } from '#lib/theme.ts';
 	import IconBus from '~icons/material-symbols/directions-bus-outline';
 	import IconCourses from '~icons/material-symbols/menu-book-outline';
 	import IconHome from '~icons/material-symbols/home-outline';
-	import IconSettings from '~icons/material-symbols/settings-outline';
+	import IconMap from '~icons/material-symbols/map-outline';
 	import IconWeek from '~icons/material-symbols/calendar-view-week-outline';
 
 	// スマホの上部バーは、下へのスクロールで隠し、上へのスクロールで出す。ページの一番上では常に出す
@@ -57,7 +58,7 @@
 	} = $props();
 
 	// PC では左のメニュー、スマホでは下のタブに同じ項目を出す。
-	// 管理は設定の中にあるので、管理の画面を開いているときも設定を選んだ状態にする
+	// 設定はタブに入れず、通知やテーマと同じ欄に置く (タブの数を 5 つまでに抑えるため)
 	const items = $derived([
 		{
 			href: resolve('app'),
@@ -72,12 +73,10 @@
 			current: page.url.pathname.startsWith('/app/week'),
 		},
 		{
-			href: resolve('app/courses'),
-			label: '科目',
-			icon: IconCourses,
-			current:
-				page.url.pathname.startsWith('/app/courses') ||
-				page.url.pathname.startsWith('/app/subjects'),
+			href: resolve('app/map'),
+			label: 'マップ',
+			icon: IconMap,
+			current: page.url.pathname.startsWith('/app/map'),
 		},
 		...(data.busEnabled
 			? [
@@ -90,13 +89,18 @@
 				]
 			: []),
 		{
-			href: resolve('app/settings'),
-			label: '設定',
-			icon: IconSettings,
+			href: resolve('app/courses'),
+			label: '科目',
+			icon: IconCourses,
 			current:
-				page.url.pathname.startsWith('/app/settings') || page.url.pathname.startsWith('/app/admin'),
+				page.url.pathname.startsWith('/app/courses') ||
+				page.url.pathname.startsWith('/app/subjects'),
 		},
 	]);
+	// 管理は設定の中にあるので、管理の画面を開いているときも設定を選んだ状態にする
+	const settingsCurrent = $derived(
+		page.url.pathname.startsWith('/app/settings') || page.url.pathname.startsWith('/app/admin'),
+	);
 </script>
 
 {#snippet navItems(className: string)}
@@ -124,6 +128,7 @@
 		<div class="top-actions">
 			<NotificationBell unread={data.unreadNotifications} compact />
 			<ThemeToggle initial={data.theme} compact />
+			<SettingsLink current={settingsCurrent} compact />
 		</div>
 	</header>
 
@@ -134,6 +139,7 @@
 			<div class="email"><MaskedEmail email={data.user.email} /></div>
 			<NotificationBell unread={data.unreadNotifications} />
 			<ThemeToggle initial={data.theme} />
+			<SettingsLink current={settingsCurrent} />
 		</div>
 	</nav>
 

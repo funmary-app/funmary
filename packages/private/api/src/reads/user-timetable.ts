@@ -82,6 +82,45 @@ export function buildUserTimetable(
 	userId: string,
 	range: { readonly start: CalendarDate; readonly end: CalendarDate },
 ): UserTimetable {
+	const subjects = sources.courses.listRegistrations(userId).flatMap(({ subjectId }) => {
+		const subject = sources.subjects.findById(subjectId);
+		if (!subject) return [];
+		// 利用者だけの曜日と時限を登録していれば、共有の枠より優先して使う (本人の時間割にだけ反映される)
+		const personal = sources.personalSlots.listForSubject(userId, subject.id);
+		const slots = personal.length > 0 ? personal : sources.courses.slotsOf(subject.id);
+		return [{ subject, slots }];
+	});
+	return expandSubjects(sources, subjects, range);
+}
+
+/** 時間割に展開する科目と、その曜日と時限の枠 */
+export interface SubjectWithSlots {
+	readonly subject: {
+		readonly id: number;
+		readonly academicYear: number;
+		readonly syllabusId: string;
+		readonly name: string;
+		readonly term: string;
+	};
+	readonly slots: readonly {
+		readonly weekday: number;
+		readonly period: number;
+		readonly room: string | null;
+	}[];
+}
+
+/**
+ * 科目と枠から、start から end まで (両端を含む) の授業を作る。
+ * 学期、祝日、振替授業日、全学の休講日、休講などは DB から読んで反映する。学期の値が分からない科目は除く。
+ */
+export function expandSubjects(
+	sources: Pick<
+		TimetableSources,
+		'classChanges' | 'academicCalendar' | 'holidays' | 'estimateHolidays'
+	>,
+	subjectsWithSlots: readonly SubjectWithSlots[],
+	range: { readonly start: CalendarDate; readonly end: CalendarDate },
+): UserTimetable {
 	const notes = dayNotes(sources, range);
 	// 全学の休講日は、祝日と同じく授業のない日として渡す
 	const noClassDates = [...notes].flatMap(([date, note]) =>
@@ -94,10 +133,9 @@ export function buildUserTimetable(
 		note.kind === 'substitute' ? [{ date, weekday: note.weekday }] : [],
 	);
 
-	const subjects = sources.courses.listRegistrations(userId).flatMap(({ subjectId }) => {
-		const subject = sources.subjects.findById(subjectId);
-		return subject && isTerm(subject.term) ? [{ ...subject, term: subject.term }] : [];
-	});
+	const subjects = subjectsWithSlots.flatMap(({ subject, slots }) =>
+		isTerm(subject.term) ? [{ ...subject, term: subject.term, slots }] : [],
+	);
 	const changes = sources.classChanges.listAssignedBetween(range.start, range.end);
 
 	const lessons: TimetableLesson[] = [];
@@ -121,20 +159,15 @@ export function buildUserTimetable(
 					yearRange.start <= term.end,
 			),
 		);
-		const registrations: Registration[] = ofYear.map((subject) => {
-			// 利用者だけの曜日と時限を登録していれば、共有の枠より優先して使う (本人の時間割にだけ反映される)
-			const personal = sources.personalSlots.listForSubject(userId, subject.id);
-			const shared = personal.length > 0 ? personal : sources.courses.slotsOf(subject.id);
-			return {
-				subjectId: String(subject.id),
-				term: subject.term,
-				slots: shared.flatMap((slot): Slot[] =>
-					isWeekday(slot.weekday)
-						? [{ weekday: slot.weekday, period: slot.period, room: slot.room }]
-						: [],
-				),
-			};
-		});
+		const registrations: Registration[] = ofYear.map((subject) => ({
+			subjectId: String(subject.id),
+			term: subject.term,
+			slots: subject.slots.flatMap((slot): Slot[] =>
+				isWeekday(slot.weekday)
+					? [{ weekday: slot.weekday, period: slot.period, room: slot.room }]
+					: [],
+			),
+		}));
 		const expanded = expandTimetable({
 			range: yearRange,
 			terms,
@@ -174,7 +207,7 @@ export function buildUserTimetable(
 
 /** 振替授業日、全学の休講日、祝日の順に優先して、日付ごとに 1 つだけ残す */
 function dayNotes(
-	sources: TimetableSources,
+	sources: Pick<TimetableSources, 'academicCalendar' | 'holidays' | 'estimateHolidays'>,
 	range: { readonly start: CalendarDate; readonly end: CalendarDate },
 ): Map<CalendarDate, DayNote> {
 	const notes = new Map<CalendarDate, DayNote>();
