@@ -16,7 +16,10 @@
 			today: string;
 			previous: string;
 			next: string;
-			period: number;
+			/** 選んだ時限のボタン。now は今、other は 1 限より前と 6 限より後 */
+			selection: number | 'now' | 'other';
+			/** 授業を出す時限。出せる授業がないときは null */
+			period: number | null;
 			periods: readonly Period[];
 			note: DayNote | null;
 			floor: FloorId;
@@ -43,13 +46,20 @@
 
 	/** 今の日付、時限、選んだ教室を保ったまま、一部だけを変えた URL。今日は日付を付けない */
 	function roomsUrl(
-		change: { date?: string; period?: number; room?: string | null; floor?: FloorId | null } = {},
+		change: {
+			date?: string;
+			period?: number | 'now' | 'other';
+			room?: string | null;
+			floor?: FloorId | null;
+		} = {},
 	) {
 		const date = change.date ?? data.date;
+		const period = change.period ?? data.selection;
 		const room = change.room === undefined ? data.selectedRoom : change.room;
 		const query = [
 			date !== data.today && `date=${date}`,
-			`period=${change.period ?? data.period}`,
+			// 「今」は今日にしかないので、ほかの日へ移るときは時限を付けない (1 限になる)
+			!(period === 'now' && date !== data.today) && `period=${period}`,
 			room && `room=${encodeURIComponent(room)}`,
 			change.floor && `floor=${change.floor}`,
 		]
@@ -59,6 +69,24 @@
 	}
 
 	const roomHref = (room: string) => `${roomsUrl({ room })}#map`;
+
+	const periodLabel = $derived(
+		data.period === null
+			? null
+			: `${data.selection === 'now' ? '今 (' : ''}${data.period} 限${data.selection === 'now' ? ')' : ''}`,
+	);
+
+	let dialog: HTMLDialogElement | undefined = $state();
+	/** 地図で押した教室。小窓に出す */
+	let openedRoom: string | null = $state(null);
+	const openedLessons = $derived(
+		data.used.filter((usage) => usage.onMap === openedRoom).flatMap((usage) => usage.lessons),
+	);
+
+	function openRoom(room: string) {
+		openedRoom = room;
+		dialog?.showModal();
+	}
 	const BUILDINGS = ['本部棟', '研究棟'] as const;
 </script>
 
@@ -77,18 +105,26 @@
 		<a class="text-button" href={roomsUrl({ date: data.next })}>次の日</a>
 	</nav>
 
+	{#snippet periodButton(value: number | 'now' | 'other', label: string, time: string | null)}
+		{#if value === data.selection}
+			<span class="period current" aria-current="true">
+				{label}{#if time}<span class="time">{time}</span>{/if}
+			</span>
+		{:else}
+			<a class="period" href={roomsUrl({ period: value })}>
+				{label}{#if time}<span class="time">{time}</span>{/if}
+			</a>
+		{/if}
+	{/snippet}
+
 	<nav class="periods" aria-label="時限">
 		{#each data.periods as period (period.number)}
-			{#if period.number === data.period}
-				<span class="period current" aria-current="true">
-					{period.number} 限<span class="time">{period.start}</span>
-				</span>
-			{:else}
-				<a class="period" href={roomsUrl({ period: period.number })}>
-					{period.number} 限<span class="time">{period.start}</span>
-				</a>
-			{/if}
+			{@render periodButton(period.number, `${period.number} 限`, period.start)}
 		{/each}
+		{@render periodButton('other', 'その他', null)}
+		{#if data.date === data.today}
+			{@render periodButton('now', '現在', null)}
+		{/if}
 	</nav>
 
 	{#if data.note}
@@ -129,7 +165,13 @@
 				</a>にあります。
 			</p>
 		{/if}
-		<CampusMap {floor} {usedRooms} selectedRoom={data.selectedRoom} {roomHref} />
+		<CampusMap
+			{floor}
+			{usedRooms}
+			selectedRoom={data.selectedRoom}
+			{roomHref}
+			onselect={openRoom}
+		/>
 		<ul class="legend">
 			<li><span class="swatch used" aria-hidden="true"></span>この時限に授業あり</li>
 			<li><span class="swatch free" aria-hidden="true"></span>授業なし</li>
@@ -149,7 +191,13 @@
 		{/if}
 	{/snippet}
 
-	{#if data.free.length === 0 && data.used.length === 0}
+	{#if data.period === null}
+		<p class="muted">
+			{data.selection === 'now'
+				? '今は授業の時間ではありません。'
+				: '1 限より前と 6 限より後の授業は、まだ出せません。'}
+		</p>
+	{:else if data.free.length === 0 && data.used.length === 0}
 		<p>時間割に教室が登録された授業がありません。</p>
 	{:else}
 		<section aria-labelledby="free-heading">
@@ -190,6 +238,41 @@
 			{/if}
 		</section>
 	{/if}
+
+	<dialog
+		class="room-dialog"
+		bind:this={dialog}
+		aria-labelledby="room-dialog-heading"
+		onclose={() => (openedRoom = null)}
+		onclick={(event) => {
+			// 小窓の外 (背景) を押したら閉じる
+			if (event.target === dialog) dialog.close();
+		}}
+	>
+		{#if openedRoom}
+			<h2 id="room-dialog-heading">{openedRoom}</h2>
+			<p class="muted">{formatDate(data.date)}{periodLabel ? ` ${periodLabel}` : ''}</p>
+			{#if periodLabel === null}
+				<p>この時間の授業は出せません。</p>
+			{:else if openedLessons.length === 0}
+				<p>授業はありません。</p>
+			{:else}
+				<ul class="lessons">
+					{#each openedLessons as lesson (lesson.key)}
+						<li>
+							<a href={resolve('/app/subjects/[year]/[code]', lesson.subjectPath)}>
+								{lesson.subjectName}
+							</a>
+							<StatusBadge status={lesson.status} />
+						</li>
+					{/each}
+				</ul>
+			{/if}
+			<form method="dialog" class="dialog-actions">
+				<button class="text-button">閉じる</button>
+			</form>
+		{/if}
+	</dialog>
 </div>
 
 <style lang="scss">
@@ -212,9 +295,13 @@
 		@include toolbar-button.base;
 		padding: 0 1rem;
 	}
+	// 狭い画面では 2 段にして、ボタンを押しやすい幅に保つ
 	.periods {
 		display: grid;
-		grid-template-columns: repeat(6, minmax(0, 1fr));
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		@media (min-width: 40rem) {
+			grid-template-columns: repeat(8, minmax(0, 1fr));
+		}
 		gap: 0.25rem;
 		margin: 1rem 0;
 	}
@@ -269,14 +356,16 @@
 		align-items: center;
 		gap: 0.375rem;
 	}
-	// 地図の教室とトイレの色に合わせる
+	// 地図の教室とトイレの塗り方に合わせる
 	.swatch {
 		width: 1rem;
 		height: 1rem;
 		border-radius: 0.125rem;
 	}
 	.swatch.free {
-		background: color-mix(in srgb, var(--fm-text) 72%, var(--fm-surface));
+		background: var(--fm-surface);
+		outline: 1px solid var(--fm-text);
+		outline-offset: -1px;
 	}
 	.swatch.used {
 		background: var(--fm-primary);
@@ -322,5 +411,21 @@
 		gap: 0.25rem;
 		min-width: 0;
 		overflow-wrap: anywhere;
+	}
+	.room-dialog {
+		@include surfaces.outlined(auto, 1rem 1.25rem);
+		width: min(24rem, calc(100vw - 2rem));
+		color: var(--fm-text);
+		&::backdrop {
+			background: rgb(0 0 0 / 40%);
+		}
+		h2 {
+			margin: 0;
+		}
+	}
+	.dialog-actions {
+		display: flex;
+		justify-content: flex-end;
+		margin-top: 1rem;
 	}
 </style>

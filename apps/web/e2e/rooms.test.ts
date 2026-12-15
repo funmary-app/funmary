@@ -93,6 +93,33 @@ test.describe('教室の利用状況', () => {
 		await expect(map.getByRole('link', { name: 'R791' })).toBeVisible();
 	});
 
+	test('地図の教室を押すと、その時限の授業を小窓に出す', async ({ page }) => {
+		await oidc.setIdentity({ sub, email, email_verified: true, hd: 'fun.ac.jp' });
+		await signIn(page);
+		seedRooms('900022', [{ weekday: 2, period: 4, room: '363' }]);
+
+		await page.goto('/app/rooms?date=2026-10-13&period=4');
+		await page
+			.getByRole('region', { name: '学内マップ' })
+			.getByRole('link', { name: '363 (授業あり)' })
+			.click();
+		const dialog = page.getByRole('dialog', { name: '363' });
+		await expect(dialog.getByRole('link', { name: '架空の教室演習' })).toBeVisible();
+		await dialog.getByRole('button', { name: '閉じる' }).click();
+		await expect(dialog).toBeHidden();
+	});
+
+	test('「その他」では、授業を出さずにその旨を伝える', async ({ page }) => {
+		await oidc.setIdentity({ sub, email, email_verified: true, hd: 'fun.ac.jp' });
+		await signIn(page);
+
+		await page.goto('/app/rooms?date=2026-10-13&period=2');
+		await page.getByRole('link', { name: 'その他' }).click();
+		await expect(page).toHaveURL('/app/rooms?date=2026-10-13&period=other');
+		await expect(page.getByText('1 限より前と 6 限より後の授業は、まだ出せません。')).toBeVisible();
+		await expect(page.getByRole('region', { name: /授業あり/ })).toHaveCount(0);
+	});
+
 	test('授業の詳細の教室名から、その教室の地図を開ける', async ({ page }) => {
 		await oidc.setIdentity({ sub, email, email_verified: true, hd: 'fun.ac.jp' });
 		await signIn(page);
