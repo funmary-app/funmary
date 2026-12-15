@@ -35,6 +35,28 @@ describe('roomUsage', () => {
 		expect(roomUsage(['講堂/ｵﾝﾗｲﾝ', 'オンライン'], [])).toEqual([{ room: '講堂', lessons: [] }]);
 	});
 
+	it('ポータルの「494C&D」と時間割の PDF の「494」は、同じ教室にまとめる', () => {
+		const portal = lesson('494C&D', '英語');
+		const pdf = lesson('494', '英語');
+		expect(roomUsage(['494', '495C&D'], [portal, pdf])).toEqual([
+			{ room: '494', lessons: [portal, pdf] },
+			{ room: '495', lessons: [] },
+		]);
+	});
+
+	it('「オンライン (593)」のように教室が添えてあれば、その教室で授業があるものとする', () => {
+		const online = lesson('オンライン (593)', '情報表現基礎');
+		expect(roomUsage([], [online, lesson('ｵﾝﾗｲﾝ(594)', '情報表現基礎')])).toEqual([
+			{ room: '593', lessons: [online] },
+			{ room: '594', lessons: [expect.objectContaining({ room: 'ｵﾝﾗｲﾝ(594)' })] },
+		]);
+	});
+
+	it('「E工房(364)」のような括弧の補足は外し、括弧の前の教室にまとめる', () => {
+		const workshop = lesson('E工房(364)', '電子工学実験');
+		expect(roomUsage(['E工房'], [workshop])).toEqual([{ room: 'E工房', lessons: [workshop] }]);
+	});
+
 	it('休講の授業は、その教室を使わないものとする', () => {
 		expect(roomUsage(['363'], [lesson('363', '解析学', 'cancelled')])).toEqual([
 			{ room: '363', lessons: [] },

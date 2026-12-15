@@ -7,21 +7,38 @@ export interface RoomUsage<T> {
 }
 
 const ONLINE = /^(オンライン|online)$/i;
+/** 「オンライン (593)」。教室から配信するので、その教室を使う */
+const ONLINE_FROM_ROOM = /^(?:オンライン|online)\s*\((.+)\)$/i;
+/** 「E工房(364)」のような、教室名の後ろの括弧の補足 */
+const TRAILING_NOTE = /\s*\(.*\)$/;
+/** ポータルは「494C&D」、時間割の PDF は「494」と書く。教室の中の区画の記号を外して番号にそろえる */
+const ROOM_SECTIONS = /^(\d+)[A-Z](?:&[A-Z])*$/;
+
+/** 1 つの教室名を、同じ教室なら同じ名前になる形にする。教室でないもの (オンラインだけ) は null */
+function canonicalRoomName(name: string): string | null {
+	const trimmed = name.trim();
+	const fromRoom = ONLINE_FROM_ROOM.exec(trimmed)?.[1];
+	if (fromRoom !== undefined) return canonicalRoomName(fromRoom);
+	if (trimmed === '' || ONLINE.test(trimmed)) return null;
+	const withoutNote = trimmed.replace(TRAILING_NOTE, '') || trimmed;
+	return ROOM_SECTIONS.exec(withoutNote)?.[1] ?? withoutNote;
+}
 
 /**
  * 時間割の枠の教室の欄を、教室ごとに分ける。全角と半角はそろえ、オンラインは教室ではないので除く。
+ * 同じ教室の書き方の違い (「494C&D」と「494」、「E工房(364)」と「E工房」) は、1 つの名前にそろえる。
  *
  * @example
  * splitRoomNames('363, 364・ｱﾄﾘｴ') // => ['363', '364', 'アトリエ']
  * splitRoomNames('講堂/ｵﾝﾗｲﾝ') // => ['講堂']
+ * splitRoomNames('オンライン (593)、494C&D') // => ['593', '494']
  */
 export function splitRoomNames(room: string | null): string[] {
 	if (room === null) return [];
 	return room
 		.normalize('NFKC')
 		.split(/[,、・/]/)
-		.map((name) => name.trim())
-		.filter((name) => name !== '' && !ONLINE.test(name));
+		.flatMap((name) => canonicalRoomName(name) ?? []);
 }
 
 const NUMBERED_ROOM = /^\d+$/;
