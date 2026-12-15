@@ -35,12 +35,12 @@ describe('roomUsage', () => {
 		expect(roomUsage(['講堂/ｵﾝﾗｲﾝ', 'オンライン'], [])).toEqual([{ room: '講堂', lessons: [] }]);
 	});
 
-	it('ポータルの「494C&D」と時間割の PDF の「494」は、同じ教室にまとめる', () => {
+	it('ポータルの「494C&D」と時間割の PDF の「494」は、ふだんの呼び方の「494C&D」にまとめる', () => {
 		const portal = lesson('494C&D', '英語');
 		const pdf = lesson('494', '英語');
-		expect(roomUsage(['494', '495C&D'], [portal, pdf])).toEqual([
-			{ room: '494', lessons: [portal, pdf] },
-			{ room: '495', lessons: [] },
+		expect(roomUsage(['494', '495'], [portal, pdf])).toEqual([
+			{ room: '494C&D', lessons: [portal, pdf] },
+			{ room: '495C&D', lessons: [] },
 		]);
 	});
 
@@ -67,9 +67,10 @@ describe('roomUsage', () => {
 	});
 
 	it('教室は、番号の教室を番号の順に、名前の教室をその後に並べる', () => {
-		const rooms = ['大講義室', '1001', '595', 'エレ工', '363'];
+		const rooms = ['大講義室', '1001', '595', 'エレ工', '494C&D', '363'];
 		expect(roomUsage(rooms, []).map((usage) => usage.room)).toEqual([
 			'363',
+			'494C&D',
 			'595',
 			'1001',
 			'エレ工',
