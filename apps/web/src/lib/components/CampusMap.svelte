@@ -22,7 +22,7 @@
 		selectedRoom: string | null;
 		/** 教室を押したときに呼ぶ */
 		onselect: (room: string) => void;
-		/** 地図の左下に重ねる凡例 */
+		/** 地図の真下の左に置く凡例。右には拡大縮小のボタンを置く */
 		legend?: Snippet;
 	} = $props();
 
@@ -68,9 +68,8 @@
 		});
 	}
 
-	// どの階も同じ枠の中央に置き、階を切り替えても地図の大きさが変わらないようにする
+	// どの階も同じ大きさの枠の上端に揃えて置き、階を切り替えても地図の大きさと位置が変わらないようにする
 	const offsetX = $derived((MAP_FRAME.width - floor.width) / 2);
-	const offsetY = $derived((MAP_FRAME.height - floor.height) / 2);
 
 	const titleId = $derived(`map-title-${floor.id}`);
 	const corridorId = $derived(`map-corridor-${floor.id}`);
@@ -194,7 +193,7 @@
 						<line class="hatch-line" x1="0" y1="0" x2="0" y2="0.8" />
 					</pattern>
 				</defs>
-				<g transform="translate({offsetX} {offsetY})">
+				<g transform="translate({offsetX} 0)">
 					{#each floor.slabs as slab, index (index)}
 						{@render shape(slab, 'outline')}
 					{/each}
@@ -246,9 +245,9 @@
 			</svg>
 		</div>
 	</div>
-	<!-- 地図の下の端に重ねる。地図を動かす操作を妨げないよう、重ねた枠の隙間は地図に通す -->
-	<div class="overlay">
-		{#if legend}<div class="legend">{@render legend()}</div>{/if}
+	<!-- 地図の部屋を隠さないよう、地図には重ねずに真下に置く -->
+	<div class="below">
+		{#if legend}<div>{@render legend()}</div>{/if}
 		<div class="zoom" role="group" aria-label="地図の大きさ">
 			<button
 				type="button"
@@ -284,9 +283,6 @@
 <style lang="scss">
 	@use 'toolbar-button';
 
-	.map {
-		position: relative;
-	}
 	.viewport {
 		overflow: hidden;
 		border-radius: 0.25rem;
@@ -297,23 +293,12 @@
 		height: auto;
 		max-height: 75vh;
 	}
-	.overlay {
-		position: absolute;
-		inset: auto 0.5rem 0.5rem;
+	.below {
 		display: flex;
 		gap: 0.5rem;
-		align-items: flex-end;
+		align-items: center;
 		justify-content: space-between;
-		pointer-events: none;
-		> * {
-			pointer-events: auto;
-		}
-	}
-	.legend {
-		padding: 0.375rem 0.5rem;
-		border: 1px solid var(--fm-divider);
-		border-radius: 0.5rem;
-		background: color-mix(in srgb, var(--fm-surface) 90%, transparent);
+		margin-top: 0.5rem;
 	}
 	.zoom {
 		display: flex;
@@ -325,9 +310,13 @@
 		@include toolbar-button.base;
 		font-size: 1.5rem;
 
+		// 押せないときは、枠と背景はそのままに、アイコンだけを薄くする
 		&:disabled {
-			opacity: 0.4;
+			color: color-mix(in srgb, var(--fm-text) 30%, var(--fm-surface));
 			cursor: default;
+			&:hover {
+				background: var(--fm-surface);
+			}
 		}
 	}
 	text {
