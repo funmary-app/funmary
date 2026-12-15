@@ -47,7 +47,7 @@
 		"valibot": "catalog:"
 	},
 	"devDependencies": {
-		"@iconify-json/material-symbols": "^1.2.102",
+		"@iconify-json/material-symbols": "^1.2.103",
 		"@playwright/test": "catalog:",
 		"@sveltejs/adapter-node": "catalog:",
 		"@sveltejs/kit": "catalog:",
@@ -56,7 +56,7 @@
 		"svelte": "catalog:",
 		"svelte-check": "catalog:",
 		"tsdown": "catalog:",
-		"unplugin-icons": "^24.0.0",
+		"unplugin-icons": "^24.0.1",
 		"vite": "8.4.2"
 	},
 	"imports": {

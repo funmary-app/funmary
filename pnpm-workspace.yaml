@@ -14,19 +14,19 @@ catalog:
   '@sveltejs/vite-plugin-svelte': ^7.3.3
   '@types/node': ^24.19.5
   better-sqlite3: ^13.2.0
-  eslint: ^10.16.0
+  eslint: ^10.17.0
   eslint-config-prettier: ^10.2.0
   eslint-plugin-svelte: ^3.24.1
   fast-check: ^4.11.0
   globals: ^17.15.0
-  hono: ^4.13.24
+  hono: ^4.13.27
   ical.js: ^2.2.1
   lint-staged: ^17.7.0
-  prettier: ^3.10.2
+  prettier: ^3.10.3
   prettier-plugin-svelte: ^4.2.0
   simple-git-hooks: ^2.14.0
-  svelte: ^5.60.2
-  svelte-check: ^4.7.9
+  svelte: ^5.61.0
+  svelte-check: ^4.8.0
   svelte-eslint-parser: ^1.13.0
   tsdown: ^0.23.10
   typescript-eslint: ^8.75.0
