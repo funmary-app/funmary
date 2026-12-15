@@ -19,7 +19,8 @@ describe('findMapRoom', () => {
 	});
 
 	it('ポータルの「494C&D」や「オンライン (593)」も、地図の教室で引く', () => {
-		expect(findMapRoom('494C&D')).toMatchObject({ name: '494', floor: 'main-4' });
+		expect(findMapRoom('494C&D')).toMatchObject({ name: '494C&D', floor: 'main-4' });
+		expect(findMapRoom('495')).toMatchObject({ name: '495C&D', floor: 'main-4' });
 		expect(findMapRoom('オンライン (593)')).toMatchObject({ name: '593', floor: 'main-5' });
 	});
 

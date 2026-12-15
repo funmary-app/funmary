@@ -291,8 +291,8 @@ export const MAP_FLOORS: readonly MapFloor[] = [
 			stairs(14, 10, 2, 2),
 			office('406', 14, 13, 2, 5),
 			stairs(14, 20, 2, 2),
-			classroom('495', 18, 6, 6, 6, ['495C&D']),
-			classroom('494', 24, 6, 6, 6, ['494C&D']),
+			classroom('495C&D', 18, 6, 6, 6),
+			classroom('494C&D', 24, 6, 6, 6),
 			classroom('493', 30, 6, 6, 6),
 			classroom('485', 18, 13, 6, 5),
 			classroom('484', 24, 13, 6, 5),
@@ -532,7 +532,7 @@ const ROOMS = new Map(
  * @example
  * findMapRoom('３６３') // => { name: '363', floor: 'main-3', area: {...} }
  * findMapRoom('E工房(364)') // => { name: 'エレ工', floor: 'main-3', area: {...} }
- * findMapRoom('494C&D') // => { name: '494', floor: 'main-4', area: {...} }
+ * findMapRoom('494') // => { name: '494C&D', floor: 'main-4', area: {...} }
  */
 export function findMapRoom(
 	name: string,
