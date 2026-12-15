@@ -84,6 +84,7 @@ export {
 	type TimetableSources,
 	type UserTimetable,
 } from './reads/user-timetable.ts';
+export { buildRoomUsage, type RoomUsageDay, type RoomUsageSources } from './reads/room-usage.ts';
 export {
 	listUserNotifications,
 	type ListNotificationsOptions,
