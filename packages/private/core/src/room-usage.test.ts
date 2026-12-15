@@ -52,9 +52,12 @@ describe('roomUsage', () => {
 		]);
 	});
 
-	it('「E工房(364)」のような括弧の補足は外し、括弧の前の教室にまとめる', () => {
+	it('時間割の PDF の「E工房」と「E工房(364)」は、364 とは別の教室のエレ工にまとめる', () => {
 		const workshop = lesson('E工房(364)', '電子工学実験');
-		expect(roomUsage(['E工房'], [workshop])).toEqual([{ room: 'E工房', lessons: [workshop] }]);
+		expect(roomUsage(['E工房', '364'], [workshop])).toEqual([
+			{ room: '364', lessons: [] },
+			{ room: 'エレ工', lessons: [workshop] },
+		]);
 	});
 
 	it('休講の授業は、その教室を使わないものとする', () => {
@@ -64,12 +67,12 @@ describe('roomUsage', () => {
 	});
 
 	it('教室は、番号の教室を番号の順に、名前の教室をその後に並べる', () => {
-		const rooms = ['大講義室', '1001', '595', 'E工房', '363'];
+		const rooms = ['大講義室', '1001', '595', 'エレ工', '363'];
 		expect(roomUsage(rooms, []).map((usage) => usage.room)).toEqual([
 			'363',
 			'595',
 			'1001',
-			'E工房',
+			'エレ工',
 			'大講義室',
 		]);
 	});
