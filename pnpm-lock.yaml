@@ -226,8 +226,8 @@ catalogs:
       specifier: ^17.15.0
       version: 17.15.0
     hono:
-      specifier: ^4.13.27
-      version: 4.13.27
+      specifier: ^5.0.1
+      version: 5.0.1
     ical.js:
       specifier: ^2.2.1
       version: 2.2.1
@@ -476,13 +476,13 @@ importers:
         version: link:../../public/mcp
       '@hono/mcp':
         specifier: ^0.4.0
-        version: 0.4.0(@modelcontextprotocol/sdk@1.32.2(supports-color@10.2.2)(zod@4.6.7))(hono-rate-limiter@0.5.4(hono@4.13.27))(hono@4.13.27)(zod@4.6.7)
+        version: 0.4.0(@modelcontextprotocol/sdk@1.32.2(supports-color@10.2.2)(zod@4.6.7))(hono-rate-limiter@0.5.4(hono@5.0.1))(hono@5.0.1)(zod@4.6.7)
       '@hono/standard-validator':
         specifier: ^0.4.1
-        version: 0.4.1(@standard-schema/spec@1.1.0)(hono@4.13.27)
+        version: 0.4.1(@standard-schema/spec@1.1.0)(hono@5.0.1)
       '@hono/swagger-ui':
         specifier: ^0.6.3
-        version: 0.6.3(hono@4.13.27)
+        version: 0.6.3(hono@5.0.1)
       '@modelcontextprotocol/sdk':
         specifier: ^1.32.2
         version: 1.32.2(supports-color@10.2.2)(zod@4.6.7)
@@ -491,16 +491,16 @@ importers:
         version: 1.8.1(valibot@1.6.0(typescript@6.0.3))
       hono:
         specifier: 'catalog:'
-        version: 4.13.27
+        version: 5.0.1
       hono-feed:
         specifier: ^1.3.0
-        version: 1.3.0(hono@4.13.27)
+        version: 1.3.0(hono@5.0.1)
       hono-openapi:
         specifier: ^1.6.0
-        version: 1.6.0(@valibot/to-json-schema@1.8.1(valibot@1.6.0(typescript@6.0.3)))(hono@4.13.27)(valibot@1.6.0(typescript@6.0.3))(zod-to-json-schema@3.25.2(zod@4.6.7))(zod@4.6.7)
+        version: 1.6.0(@valibot/to-json-schema@1.8.1(valibot@1.6.0(typescript@6.0.3)))(hono@5.0.1)(valibot@1.6.0(typescript@6.0.3))(zod-to-json-schema@3.25.2(zod@4.6.7))(zod@4.6.7)
       hono-rate-limiter:
         specifier: ^0.5.4
-        version: 0.5.4(hono@4.13.27)
+        version: 0.5.4(hono@5.0.1)
       ical.js:
         specifier: 'catalog:'
         version: 2.2.1
@@ -2812,6 +2812,10 @@ packages:
     resolution: {integrity: sha512-5C6wX4P3eIpQpE7bLNu5ED904q9OrKPP4DkXBlu/PAW20332ttTi/bbZF9j5PC60g7jkSxe6BOzkB6XLciq2mQ==}
     engines: {node: '>=16.9.0'}
 
+  hono@5.0.1:
+    resolution: {integrity: sha512-siurwv4W+0FS3eK2HSrvq01HB3HPC4dQCKtjiKVArZfCFgZldKjAqjrSJwjGTFY3oDjOrholT29hcV/VzMiiWw==}
+    engines: {node: '>=22.12.0'}
+
   hookable@6.1.2:
     resolution: {integrity: sha512-+abwxtiEA52GCVIsQqut3S/uKTbUwYIp4Pe/vv+6py5XiXBCqMZHg6pA6Y5qhgLSEys0/cYuPbO0z1QFj5ZCmg==}
 
@@ -4208,11 +4212,11 @@ snapshots:
 
   '@holiday-jp/holiday_jp@2.5.2': {}
 
-  '@hono/mcp@0.4.0(@modelcontextprotocol/sdk@1.32.2(supports-color@10.2.2)(zod@4.6.7))(hono-rate-limiter@0.5.4(hono@4.13.27))(hono@4.13.27)(zod@4.6.7)':
+  '@hono/mcp@0.4.0(@modelcontextprotocol/sdk@1.32.2(supports-color@10.2.2)(zod@4.6.7))(hono-rate-limiter@0.5.4(hono@5.0.1))(hono@5.0.1)(zod@4.6.7)':
     dependencies:
       '@modelcontextprotocol/sdk': 1.32.2(supports-color@10.2.2)(zod@4.6.7)
-      hono: 4.13.27
-      hono-rate-limiter: 0.5.4(hono@4.13.27)
+      hono: 5.0.1
+      hono-rate-limiter: 0.5.4(hono@5.0.1)
       pkce-challenge: 5.0.2
       zod: 4.6.7
 
@@ -4220,14 +4224,14 @@ snapshots:
     dependencies:
       hono: 4.13.27
 
-  '@hono/standard-validator@0.4.1(@standard-schema/spec@1.1.0)(hono@4.13.27)':
+  '@hono/standard-validator@0.4.1(@standard-schema/spec@1.1.0)(hono@5.0.1)':
     dependencies:
       '@standard-schema/spec': 1.1.0
-      hono: 4.13.27
+      hono: 5.0.1
 
-  '@hono/swagger-ui@0.6.3(hono@4.13.27)':
+  '@hono/swagger-ui@0.6.3(hono@5.0.1)':
     dependencies:
-      hono: 4.13.27
+      hono: 5.0.1
 
   '@humanfs/core@0.19.2':
     dependencies:
@@ -5799,18 +5803,18 @@ snapshots:
       property-information: 7.2.0
       space-separated-tokens: 2.0.2
 
-  hono-feed@1.3.0(hono@4.13.27):
+  hono-feed@1.3.0(hono@5.0.1):
     dependencies:
-      hono: 4.13.27
+      hono: 5.0.1
 
-  hono-openapi@1.6.0(@valibot/to-json-schema@1.8.1(valibot@1.6.0(typescript@6.0.3)))(hono@4.13.27)(valibot@1.6.0(typescript@6.0.3))(zod-to-json-schema@3.25.2(zod@4.6.7))(zod@4.6.7):
+  hono-openapi@1.6.0(@valibot/to-json-schema@1.8.1(valibot@1.6.0(typescript@6.0.3)))(hono@5.0.1)(valibot@1.6.0(typescript@6.0.3))(zod-to-json-schema@3.25.2(zod@4.6.7))(zod@4.6.7):
     dependencies:
-      '@hono/standard-validator': 0.4.1(@standard-schema/spec@1.1.0)(hono@4.13.27)
+      '@hono/standard-validator': 0.4.1(@standard-schema/spec@1.1.0)(hono@5.0.1)
       '@standard-community/standard-json': 0.4.1(@standard-schema/spec@1.1.0)(@types/json-schema@7.0.15)(@valibot/to-json-schema@1.8.1(valibot@1.6.0(typescript@6.0.3)))(valibot@1.6.0(typescript@6.0.3))(zod-to-json-schema@3.25.2(zod@4.6.7))(zod@4.6.7)
       '@standard-community/standard-openapi': 0.2.12(@standard-community/standard-json@0.4.1(@standard-schema/spec@1.1.0)(@types/json-schema@7.0.15)(@valibot/to-json-schema@1.8.1(valibot@1.6.0(typescript@6.0.3)))(valibot@1.6.0(typescript@6.0.3))(zod-to-json-schema@3.25.2(zod@4.6.7))(zod@4.6.7))(@standard-schema/spec@1.1.0)(openapi-types@12.1.3)(valibot@1.6.0(typescript@6.0.3))(zod@4.6.7)
       '@standard-schema/spec': 1.1.0
       '@types/json-schema': 7.0.15
-      hono: 4.13.27
+      hono: 5.0.1
       openapi-types: 12.1.3
     transitivePeerDependencies:
       - '@valibot/to-json-schema'
@@ -5823,11 +5827,13 @@ snapshots:
       - zod-openapi
       - zod-to-json-schema
 
-  hono-rate-limiter@0.5.4(hono@4.13.27):
+  hono-rate-limiter@0.5.4(hono@5.0.1):
     dependencies:
-      hono: 4.13.27
+      hono: 5.0.1
 
   hono@4.13.27: {}
+
+  hono@5.0.1: {}
 
   hookable@6.1.2: {}
 
