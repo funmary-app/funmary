@@ -26,6 +26,7 @@
 		"@funmary/log": "workspace:*",
 		"@funmary/notify": "workspace:*",
 		"@funmary/sources": "workspace:*",
+		"@panzoom/panzoom": "^4.6.2",
 		"@smui/button": "^9.0.6",
 		"@smui/checkbox": "^9.0.6",
 		"@smui/data-table": "^9.0.6",
