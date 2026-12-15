@@ -1,15 +1,20 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { splitRoomNames } from '@funmary/core';
 	import { findMapRoom } from '#lib/campus-map.ts';
 
-	// 教室の欄の教室ごとに、地図にある教室なら、教室の利用状況の地図へのリンクにする。
+	// 教室の欄の教室ごとに、地図にある教室なら、マップの画面へのリンクにする。
 	// 教室は URL に付けず、移動の state で渡す (地図の画面は、選んだものを URL に出さない)
 	let { room }: { room: string } = $props();
 
+	// 表示は欄の書き方のまま (「オンライン (593)」など) にし、リンク先だけを地図の教室にそろえる
 	const parts = $derived(
-		splitRoomNames(room).map((name) => ({ name, onMap: findMapRoom(name)?.name ?? null })),
+		room
+			.normalize('NFKC')
+			.split(/[,、・/]/)
+			.map((name) => name.trim())
+			.filter((name) => name !== '')
+			.map((name) => ({ name, onMap: findMapRoom(name)?.name ?? null })),
 	);
 
 	function openOnMap(event: MouseEvent, onMap: string) {

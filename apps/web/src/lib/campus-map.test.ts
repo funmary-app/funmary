@@ -17,6 +17,11 @@ describe('findMapRoom', () => {
 		expect(findMapRoom('E工房(364)')).toMatchObject({ name: 'E工房', floor: 'main-3' });
 	});
 
+	it('ポータルの「494C&D」や「オンライン (593)」も、地図の教室で引く', () => {
+		expect(findMapRoom('494C&D')).toMatchObject({ name: '494', floor: 'main-4' });
+		expect(findMapRoom('オンライン (593)')).toMatchObject({ name: '593', floor: 'main-5' });
+	});
+
 	it('地図にない教室は null', () => {
 		expect(findMapRoom('オンライン')).toBeNull();
 		expect(findMapRoom('架空の部屋')).toBeNull();

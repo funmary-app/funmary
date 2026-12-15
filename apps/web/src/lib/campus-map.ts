@@ -3,6 +3,8 @@
 // 床のうち部屋を置かない所が通路になる。吹き抜けや屋外は床に含めない。
 // 研究棟 2 階は、東の通路で本部棟 3 階のモールの西の端とつながる。並びは公開の資料から読んだもので、測量した図面ではない。
 
+import { splitRoomNames } from '@funmary/core';
+
 export type FloorId =
 	'main-1' | 'main-2' | 'main-3' | 'main-4' | 'main-5' | 'research-1' | 'research-2';
 
@@ -514,13 +516,6 @@ export const MAP_FRAME = {
 	height: Math.max(...MAP_FLOORS.map((floor) => floor.height)),
 };
 
-/** 全角と半角をそろえ、前後の空白を除く。「E工房(364)」のような括弧の補足は外す */
-const normalizeRoomName = (name: string) =>
-	name
-		.normalize('NFKC')
-		.replace(/\s*\(.*\)\s*$/, '')
-		.trim();
-
 const ROOMS = new Map(
 	MAP_FLOORS.flatMap((floor) =>
 		floor.areas.flatMap((area) =>
@@ -537,13 +532,15 @@ const ROOMS = new Map(
  * @example
  * findMapRoom('３６３') // => { name: '363', floor: 'main-3', area: {...} }
  * findMapRoom('E工房(364)') // => { name: 'E工房', floor: 'main-3', area: {...} }
+ * findMapRoom('494C&D') // => { name: '494', floor: 'main-4', area: {...} }
  */
 export function findMapRoom(
 	name: string,
 ): { readonly name: string; readonly floor: FloorId; readonly area: MapArea } | null {
-	const key = normalizeRoomName(name);
-	const found = ROOMS.get(key);
-	return found ? { name: key, ...found } : null;
+	// 一覧の教室と同じ名前にそろえてから引く。書き方の違いは splitRoomNames がそろえる
+	const [key] = splitRoomNames(name);
+	const found = key === undefined ? undefined : ROOMS.get(key);
+	return key !== undefined && found ? { name: key, ...found } : null;
 }
 
 export function findMapFloor(id: string): MapFloor | undefined {
