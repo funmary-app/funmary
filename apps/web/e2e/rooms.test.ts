@@ -11,12 +11,18 @@ test.describe('教室の利用状況', () => {
 	const email = `${sub}@fun.ac.jp`;
 
 	/** 2026-10-13 (火) の 2 限に、架空の教室 A で授業がある。教室 B は 3 限だけ */
-	const seedRooms = () =>
+	const seedRooms = (
+		syllabusId = '900020',
+		slots = [
+			{ weekday: 2, period: 2, room: 'E2E教室A' },
+			{ weekday: 2, period: 3, room: 'E2E教室B' },
+		],
+	) =>
 		seedSubjects((database) => {
 			const subjectId = createSubjectStore(database).upsert(
 				{
 					academicYear: 2026,
-					syllabusId: '900020',
+					syllabusId,
 					name: '架空の教室演習',
 					teacher: null,
 					credits: 2,
@@ -28,10 +34,7 @@ test.describe('教室の利用状況', () => {
 				new Date(),
 			);
 			createCourseStore(database).addSharedSlots(
-				[
-					{ subjectId, weekday: 2, period: 2, room: 'E2E教室A' },
-					{ subjectId, weekday: 2, period: 3, room: 'E2E教室B' },
-				],
+				slots.map((slot) => ({ subjectId, ...slot })),
 				{ source: 'pdf', createdBy: null },
 				new Date(),
 			);
@@ -59,5 +62,47 @@ test.describe('教室の利用状況', () => {
 		const roomA = used.getByRole('listitem').filter({ hasText: 'E2E教室A' });
 		await roomA.getByRole('link', { name: '架空の教室演習' }).click();
 		await expect(page).toHaveURL('/app/subjects/2026/900020');
+	});
+
+	test('一覧の教室を押すと、その教室のある階の地図を開き、その教室に印を付ける', async ({
+		page,
+	}) => {
+		await oidc.setIdentity({ sub, email, email_verified: true, hd: 'fun.ac.jp' });
+		await signIn(page);
+		// 595 は、3 限だけ授業がある
+		seedRooms('900021', [{ weekday: 2, period: 3, room: '595' }]);
+
+		await page.goto('/app/rooms?date=2026-10-13&period=2');
+		const map = page.getByRole('region', { name: '学内マップ' });
+		await expect(map.getByText('本部棟 3 階', { exact: true })).toBeVisible();
+
+		const lists = page
+			.getByRole('region', { name: /授業なし/ })
+			.or(page.getByRole('region', { name: /授業あり/ }));
+		await lists.getByRole('link', { name: '595', exact: true }).click();
+		await expect(page).toHaveURL('/app/rooms?date=2026-10-13&period=2&room=595#map');
+		await expect(map.getByText('本部棟 5 階', { exact: true })).toBeVisible();
+		await expect(map.getByRole('link', { name: '595', exact: true })).toHaveAttribute(
+			'aria-current',
+			'true',
+		);
+
+		// 研究棟の階にも切り替えられる
+		await map.getByRole('link', { name: '研究棟 2' }).click();
+		await expect(map.getByText('研究棟 2 階', { exact: true })).toBeVisible();
+		await expect(map.getByRole('link', { name: 'R791' })).toBeVisible();
+	});
+
+	test('授業の詳細の教室名から、その教室の地図を開ける', async ({ page }) => {
+		await oidc.setIdentity({ sub, email, email_verified: true, hd: 'fun.ac.jp' });
+		await signIn(page);
+		seedRooms('900021', [{ weekday: 2, period: 3, room: '595' }]);
+
+		await page.goto('/app/subjects/2026/900021');
+		await page.getByRole('link', { name: '595', exact: true }).click();
+		await expect(page).toHaveURL('/app/rooms?room=595#map');
+		await expect(
+			page.getByRole('region', { name: '学内マップ' }).getByText('本部棟 5 階', { exact: true }),
+		).toBeVisible();
 	});
 });

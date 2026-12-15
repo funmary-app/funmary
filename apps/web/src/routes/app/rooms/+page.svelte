@@ -2,6 +2,8 @@
 	import { resolve } from '$app/paths';
 	import type { DayNote } from '@funmary/api';
 	import type { Period } from '@funmary/core';
+	import { MAP_FLOORS, findMapFloor, type FloorId } from '#lib/campus-map.ts';
+	import CampusMap from '#lib/components/CampusMap.svelte';
 	import StatusBadge from '#lib/components/StatusBadge.svelte';
 	import type { SubjectPathParams } from '#lib/subject-path.ts';
 	import { formatDate, formatDayNote } from '#lib/timetable-label.ts';
@@ -17,9 +19,15 @@
 			period: number;
 			periods: readonly Period[];
 			note: DayNote | null;
-			free: string[];
+			floor: FloorId;
+			selectedRoom: string | null;
+			selectedFloor: FloorId | null;
+			usedRooms: string[];
+			free: { room: string; onMap: string | null }[];
 			used: {
 				room: string;
+				/** 地図の上の教室の名前。地図にない教室なら null */
+				onMap: string | null;
 				lessons: {
 					key: string;
 					subjectName: string;
@@ -30,16 +38,28 @@
 		};
 	} = $props();
 
-	/** 今日は URL に日付を付けない */
-	function roomsUrl(date: string, period?: number) {
+	const floor = $derived(findMapFloor(data.floor)!);
+	const usedRooms = $derived(new Set(data.usedRooms));
+
+	/** 今の日付、時限、選んだ教室を保ったまま、一部だけを変えた URL。今日は日付を付けない */
+	function roomsUrl(
+		change: { date?: string; period?: number; room?: string | null; floor?: FloorId | null } = {},
+	) {
+		const date = change.date ?? data.date;
+		const room = change.room === undefined ? data.selectedRoom : change.room;
 		const query = [
 			date !== data.today && `date=${date}`,
-			period !== undefined && `period=${period}`,
+			`period=${change.period ?? data.period}`,
+			room && `room=${encodeURIComponent(room)}`,
+			change.floor && `floor=${change.floor}`,
 		]
 			.filter(Boolean)
 			.join('&');
-		return query === '' ? resolve('app/rooms') : resolve(`app/rooms?${query}`);
+		return resolve(`app/rooms?${query}`);
 	}
+
+	const roomHref = (room: string) => `${roomsUrl({ room })}#map`;
+	const BUILDINGS = ['本部棟', '研究棟'] as const;
 </script>
 
 <svelte:head>
@@ -50,11 +70,11 @@
 	<h1>教室の利用状況</h1>
 
 	<nav class="days" aria-label="日付">
-		<a class="text-button" href={roomsUrl(data.previous, data.period)}>前の日</a>
+		<a class="text-button" href={roomsUrl({ date: data.previous })}>前の日</a>
 		<p class="date">
 			{formatDate(data.date)}{#if data.date === data.today}<span class="muted"> 今日</span>{/if}
 		</p>
-		<a class="text-button" href={roomsUrl(data.next, data.period)}>次の日</a>
+		<a class="text-button" href={roomsUrl({ date: data.next })}>次の日</a>
 	</nav>
 
 	<nav class="periods" aria-label="時限">
@@ -64,7 +84,7 @@
 					{period.number} 限<span class="time">{period.start}</span>
 				</span>
 			{:else}
-				<a class="period" href={roomsUrl(data.date, period.number)}>
+				<a class="period" href={roomsUrl({ period: period.number })}>
 					{period.number} 限<span class="time">{period.start}</span>
 				</a>
 			{/if}
@@ -79,6 +99,58 @@
 		時間割に登録された授業だけを元にしています。サークルや行事での利用は分からないので、「授業なし」の教室が空いているとは限りません。
 	</p>
 
+	<section id="map" aria-labelledby="map-heading">
+		<h2 id="map-heading">学内マップ</h2>
+		<nav class="floors" aria-label="建物と階">
+			{#each BUILDINGS as building (building)}
+				<div class="building">
+					<span class="building-name" aria-hidden="true">{building}</span>
+					{#each MAP_FLOORS.filter((option) => option.building === building) as option (option.id)}
+						{#if option.id === floor.id}
+							<span class="floor current" aria-current="true" aria-label={option.name}>
+								{option.tab}
+							</span>
+						{:else}
+							<a class="floor" href="{roomsUrl({ floor: option.id })}#map" aria-label={option.name}>
+								{option.tab}
+							</a>
+						{/if}
+					{/each}
+				</div>
+			{/each}
+		</nav>
+		<h3 class="floor-name">{floor.name}</h3>
+		{#if data.selectedRoom && data.selectedFloor === floor.id}
+			<p class="muted">{data.selectedRoom} を太い枠で示しています。</p>
+		{:else if data.selectedRoom && data.selectedFloor}
+			<p class="muted">
+				{data.selectedRoom} は<a href="{roomsUrl({ floor: data.selectedFloor })}#map">
+					{findMapFloor(data.selectedFloor)?.name}
+				</a>にあります。
+			</p>
+		{/if}
+		<CampusMap {floor} {usedRooms} selectedRoom={data.selectedRoom} {roomHref} />
+		<ul class="legend">
+			<li><span class="swatch used" aria-hidden="true"></span>この時限に授業あり</li>
+			<li><span class="swatch free" aria-hidden="true"></span>授業なし</li>
+		</ul>
+		<p class="muted">
+			部屋の位置はおおよそのものです。建物の外形は © OpenStreetMap contributors
+			のデータを元にしています。
+		</p>
+	</section>
+
+	{#snippet roomName(room: string, onMap: string | null)}
+		{#if onMap}
+			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- roomHref は resolve 済みの URL を返す -->
+			<a href={roomHref(onMap)} aria-current={data.selectedRoom === onMap ? 'true' : undefined}>
+				{room}
+			</a>
+		{:else}
+			{room}
+		{/if}
+	{/snippet}
+
 	{#if data.free.length === 0 && data.used.length === 0}
 		<p>時間割に教室が登録された授業がありません。</p>
 	{:else}
@@ -88,8 +160,8 @@
 				<p class="muted">この時限は、どの教室にも授業があります。</p>
 			{:else}
 				<ul class="free">
-					{#each data.free as room (room)}
-						<li>{room}</li>
+					{#each data.free as free (free.room)}
+						<li>{@render roomName(free.room, free.onMap)}</li>
 					{/each}
 				</ul>
 			{/if}
@@ -103,7 +175,7 @@
 				<ul class="used">
 					{#each data.used as usage (usage.room)}
 						<li>
-							<span class="room">{usage.room}</span>
+							<span class="room">{@render roomName(usage.room, usage.onMap)}</span>
 							<ul class="lessons">
 								{#each usage.lessons as lesson (lesson.key)}
 									<li>
@@ -148,14 +220,17 @@
 		gap: 0.25rem;
 		margin: 1rem 0;
 	}
-	.period {
+	.period,
+	.floor {
 		@include toolbar-button.base;
 		flex-direction: column;
 		height: auto;
-		padding: 0.375rem 0;
+		min-height: 48px;
+		padding: 0.375rem 0.5rem;
 		line-height: 1.3;
 	}
-	.period.current {
+	.period.current,
+	.floor.current {
 		border-color: var(--fm-primary);
 		background: var(--fm-primary-soft);
 		color: var(--fm-primary);
@@ -168,6 +243,44 @@
 	.time {
 		font-weight: 400;
 		font-size: 0.75rem;
+	}
+	.floors {
+		display: grid;
+		gap: 0.25rem;
+	}
+	.building {
+		display: grid;
+		grid-template-columns: 3.5rem repeat(5, minmax(0, 1fr));
+		gap: 0.25rem;
+		align-items: center;
+	}
+	.building-name {
+		font-size: 0.875rem;
+	}
+	.floor-name {
+		margin: 0.75rem 0 0.25rem;
+		font-size: 1rem;
+	}
+	.legend {
+		@include mixins.wrap-row(0.5rem 1rem);
+		margin: 0.5rem 0;
+		font-size: 0.875rem;
+	}
+	.legend li {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.375rem;
+	}
+	.swatch {
+		width: 1rem;
+		height: 1rem;
+		border: 1px solid var(--fm-outline);
+		border-radius: 0.125rem;
+		background: var(--fm-surface);
+	}
+	.swatch.used {
+		border-color: var(--fm-primary);
+		background: var(--fm-primary-soft);
 	}
 	.note {
 		font-weight: 700;
