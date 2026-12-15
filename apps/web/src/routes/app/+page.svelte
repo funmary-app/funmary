@@ -224,6 +224,9 @@
 	<p class="freshness">
 		<a href={resolve('app/changes')}>休講、補講、教室変更</a>
 	</p>
+	<p class="freshness">
+		<a href={resolve('app/rooms')}>教室の利用状況</a>
+	</p>
 	{#if today.usesEstimatedTerms}
 		<p class="freshness">大学の学年暦が未登録のため、学期の期間は推定の日付で表示しています。</p>
 	{/if}
