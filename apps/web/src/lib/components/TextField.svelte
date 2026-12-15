@@ -34,8 +34,27 @@
 		'value' | 'type' | 'class' | 'onfocus'
 	> = $props();
 
+	// サーバーとブラウザで同じになる id。id を指定されなければ、下で、サーバーが描いた欄を探すのに使う
+	const generatedId = $props.id();
+	// svelte-ignore state_referenced_locally
+	const inputId = rest.id ?? generatedId;
+
+	// 画面の準備 (hydration) では、欄が value の初めの値に戻される。通信が遅いと、その前に利用者が書き込んでいることがあるので、サーバーが描いた欄に書き込まれていれば、その中身を引き継ぐ。
+	// SMUI はサーバーで value を描かないので、欄の中身を value と比べると、書き込んでいなくても違って見える。描いたときの中身 (defaultValue) と比べる。
+	// 画面の移動で新しく作るときは、まだ欄がないので何もしない
+	if (typeof document !== 'undefined') {
+		const rendered = document.getElementById(inputId);
+		if (
+			(rendered instanceof HTMLInputElement || rendered instanceof HTMLTextAreaElement) &&
+			rendered.value !== rendered.defaultValue
+		) {
+			value = rendered.value;
+		}
+	}
+
 	// SMUI は中の input への属性を input$ を付けた名前で受け取る
 	const inputProps = $derived({
+		input$id: inputId,
 		...Object.fromEntries(Object.entries(rest).map(([key, prop]) => [`input$${key}`, prop])),
 		...(selectOnFocus && {
 			input$onfocus: (event: FocusEvent) => (event.currentTarget as HTMLInputElement).select(),

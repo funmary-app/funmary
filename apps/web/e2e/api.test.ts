@@ -125,6 +125,32 @@ test.describe('公開 API と MCP', () => {
 		await expect(history).toContainText('予定「E2E の予定」を消した');
 	});
 
+	test('画面の準備 (hydration) が済む前に入れた名前は、準備が済んでも消えない', async ({
+		page,
+	}) => {
+		const email = `e2e-early-input-${Date.now()}@fun.ac.jp`;
+		await oidc.setIdentity({ sub: email, email, email_verified: true, hd: 'fun.ac.jp' });
+		await signIn(page);
+		// 画面の JavaScript の読み込みを止め、サーバーが描いた画面だけを先に出す (通信の遅い端末と同じ状態)
+		let release = () => {};
+		const loaded = new Promise<void>((resolve) => (release = resolve));
+		await page.route('**/_app/immutable/**/*.js', async (route) => {
+			await loaded;
+			await route.continue();
+		});
+		await page.goto('/app/settings/tokens', { waitUntil: 'commit' });
+		const name = page.getByLabel('名前 (どこで使うかのメモ)');
+		await name.fill('準備の前に入れた名前');
+		const scope = page.getByLabel('今日や週の授業');
+		await scope.check();
+
+		release();
+		await expect(page.locator('.mdc-checkbox--upgraded', { has: scope })).toBeAttached();
+		await expect(name).toHaveValue('準備の前に入れた名前');
+		await page.getByRole('button', { name: '発行する' }).click();
+		await expect(page.locator('#new-token')).toHaveValue(/^fmy_/);
+	});
+
 	test('履修の書き込みの範囲のトークンで、履修登録と略称を書き込め、画面と設定の履歴に出る。名前の曖昧さは登録しない', async ({
 		page,
 		request,
