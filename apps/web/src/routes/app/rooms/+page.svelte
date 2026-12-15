@@ -1,225 +1,325 @@
 <script lang="ts">
+	import { tick, untrack } from 'svelte';
+	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import type { DayNote } from '@funmary/api';
-	import type { Period } from '@funmary/core';
-	import { MAP_FLOORS, findMapFloor, type FloorId } from '#lib/campus-map.ts';
+	import IconCalendar from '~icons/material-symbols/calendar-month-outline';
+	import IconNext from '~icons/material-symbols/chevron-right';
+	import IconPrevious from '~icons/material-symbols/chevron-left';
+	import { addDays, type Period } from '@funmary/core';
+	import { MAP_FLOORS, findMapFloor, findMapRoom, type FloorId } from '#lib/campus-map.ts';
 	import CampusMap from '#lib/components/CampusMap.svelte';
 	import StatusBadge from '#lib/components/StatusBadge.svelte';
-	import type { SubjectPathParams } from '#lib/subject-path.ts';
+	import type { RoomDay } from '#lib/server/room-day.ts';
 	import { formatDate, formatDayNote } from '#lib/timetable-label.ts';
 
+	// 日付、時限、階、選んだ教室は、URL に出さずに画面の中で切り替える。
+	// ほかの日は、その日の分を読み直す。時限と階の切り替えでは読み直さない
 	let {
 		data,
 	}: {
 		data: {
-			date: string;
 			today: string;
-			previous: string;
-			next: string;
-			/** 選んだ時限のボタン。now は今、other は 1 限より前と 6 限より後 */
-			selection: number | 'now' | 'other';
-			/** 授業を出す時限。出せる授業がないときは null */
-			period: number | null;
+			/** 今の時限。授業の時間でなければ null */
+			nowPeriod: number | null;
 			periods: readonly Period[];
-			note: DayNote | null;
-			floor: FloorId;
-			selectedRoom: string | null;
-			selectedFloor: FloorId | null;
-			usedRooms: string[];
-			free: { room: string; onMap: string | null }[];
-			used: {
-				room: string;
-				/** 地図の上の教室の名前。地図にない教室なら null */
-				onMap: string | null;
-				lessons: {
-					key: string;
-					subjectName: string;
-					subjectPath: SubjectPathParams;
-					status: 'normal' | 'cancelled' | 'makeup' | 'roomChanged';
-				}[];
-			}[];
+			day: RoomDay;
 		};
 	} = $props();
 
-	const floor = $derived(findMapFloor(data.floor)!);
-	const usedRooms = $derived(new Set(data.usedRooms));
+	type Selection = number | 'now' | 'other';
 
-	/** 今の日付、時限、選んだ教室を保ったまま、一部だけを変えた URL。今日は日付を付けない */
-	function roomsUrl(
-		change: {
-			date?: string;
-			period?: number | 'now' | 'other';
-			room?: string | null;
-			floor?: FloorId | null;
-		} = {},
-	) {
-		const date = change.date ?? data.date;
-		const period = change.period ?? data.selection;
-		const room = change.room === undefined ? data.selectedRoom : change.room;
-		const query = [
-			date !== data.today && `date=${date}`,
-			// 「今」は今日にしかないので、ほかの日へ移るときは時限を付けない (1 限になる)
-			!(period === 'now' && date !== data.today) && `period=${period}`,
-			room && `room=${encodeURIComponent(room)}`,
-			change.floor && `floor=${change.floor}`,
-		]
-			.filter(Boolean)
-			.join('&');
-		return resolve(`app/rooms?${query}`);
+	// 読み込んだときの data から始め、画面の中でほかの日を選んだら置き換える
+	let day = $derived(data.day);
+	let date = $derived(data.today);
+	let loading = $state(false);
+	let loadFailed = $state(false);
+	let chosen = $state<Selection>('now');
+
+	const initialRoom = findMapRoom(page.state.room ?? '');
+	let selectedRoom = $state<string | null>(initialRoom?.name ?? null);
+	let floorId = $state<FloorId>(initialRoom?.floor ?? 'main-3');
+
+	const isToday = $derived(date === data.today);
+	/** 「現在」は今日にしかないので、ほかの日では 1 限にする */
+	const selection = $derived<Selection>(chosen === 'now' && !isToday ? 1 : chosen);
+	/** 授業を出す時限。出せる授業がないときは null */
+	const period = $derived(
+		selection === 'now' ? data.nowPeriod : selection === 'other' ? null : selection,
+	);
+	const periodLabel = $derived(
+		period === null ? null : selection === 'now' ? `今 (${period} 限)` : `${period} 限`,
+	);
+
+	const rooms = $derived(
+		day.rooms.map((room) => ({
+			...room,
+			lessons: room.lessons.filter((lesson) => lesson.period === period),
+		})),
+	);
+	const free = $derived(rooms.filter((room) => room.lessons.length === 0));
+	const used = $derived(rooms.filter((room) => room.lessons.length > 0));
+	const usedRooms = $derived(
+		new Set(used.flatMap((room) => (room.onMap === null ? [] : [room.onMap]))),
+	);
+
+	const floor = $derived(findMapFloor(floorId)!);
+	const selectedFloor = $derived(selectedRoom ? findMapRoom(selectedRoom)?.floor : undefined);
+
+	/** 読み直した日の分。行き来しても同じ日を読み直さない。画面には出さないので、変更を追わない */
+	// eslint-disable-next-line svelte/prefer-svelte-reactivity -- 読み直しの重複を防ぐだけの入れ物で、画面の表示に使わない
+	const days = new Map<string, Promise<RoomDay>>(
+		untrack(() => [[data.day.date, Promise.resolve(data.day)]]),
+	);
+
+	function loadDay(next: string) {
+		const cached = days.get(next);
+		if (cached) return cached;
+		const loaded = fetch(`${resolve('/app/rooms/day')}?date=${next}`).then(async (response) => {
+			if (!response.ok) throw new Error(`教室の利用状況を読めませんでした (${response.status})`);
+			return (await response.json()) as RoomDay;
+		});
+		days.set(next, loaded);
+		// 失敗した日は、次に選んだときに読み直す
+		loaded.catch(() => days.delete(next));
+		return loaded;
 	}
 
-	const roomHref = (room: string) => `${roomsUrl({ room })}#map`;
+	async function showDay(next: string) {
+		if (next === '' || next === date) return;
+		date = next;
+		loading = true;
+		loadFailed = false;
+		try {
+			const loaded = await loadDay(next);
+			// 読んでいるあいだに別の日を選んでいたら、古い日の分で上書きしない
+			if (date === next) day = loaded;
+		} catch {
+			if (date === next) loadFailed = true;
+		} finally {
+			if (date === next) loading = false;
+		}
+	}
 
-	const periodLabel = $derived(
-		data.period === null
-			? null
-			: `${data.selection === 'now' ? '今 (' : ''}${data.period} 限${data.selection === 'now' ? ')' : ''}`,
-	);
+	let picker: HTMLInputElement | undefined = $state();
+
+	function openPicker() {
+		if (!picker) return;
+		try {
+			picker.showPicker();
+		} catch {
+			picker.focus();
+		}
+	}
+
+	let mapSection: HTMLElement | undefined = $state();
+
+	/** 一覧の教室を地図で示す。その教室のある階に切り替えて、地図まで動かす */
+	async function showOnMap(room: string) {
+		selectedRoom = room;
+		const found = findMapRoom(room);
+		if (found) floorId = found.floor;
+		await tick();
+		mapSection?.scrollIntoView({ block: 'start' });
+	}
 
 	let dialog: HTMLDialogElement | undefined = $state();
 	/** 地図で押した教室。小窓に出す */
 	let openedRoom: string | null = $state(null);
 	const openedLessons = $derived(
-		data.used.filter((usage) => usage.onMap === openedRoom).flatMap((usage) => usage.lessons),
+		used.filter((usage) => usage.onMap === openedRoom).flatMap((usage) => usage.lessons),
 	);
 
 	function openRoom(room: string) {
 		openedRoom = room;
 		dialog?.showModal();
 	}
+	/** 時限のメニューの値を読む */
+	const parseSelection = (value: string): Selection =>
+		value === 'now' || value === 'other' ? value : Number(value);
+
 	const BUILDINGS = ['本部棟', '研究棟'] as const;
 </script>
 
 <svelte:head>
-	<title>教室の利用状況 - Funmary</title>
+	<title>マップ - Funmary</title>
 </svelte:head>
 
 <div class="page">
-	<h1>教室の利用状況</h1>
+	<h1>マップ</h1>
 
-	<nav class="days" aria-label="日付">
-		<a class="text-button" href={roomsUrl({ date: data.previous })}>前の日</a>
-		<p class="date">
-			{formatDate(data.date)}{#if data.date === data.today}<span class="muted"> 今日</span>{/if}
-		</p>
-		<a class="text-button" href={roomsUrl({ date: data.next })}>次の日</a>
-	</nav>
-
-	{#snippet periodButton(value: number | 'now' | 'other', label: string, time: string | null)}
-		{#if value === data.selection}
-			<span class="period current" aria-current="true">
-				{label}{#if time}<span class="time">{time}</span>{/if}
-			</span>
-		{:else}
-			<a class="period" href={roomsUrl({ period: value })}>
-				{label}{#if time}<span class="time">{time}</span>{/if}
-			</a>
-		{/if}
-	{/snippet}
-
-	<nav class="periods" aria-label="時限">
-		{#each data.periods as period (period.number)}
-			{@render periodButton(period.number, `${period.number} 限`, period.start)}
-		{/each}
-		{@render periodButton('other', 'その他', null)}
-		{#if data.date === data.today}
-			{@render periodButton('now', '現在', null)}
-		{/if}
-	</nav>
-
-	{#if data.note}
-		<p class="note">{formatDayNote(data.note)}</p>
-	{/if}
-
-	<p class="muted">
-		時間割に登録された授業だけを元にしています。サークルや行事での利用は分からないので、「授業なし」の教室が空いているとは限りません。
-	</p>
-
-	<section id="map" aria-labelledby="map-heading">
-		<h2 id="map-heading">学内マップ</h2>
-		<nav class="floors" aria-label="建物と階">
-			{#each BUILDINGS as building (building)}
-				<div class="building">
-					<span class="building-name" aria-hidden="true">{building}</span>
-					{#each MAP_FLOORS.filter((option) => option.building === building) as option (option.id)}
-						{#if option.id === floor.id}
-							<span class="floor current" aria-current="true" aria-label={option.name}>
-								{option.tab}
-							</span>
-						{:else}
-							<a class="floor" href="{roomsUrl({ floor: option.id })}#map" aria-label={option.name}>
-								{option.tab}
-							</a>
-						{/if}
-					{/each}
-				</div>
-			{/each}
-		</nav>
-		<h3 class="floor-name">{floor.name}</h3>
-		{#if data.selectedRoom && data.selectedFloor === floor.id}
-			<p class="muted">{data.selectedRoom} を太い枠で示しています。</p>
-		{:else if data.selectedRoom && data.selectedFloor}
-			<p class="muted">
-				{data.selectedRoom} は<a href="{roomsUrl({ floor: data.selectedFloor })}#map">
-					{findMapFloor(data.selectedFloor)?.name}
-				</a>にあります。
+	<section id="map" aria-label="学内マップ" bind:this={mapSection}>
+		<CampusMap {floor} {usedRooms} {selectedRoom} onselect={openRoom}>
+			{#snippet legend()}
+				<ul class="legend" aria-label="地図の色の意味">
+					<li><span class="swatch used" aria-hidden="true"></span>授業あり</li>
+					<li><span class="swatch free" aria-hidden="true"></span>授業なし</li>
+					<li><span class="swatch restroom" aria-hidden="true"></span>トイレ</li>
+					<li><span class="swatch elevator" aria-hidden="true">EV</span>エレベーター</li>
+					<li><span class="swatch stairs" aria-hidden="true"></span>階段</li>
+				</ul>
+			{/snippet}
+		</CampusMap>
+		{#if selectedRoom && selectedFloor === floor.id}
+			<p class="hint">{selectedRoom} を太い枠で示しています。</p>
+		{:else if selectedRoom && selectedFloor}
+			{@const roomFloor = selectedFloor}
+			<p class="hint">
+				{selectedRoom} は<button
+					type="button"
+					class="link-button"
+					onclick={() => (floorId = roomFloor)}
+				>
+					{findMapFloor(roomFloor)?.name}
+				</button>にあります。
 			</p>
 		{/if}
-		<CampusMap
-			{floor}
-			{usedRooms}
-			selectedRoom={data.selectedRoom}
-			{roomHref}
-			onselect={openRoom}
-		/>
-		<ul class="legend">
-			<li><span class="swatch used" aria-hidden="true"></span>この時限に授業あり</li>
-			<li><span class="swatch free" aria-hidden="true"></span>授業なし</li>
-			<li><span class="swatch restroom" aria-hidden="true"></span>トイレ</li>
-		</ul>
-		<p class="muted">部屋の位置はおおよそのものです。</p>
+
+		<div class="controls">
+			<label class="select">
+				<span class="select-label" aria-hidden="true">階</span>
+				<select aria-label="階" bind:value={floorId}>
+					{#each BUILDINGS as building (building)}
+						<optgroup label={building}>
+							{#each MAP_FLOORS.filter((option) => option.building === building) as option (option.id)}
+								<option value={option.id}>{option.name}</option>
+							{/each}
+						</optgroup>
+					{/each}
+				</select>
+			</label>
+			<label class="select">
+				<span class="select-label" aria-hidden="true">時限</span>
+				<select
+					aria-label="時限"
+					value={String(selection)}
+					onchange={(event) => (chosen = parseSelection(event.currentTarget.value))}
+				>
+					{#if isToday}
+						<option value="now">
+							現在{data.nowPeriod === null ? '' : ` (${data.nowPeriod}限)`}
+						</option>
+					{/if}
+					{#each data.periods as option (option.number)}
+						<option value={String(option.number)}>{option.number}限 {option.start}</option>
+					{/each}
+					<option value="other">その他</option>
+				</select>
+			</label>
+
+			<div class="days" role="group" aria-label="日付">
+				<button
+					type="button"
+					class="icon-button"
+					aria-label="前の日"
+					title="前の日"
+					onclick={() => showDay(addDays(date, -1))}
+				>
+					<IconPrevious aria-hidden="true" />
+				</button>
+				<div class="picker">
+					<!-- 日付そのものを押すとカレンダーを開く -->
+					<button
+						type="button"
+						class="text-button date"
+						aria-label="{formatDate(date)}{isToday ? ' (今日)' : ''}。カレンダーで日付を選ぶ"
+						onclick={openPicker}
+					>
+						<IconCalendar aria-hidden="true" />
+						<span>{formatDate(date)}</span>
+					</button>
+					<!-- 見えない入力欄をボタンに重ねる。スマホの Safari は、入力欄を直接押さないと日付の選択を開けない。キーボードはボタンから開く -->
+					<input
+						bind:this={picker}
+						type="date"
+						value={date}
+						onchange={(event) => showDay(event.currentTarget.value)}
+						onclick={openPicker}
+						tabindex="-1"
+						aria-hidden="true"
+					/>
+				</div>
+				<button
+					type="button"
+					class="icon-button"
+					aria-label="次の日"
+					title="次の日"
+					onclick={() => showDay(addDays(date, 1))}
+				>
+					<IconNext aria-hidden="true" />
+				</button>
+				<!-- 今日を見ているときも同じ場所に置き、ほかのボタンの位置を変えない -->
+				<button
+					type="button"
+					class={['text-button', isToday && 'current']}
+					aria-pressed={isToday}
+					onclick={() => showDay(data.today)}
+				>
+					今日
+				</button>
+			</div>
+		</div>
+		<p class="status" aria-live="polite">
+			{#if loading}
+				{formatDate(date)}の分を読んでいます。
+			{:else if loadFailed}
+				<span class="error">
+					{formatDate(date)}の分を読めませんでした。少し待ってから、日付を選び直してください。
+				</span>
+			{/if}
+		</p>
+		{#if day.note}
+			<p class="note">{formatDayNote(day.note)}</p>
+		{/if}
+		<p class="muted small">
+			部屋の位置はおおよそのものです。授業の有無は時間割に登録された授業だけを元にしているので、「授業なし」の教室が空いているとは限りません。
+		</p>
 	</section>
 
 	{#snippet roomName(room: string, onMap: string | null)}
 		{#if onMap}
-			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- roomHref は resolve 済みの URL を返す -->
-			<a href={roomHref(onMap)} aria-current={data.selectedRoom === onMap ? 'true' : undefined}>
+			{@const target = onMap}
+			<button
+				type="button"
+				class="link-button"
+				aria-current={selectedRoom === target ? 'true' : undefined}
+				onclick={() => showOnMap(target)}
+			>
 				{room}
-			</a>
+			</button>
 		{:else}
 			{room}
 		{/if}
 	{/snippet}
 
-	{#if data.period === null}
+	{#if period === null}
 		<p class="muted">
-			{data.selection === 'now'
+			{selection === 'now'
 				? '今は授業の時間ではありません。'
 				: '1 限より前と 6 限より後の授業は、まだ出せません。'}
 		</p>
-	{:else if data.free.length === 0 && data.used.length === 0}
+	{:else if rooms.length === 0}
 		<p>時間割に教室が登録された授業がありません。</p>
 	{:else}
 		<section aria-labelledby="free-heading">
-			<h2 id="free-heading">授業なし ({data.free.length})</h2>
-			{#if data.free.length === 0}
+			<h2 id="free-heading">授業なし ({free.length})</h2>
+			{#if free.length === 0}
 				<p class="muted">この時限は、どの教室にも授業があります。</p>
 			{:else}
 				<ul class="free">
-					{#each data.free as free (free.room)}
-						<li>{@render roomName(free.room, free.onMap)}</li>
+					{#each free as room (room.room)}
+						<li>{@render roomName(room.room, room.onMap)}</li>
 					{/each}
 				</ul>
 			{/if}
 		</section>
 
 		<section aria-labelledby="used-heading">
-			<h2 id="used-heading">授業あり ({data.used.length})</h2>
-			{#if data.used.length === 0}
+			<h2 id="used-heading">授業あり ({used.length})</h2>
+			{#if used.length === 0}
 				<p class="muted">この時限に授業のある教室はありません。</p>
 			{:else}
 				<ul class="used">
-					{#each data.used as usage (usage.room)}
+					{#each used as usage (usage.room)}
 						<li>
 							<span class="room">{@render roomName(usage.room, usage.onMap)}</span>
 							<ul class="lessons">
@@ -251,7 +351,7 @@
 	>
 		{#if openedRoom}
 			<h2 id="room-dialog-heading">{openedRoom}</h2>
-			<p class="muted">{formatDate(data.date)}{periodLabel ? ` ${periodLabel}` : ''}</p>
+			<p class="muted">{formatDate(date)}{periodLabel ? ` ${periodLabel}` : ''}</p>
 			{#if periodLabel === null}
 				<p>この時間の授業は出せません。</p>
 			{:else if openedLessons.length === 0}
@@ -280,103 +380,154 @@
 	@use 'surfaces';
 	@use 'toolbar-button';
 
+	.hint {
+		margin: 0.25rem 0 0;
+		color: var(--fm-text-muted);
+		font-size: 0.875rem;
+	}
+	// 階と時限のメニューと日付を 1 行に並べ、狭い画面では日付を次の行へ送る
+	.controls {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		align-items: flex-end;
+		margin-top: 0.5rem;
+	}
+	.select {
+		display: grid;
+		flex: 1 1 8rem;
+		gap: 0.125rem;
+	}
+	.select-label {
+		color: var(--fm-text-muted);
+		font-size: 0.75rem;
+	}
+	select {
+		height: 48px;
+		padding: 0 0.5rem;
+		border: 1px solid var(--fm-divider);
+		border-radius: 0.5rem;
+		background: var(--fm-surface);
+		color: var(--fm-text);
+		/* 小さい字だと、iPhone の Safari が拡大する */
+		font: inherit;
+		font-size: 1rem;
+	}
 	.days {
 		display: flex;
+		flex: 1 1 18rem;
+		gap: 0.25rem;
 		align-items: center;
-		gap: 0.5rem;
 	}
-	.date {
-		flex: 1;
-		margin: 0;
-		font-weight: 700;
-		text-align: center;
-	}
+	.icon-button,
 	.text-button {
 		@include toolbar-button.base;
-		padding: 0 1rem;
 	}
-	// 狭い画面では 2 段にして、ボタンを押しやすい幅に保つ
-	.periods {
-		display: grid;
-		grid-template-columns: repeat(4, minmax(0, 1fr));
-		@media (min-width: 40rem) {
-			grid-template-columns: repeat(8, minmax(0, 1fr));
-		}
-		gap: 0.25rem;
-		margin: 1rem 0;
+	.days :global(svg) {
+		flex: none;
+		width: 1.5rem;
+		height: 1.5rem;
 	}
-	.period,
-	.floor {
-		@include toolbar-button.base;
-		flex-direction: column;
-		height: auto;
-		min-height: 48px;
-		padding: 0.375rem 0.5rem;
-		line-height: 1.3;
+	.text-button {
+		padding: 0 0.75rem;
 	}
-	.period.current,
-	.floor.current {
+	.text-button.current {
 		border-color: var(--fm-primary);
 		background: var(--fm-primary-soft);
 		color: var(--fm-primary);
-		font-weight: 700;
-		cursor: default;
 		&:hover {
 			background: var(--fm-primary-soft);
 		}
 	}
-	.time {
-		font-weight: 400;
-		font-size: 0.75rem;
+	.picker {
+		position: relative;
+		flex: 1;
 	}
-	.floors {
-		display: grid;
-		gap: 0.25rem;
+	// 日付の長さで幅が変わらないよう、空いた幅いっぱいに広げる
+	.date {
+		gap: 0.375rem;
+		width: 100%;
+		font-weight: 700;
 	}
-	.building {
-		display: grid;
-		grid-template-columns: 3.5rem repeat(5, minmax(0, 1fr));
-		gap: 0.25rem;
-		align-items: center;
+	.picker input {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		min-height: 0;
+		padding: 0;
+		border: 0;
+		/* 小さい字だと、iPhone の Safari が拡大する */
+		font-size: 1rem;
+		opacity: 0;
+		cursor: pointer;
 	}
-	.building-name {
+	// 読み込みの知らせが出ても、下の欄が動かないように 1 行分を空けておく
+	.status {
+		min-height: 1.5em;
+		margin: 0.25rem 0 0;
+		color: var(--fm-text-muted);
 		font-size: 0.875rem;
 	}
-	.floor-name {
-		margin: 0.75rem 0 0.25rem;
-		font-size: 1rem;
+	.error {
+		color: var(--fm-error);
+	}
+	.link-button {
+		padding: 0;
+		border: none;
+		background: none;
+		color: var(--fm-link);
+		font: inherit;
+		text-decoration: underline;
+		cursor: pointer;
 	}
 	.legend {
-		@include mixins.wrap-row(0.5rem 1rem);
-		margin: 0.5rem 0;
-		font-size: 0.875rem;
+		@include mixins.wrap-row(0.125rem 0.75rem);
+		font-size: 0.75rem;
 	}
 	.legend li {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.375rem;
 	}
-	// 地図の教室とトイレの塗り方に合わせる
+	// 地図の教室とトイレ、エレベーター、階段の塗り方に合わせる
 	.swatch {
 		width: 1rem;
 		height: 1rem;
 		border-radius: 0.125rem;
-	}
-	.swatch.free {
-		background: var(--fm-surface);
-		outline: 1px solid var(--fm-text);
-		outline-offset: -1px;
-	}
-	.swatch.used {
-		background: var(--fm-primary);
-	}
-	.swatch.restroom {
-		background: var(--fm-makeup-soft);
 		outline: 1px solid var(--fm-outline);
 		outline-offset: -1px;
 	}
+	.swatch.free {
+		background: var(--fm-surface);
+		outline-color: var(--fm-text);
+	}
+	.swatch.used {
+		background: var(--fm-primary);
+		outline: none;
+	}
+	.swatch.restroom {
+		background: var(--fm-makeup-soft);
+	}
+	.swatch.elevator {
+		display: inline-grid;
+		place-items: center;
+		background: color-mix(in srgb, var(--fm-link) 22%, var(--fm-surface));
+		color: var(--fm-link);
+		font-size: 0.5rem;
+		font-weight: 700;
+	}
+	// 地図の踏み面の線と同じく、横線を並べる
+	.swatch.stairs {
+		background:
+			repeating-linear-gradient(to bottom, transparent 0 2px, var(--fm-text-muted) 2px 3px),
+			var(--fm-room-changed-soft);
+	}
 	.note {
 		font-weight: 700;
+	}
+	.small {
+		font-size: 0.8125rem;
 	}
 	h2 {
 		margin: 1.5rem 0 0.5rem;

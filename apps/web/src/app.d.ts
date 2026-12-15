@@ -13,7 +13,10 @@ declare global {
 			theme: ThemePreference;
 		}
 		// interface PageData {}
-		// interface PageState {}
+		interface PageState {
+			/** 教室の利用状況の画面で、地図に示す教室 (時間割の教室名)。授業の詳細の教室名から開くときに渡す */
+			room?: string;
+		}
 		// interface Platform {}
 	}
 }
