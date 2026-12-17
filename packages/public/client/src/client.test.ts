@@ -78,6 +78,14 @@ describe('createFunmaryClient', () => {
 		});
 	});
 
+	it('教室の利用状況を、日付と時限を指定して取る', async () => {
+		const { client, calls } = setup(json({}));
+		await client.rooms({ date: '2026-10-13', period: 3 });
+		const url = new URL(calls[0]!.url);
+		expect(url.pathname).toBe('/api/v1/rooms');
+		expect(Object.fromEntries(url.searchParams)).toEqual({ date: '2026-10-13', period: '3' });
+	});
+
 	it('パスの値は、URL に使える形にする', async () => {
 		const { client, calls } = setup(json({}));
 		await client.bus.stop('a/b', { generation: 20261001 });

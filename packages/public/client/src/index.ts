@@ -191,6 +191,13 @@ export function createFunmaryClient(options: FunmaryClientOptions) {
 				request<CourseState>('PUT', `${course(ref)}/abbreviation`, { body: { abbreviation } }),
 		},
 
+		/**
+		 * 教室の利用状況。period の時限に授業のある教室 (used) と、ない教室 (free) に分ける。
+		 * date を省くと今日、period を省くとその日一日で分ける
+		 */
+		rooms: (query: { date?: string | undefined; period?: number | undefined } = {}) =>
+			request<Get<'/api/v1/rooms'>>('GET', '/api/v1/rooms', { query }),
+
 		subjects: {
 			search: (
 				query: {

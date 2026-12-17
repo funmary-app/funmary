@@ -23,11 +23,12 @@ echo "$FUNMARY_TOKEN" | npx funmary login --url https://funmary.example.com
 | `funmary today`   | 今日の授業と予定                                                                                 |
 | `funmary week`    | 今週の時間割 (`--date YYYY-MM-DD` で、その日を含む週)                                            |
 | `funmary changes` | これからの休講、補講、教室変更 (`--days` で日数。既定は 14)                                      |
+| `funmary rooms`   | 授業のある教室とない教室 (`--date YYYY-MM-DD`、`--period` で時限。時限を省くと一日で分ける)      |
 | `funmary bus`     | 未来大とバス停の間の、2 つの向きの発車 (`--stop`、`--to`、`--from`、`--day`、`--limit`、`--all`) |
 | `funmary mcp`     | 手元の MCP サーバー (stdio) を起動する                                                           |
 | `funmary logout`  | 保存した接続先とトークンを消す                                                                   |
 
-- `--json` を付けると、スクリプト向けに JSON で出します (`today`、`week`、`changes`、`bus`)
+- `--json` を付けると、スクリプト向けに JSON で出します (`today`、`week`、`changes`、`rooms`、`bus`)
 - 環境変数 `FUNMARY_URL` と `FUNMARY_TOKEN` は、保存した値より先に使います。`NO_COLOR` があれば、色を出しません
 - 表は、端末の幅に合わせます
 

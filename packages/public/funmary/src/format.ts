@@ -1,4 +1,4 @@
-// 端末に出す文の組み立て (時間割、週、休講、バス)。公開 API の JSON を、表と行にする。I/O は持たない。
+// 端末に出す文の組み立て (時間割、週、休講、教室、バス)。公開 API の JSON を、表と行にする。I/O は持たない。
 import type { Style } from './style.ts';
 import { renderTable } from './table.ts';
 
@@ -140,6 +140,40 @@ export function formatChanges(
 			lesson.room ?? '',
 		]);
 	return renderTable(['日付', '時限', '科目', '種類', '教室'], rows, width, style.dim);
+}
+
+export interface RoomUsageLike {
+	readonly date: string;
+	readonly day: DayNoteLike | null;
+	readonly period: number | null;
+	readonly used: readonly { readonly room: string; readonly lessons: readonly LessonLike[] }[];
+	readonly free: readonly string[];
+}
+
+/** 時限を指定したときは、その時限で、省いたときは、その日一日で、授業のない教室とある教室を分けて出す */
+export function formatRooms(usage: RoomUsageLike, style: Style, width: number): string[] {
+	const title = `${dateLabel(usage.date)}${usage.period === null ? '' : ` ${usage.period} 限`}`;
+	const rows = usage.used.flatMap(({ room, lessons }) =>
+		lessons.map((lesson) => [
+			room,
+			`${lesson.period} 限`,
+			lesson.subjectName,
+			statusLabel(lesson, style),
+		]),
+	);
+	return [
+		style.bold(title) + (usage.day ? `  ${style.dim(noteLabel(usage.day))}` : ''),
+		'',
+		style.bold(`${usage.period === null ? '一日中授業なし' : '授業なし'} (${usage.free.length})`),
+		`  ${usage.free.length === 0 ? 'なし' : usage.free.join('、')}`,
+		'',
+		style.bold(`授業あり (${usage.used.length})`),
+		...(rows.length === 0
+			? ['  なし']
+			: renderTable(['教室', '時限', '科目', '状態'], rows, width, style.dim)),
+		'',
+		style.dim('授業以外の教室の予約は分からないので、授業なしの教室が空いているとは限りません'),
+	];
 }
 
 export interface BusLegLike {

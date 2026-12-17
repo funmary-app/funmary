@@ -20,6 +20,7 @@ import {
 } from './reads/public-data.ts';
 import { getDataStatus, listUserEventOccurrences } from './reads/public-events.ts';
 import { getSubjectSessions, searchSubjects } from './reads/public-subjects.ts';
+import { getPublicRoomUsage } from './reads/room-usage.ts';
 import { getSubjectDetail } from './reads/subject-detail.ts';
 import {
 	registerCourse,
@@ -109,6 +110,7 @@ export function createServerData(deps: V1RoutesDeps, owner: McpWriteOwner): Funm
 				user ? getSubjectDetail(deps, { academicYear: year, syllabusId }, user) : null,
 			);
 		},
+		roomUsage: (query) => Promise.resolve(getPublicRoomUsage(deps, query)),
 		notifications: ({ limit, afterId }) =>
 			Promise.resolve(
 				listUserNotifications(deps, userId, {

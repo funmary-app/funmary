@@ -9,7 +9,7 @@ import {
 } from '@funmary/db';
 import { useTestDatabase } from '@funmary/db/testing';
 import { describe, expect, it } from 'vitest';
-import { buildRoomUsage, type RoomUsageSources } from './room-usage.ts';
+import { buildRoomUsage, getPublicRoomUsage, type RoomUsageSources } from './room-usage.ts';
 
 let database: Database;
 useTestDatabase('funmary-room-usage-', (db) => (database = db));
@@ -162,5 +162,65 @@ describe('buildRoomUsage', () => {
 
 		expect(usage.note).toEqual({ kind: 'holiday', name: 'スポーツの日' });
 		expect(roomsWithLessons(usage)).toEqual([['363', []]]);
+	});
+});
+
+describe('getPublicRoomUsage', () => {
+	const addTuesdayLessons = () => {
+		// 2026-10-13 は火曜
+		addSubject({ syllabusId: '100001', name: '架空の英語' }, [
+			{ weekday: 2, period: 1, room: '363' },
+		]);
+		addSubject({ syllabusId: '100002', name: '架空の物理' }, [
+			{ weekday: 2, period: 3, room: '484, 485' },
+		]);
+		addSubject({ syllabusId: '100003', name: '架空の代数' }, [
+			{ weekday: 3, period: 3, room: '595' },
+		]);
+	};
+
+	it('時限を指定すると、その時限に授業のある教室と、ない教室に分け、授業に時刻を添える', () => {
+		addTuesdayLessons();
+
+		const usage = getPublicRoomUsage(sources(), { date: '2026-10-13', period: 3 });
+
+		expect(usage.date).toBe('2026-10-13');
+		expect(usage.period).toBe(3);
+		expect(usage.day).toBeNull();
+		expect(
+			usage.used.map(({ room, lessons }) => [
+				room,
+				lessons.map((lesson) => [lesson.subjectName, lesson.start, lesson.end]),
+			]),
+		).toEqual([
+			['484', [['架空の物理', '13:10', '14:40']]],
+			['485', [['架空の物理', '13:10', '14:40']]],
+		]);
+		expect(usage.free).toEqual(['363', '595']);
+	});
+
+	it('時限を省くと、その日のどこかの時限に授業のある教室と、一日中ない教室に分ける', () => {
+		addTuesdayLessons();
+
+		const usage = getPublicRoomUsage(sources(), { date: '2026-10-13' });
+
+		expect(usage.period).toBeNull();
+		expect(usage.used.map(({ room }) => room)).toEqual(['363', '484', '485']);
+		expect(usage.free).toEqual(['595']);
+	});
+
+	it('祝日は、その日の事情を添え、すべての教室を授業なしにする', () => {
+		addSubject({ syllabusId: '100001', name: '架空の代数' }, [
+			{ weekday: 1, period: 1, room: '363' },
+		]);
+		createHolidayStore(database).replaceAll('cabinetOffice', [
+			{ date: '2026-10-12', name: 'スポーツの日' },
+		]);
+
+		const usage = getPublicRoomUsage(sources(), { date: '2026-10-12', period: 1 });
+
+		expect(usage.day).toEqual({ date: '2026-10-12', kind: 'holiday', name: 'スポーツの日' });
+		expect(usage.used).toEqual([]);
+		expect(usage.free).toEqual(['363']);
 	});
 });

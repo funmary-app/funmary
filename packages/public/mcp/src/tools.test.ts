@@ -22,6 +22,7 @@ function fakeData(overrides: Partial<Record<keyof FunmaryData, unknown>> = {}) {
 		searchSubjects: vi.fn(() => Promise.resolve({ subjects: [], truncated: false })),
 		subjectSessions: vi.fn(() => Promise.resolve(null)),
 		subject: vi.fn(() => Promise.resolve(null)),
+		roomUsage: vi.fn(() => Promise.resolve({ used: [], free: [] })),
 		notifications: vi.fn(() => Promise.resolve([])),
 		busStops: vi.fn(() => Promise.resolve({ stops: [] })),
 		busStopTimetable: vi.fn(() => Promise.resolve(null)),
@@ -116,6 +117,14 @@ describe('読み取り', () => {
 		expect(data.timetable).toHaveBeenLastCalledWith({ start: '2026-10-07', end: '2026-10-07' });
 		await call('get_lessons', { start: '2026-10-01' });
 		expect(data.timetable).toHaveBeenLastCalledWith({ start: '2026-10-01', end: '2026-10-01' });
+	});
+
+	it('get_room_usage は、日付を省くと今日 (日本時間) を渡し、時限はそのまま渡す', async () => {
+		const { call, data } = await connect(['read:lessons']);
+		await call('get_room_usage', { period: 3 });
+		expect(data.roomUsage).toHaveBeenLastCalledWith({ date: '2026-10-07', period: 3 });
+		await call('get_room_usage', { date: '2026-10-13' });
+		expect(data.roomUsage).toHaveBeenLastCalledWith({ date: '2026-10-13', period: undefined });
 	});
 
 	it('配列を返す口は、キーに包んで返す (structuredContent はオブジェクトでなければならない)', async () => {

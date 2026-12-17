@@ -98,6 +98,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 | `GET /api/v1/subjects`                                                         | 科目の検索 (公開の科目だけ)                                                                |
 | `GET /api/v1/subjects/{year}/{syllabusId}/sessions`                            | 科目の全授業日                                                                             |
 | `GET /api/v1/changes`                                                          | 休講、補講、教室変更の一覧                                                                 |
+| `GET /api/v1/rooms`                                                            | 授業のある教室とない教室 (日付と時限ごと。時限を省くと一日で分ける)                        |
 | `GET /api/v1/subjects/{year}/{syllabusId}`                                     | 授業の詳細 (公開シラバスの内容、教員、教室、休講の履歴)                                    |
 | `GET /api/v1/bus/stops`、`/bus/stops/{stopId}`、`/bus/next`                    | バスの停留所、発車表、次のバス (`read:transit`。[16 章](16-bus-timetable.md))              |
 | `GET /api/v1/bus/legs`                                                         | 「A から未来大へ」「未来大から A へ」の発車 (`read:transit`。[16 章](16-bus-timetable.md)) |
@@ -128,6 +129,7 @@ MCP ツールの名前、説明、引数、必要なスコープ、処理は `pa
 | `get_periods`                                                               | 時限ごとの開始と終了の時刻                                                                                     |
 | `list_courses`                                                              | 履修登録した科目と、その曜日と時限                                                                             |
 | `get_academic_calendar`                                                     | 年度の学期の期間と、祝日、全学の休講日、振替授業日                                                             |
+| `get_room_usage`                                                            | 授業のある教室とない教室 (日付と時限ごと。時限を省くと一日で分ける)。日付を省くと今日                          |
 | `list_changes`                                                              | 休講、補講、教室変更の一覧                                                                                     |
 | `get_subject`                                                               | 授業の詳細                                                                                                     |
 | `list_notifications`                                                        | 通知欄                                                                                                         |
