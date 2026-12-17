@@ -9,7 +9,7 @@ import {
 	type ConfigEnvironment,
 	type StoredConfig,
 } from './config.ts';
-import { formatBusLeg, formatChanges, formatToday, formatWeek } from './format.ts';
+import { formatBusLeg, formatChanges, formatRooms, formatToday, formatWeek } from './format.ts';
 import { createStyle, type Style } from './style.ts';
 
 export interface CliDeps {
@@ -41,18 +41,19 @@ const USAGE = `funmary: Funmary (公立はこだて未来大学の学生向け�
   today     今日の授業と予定を出す
   week      今週の時間割を出す (--date YYYY-MM-DD で、その日を含む週)
   changes   これからの休講、補講、教室変更を出す (--days <日数>、既定は 14)
+  rooms     教室の利用状況を出す。授業のない教室とある教室を分ける (--date YYYY-MM-DD --period <時限>。時限を省くと一日で分ける)
   bus       バスの時刻表を出す。未来大とバス停の間の、2 つの向き (--stop <番号か名前> --to | --from --day weekday|holiday --limit <件数> --all)
   mcp       手元の MCP サーバー (stdio) を起動する
 
 共通のオプション:
-  --json    スクリプト向けに、JSON で出す (today、week、changes、bus)
+  --json    スクリプト向けに、JSON で出す (today、week、changes、rooms、bus)
   --help    この説明を出す
   --version 版を出す
 
 環境変数: FUNMARY_URL、FUNMARY_TOKEN (保存した値より先に使う)、NO_COLOR (色を出さない)
 `;
 
-const COMMANDS = ['login', 'logout', 'today', 'week', 'changes', 'bus', 'mcp'];
+const COMMANDS = ['login', 'logout', 'today', 'week', 'changes', 'rooms', 'bus', 'mcp'];
 
 /** 日本時間の日付 (YYYY-MM-DD) と時刻 (HH:MM) */
 function jst(now: Date): { date: string; time: string } {
@@ -117,6 +118,7 @@ export async function run(argv: readonly string[], deps: CliDeps): Promise<numbe
 				token: { type: 'string' },
 				date: { type: 'string' },
 				days: { type: 'string' },
+				period: { type: 'string' },
 				stop: { type: 'string' },
 				to: { type: 'boolean' },
 				from: { type: 'boolean' },
@@ -206,6 +208,19 @@ export async function run(argv: readonly string[], deps: CliDeps): Promise<numbe
 			const lessons = await client.changes({ start: now.date, end: addDays(now.date, days - 1) });
 			if (values.json) printJson(lessons);
 			else print(formatChanges(lessons, style, deps.width));
+			return 0;
+		}
+		if (command === 'rooms') {
+			if (values.date !== undefined && !isDate(values.date)) {
+				throw new CliError('--date は、YYYY-MM-DD の形で指定してください', 2);
+			}
+			const period = asNumber(values.period, '--period', 1, 6);
+			const usage = await client.rooms({
+				...(values.date === undefined ? {} : { date: values.date }),
+				...(period === undefined ? {} : { period }),
+			});
+			if (values.json) printJson(usage);
+			else print(formatRooms(usage, style, deps.width));
 			return 0;
 		}
 		if (command === 'bus') return await bus(values, client, now, style, deps, printJson, print);

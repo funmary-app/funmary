@@ -3,6 +3,7 @@ import {
 	dateLabel,
 	formatBusLeg,
 	formatChanges,
+	formatRooms,
 	formatToday,
 	formatWeek,
 	noteLabel,
@@ -126,6 +127,48 @@ describe('formatChanges', () => {
 		expect(lines[1]).toContain('補講');
 		expect(lines[2]).toContain('休講');
 		expect(formatChanges([], plain, 80)).toEqual(['休講、補講、教室変更はありません']);
+	});
+});
+
+describe('formatRooms', () => {
+	const physics = lesson({ date: '2026-10-13', period: 3, subjectName: '架空の物理', room: '484' });
+
+	it('時限を指定したときは、授業のない教室を並べ、授業のある教室を科目つきの表にする', () => {
+		const lines = formatRooms(
+			{
+				date: '2026-10-13',
+				day: null,
+				period: 3,
+				used: [{ room: '484', lessons: [physics] }],
+				free: ['363', '595'],
+			},
+			plain,
+			80,
+		);
+		expect(lines[0]).toBe('10/13 (火) 3 限');
+		expect(lines).toContain('授業なし (2)');
+		expect(lines).toContain('  363、595');
+		expect(lines).toContain('授業あり (1)');
+		expect(lines.find((line) => line.includes('架空の物理'))).toContain('484');
+		expect(lines.at(-1)).toContain('空いているとは限りません');
+	});
+
+	it('時限を省いたときは、一日中授業のない教室として出し、その日の事情を添える。なければ、そう書く', () => {
+		const lines = formatRooms(
+			{
+				date: '2026-10-12',
+				day: { kind: 'holiday', name: 'スポーツの日' },
+				period: null,
+				used: [],
+				free: [],
+			},
+			plain,
+			80,
+		);
+		expect(lines[0]).toBe('10/12 (月)  祝日: スポーツの日');
+		expect(lines).toContain('一日中授業なし (0)');
+		expect(lines).toContain('  なし');
+		expect(lines).toContain('授業あり (0)');
 	});
 });
 

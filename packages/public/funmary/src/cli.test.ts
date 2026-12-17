@@ -31,6 +31,9 @@ function fakeClient(overrides: Record<string, unknown> = {}) {
 		events: { list: vi.fn(() => Promise.resolve([])) },
 		week: vi.fn(() => Promise.resolve({ days: [] })),
 		changes: vi.fn(() => Promise.resolve([])),
+		rooms: vi.fn(() =>
+			Promise.resolve({ date: '2026-10-07', day: null, period: null, used: [], free: ['363'] }),
+		),
 		bus: {
 			stops: vi.fn(() =>
 				Promise.resolve({
@@ -205,6 +208,17 @@ describe('today、week、changes', () => {
 		await run(['changes', '--days', '3'], deps);
 		expect(client.changes).toHaveBeenLastCalledWith({ start: '2026-10-07', end: '2026-10-09' });
 		expect(await run(['changes', '--days', '0'], deps)).toBe(2);
+	});
+
+	it('rooms は、--date と --period を渡せる。形が違えば、終了コード 2', async () => {
+		const { deps, out, client } = await loggedIn();
+		expect(await run(['rooms'], deps)).toBe(0);
+		expect(client.rooms).toHaveBeenLastCalledWith({});
+		expect(out.join('\n')).toContain('363');
+		await run(['rooms', '--date', '2026-10-13', '--period', '3'], deps);
+		expect(client.rooms).toHaveBeenLastCalledWith({ date: '2026-10-13', period: 3 });
+		expect(await run(['rooms', '--date', '10/13'], deps)).toBe(2);
+		expect(await run(['rooms', '--period', '0'], deps)).toBe(2);
 	});
 
 	it('API の誤りは、理由を出して、終了コード 1。同意待ちなら、同意画面の URL も出す', async () => {
