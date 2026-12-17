@@ -226,6 +226,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/rooms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description 教室の利用状況。date (省けば今日) の period の時限に授業のある教室 (used) と、ない教室 (free) に分ける。period を省くと、その日のどこかの時限に授業のある教室と、一日中ない教室に分ける。履修登録に関わらず、時間割の枠が登録された全科目の授業から作り、休講は除き、教室変更と補講は反映する。授業以外の教室の予約は分からないので、free の教室が空いているとは限らない */
+        get: operations["getApiV1Rooms"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/subjects/{year}/{syllabusId}/sessions": {
         parameters: {
             query?: never;
@@ -1774,6 +1791,101 @@ export interface operations {
                             term: string;
                         }[];
                         truncated: boolean;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {boolean} */
+                        success: false;
+                        error: unknown[];
+                        data: unknown;
+                    };
+                };
+            };
+        };
+    };
+    getApiV1Rooms: {
+        parameters: {
+            query?: {
+                date?: string;
+                period?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        date: string;
+                        /** @description 祝日や全学の休講日など、その日の事情 */
+                        day: ({
+                            date: string;
+                            /** @constant */
+                            kind: "substitute";
+                            /** @description この日に行う授業の曜日。1 (月) から 7 (日) */
+                            weekday: number;
+                        } | {
+                            date: string;
+                            /** @constant */
+                            kind: "noClass";
+                            label: string | null;
+                        } | {
+                            date: string;
+                            /** @constant */
+                            kind: "holiday";
+                            name: string;
+                        }) | null;
+                        /** @description 分けるのに使った時限。省いたときは null */
+                        period: number | null;
+                        /** @description 授業のある教室と、その授業 */
+                        used: {
+                            room: string;
+                            lessons: {
+                                /** @description YYYY-MM-DD (日本時間) */
+                                date: string;
+                                /** @description 時限の番号。時刻は start と end */
+                                period: number;
+                                /** @description HH:MM (日本時間)。時限の時刻が不明なら null */
+                                start: string | null;
+                                end: string | null;
+                                subjectId: number;
+                                subjectName: string;
+                                academicYear: number;
+                                syllabusId: string;
+                                /** @description 教室。分からなければ null */
+                                room: string | null;
+                                /** @description 補講の教室が分からず、ふだんの教室を仮に出しているとき true */
+                                roomIsTentative: boolean;
+                                /** @description 休講、補講、教室変更の詳細。変更がなければ null */
+                                change: {
+                                    comment: string | null;
+                                    /** @description 教室変更の移動元の教室 */
+                                    fromRoom: string | null;
+                                    /** @description 休講コメントにある補講の予定 (あり、なし、未定) */
+                                    makeupPlan: ("planned" | "none" | "undecided") | null;
+                                } | null;
+                                /**
+                                 * @description normal: 変更なし、cancelled: 休講、makeup: 補講、roomChanged: 教室変更
+                                 * @enum {string}
+                                 */
+                                status: "normal" | "cancelled" | "makeup" | "roomChanged";
+                            }[];
+                        }[];
+                        /** @description 授業のない教室。時間割の枠に出てくる教室のうち、授業のないもの */
+                        free: string[];
                     };
                 };
             };
