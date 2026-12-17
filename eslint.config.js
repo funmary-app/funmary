@@ -3,6 +3,7 @@ import './eslint.svelte-ts-sys-hook.js';
 import js from '@eslint/js';
 import { defineConfig } from 'eslint/config';
 import prettier from 'eslint-config-prettier';
+import hono from 'eslint-plugin-hono';
 import svelte from 'eslint-plugin-svelte';
 import globals from 'globals';
 import ts from 'typescript-eslint';
@@ -38,6 +39,16 @@ export default defineConfig(
 	{
 		files: ['**/*.svelte', '**/*.svelte.ts'],
 		languageOptions: { parserOptions: { parser: ts.parser } },
+	},
+	{
+		// Hono を使うのは API のパッケージだけ
+		...hono.configs.recommended,
+		files: ['packages/private/api/**/*.ts'],
+		rules: {
+			...hono.configs.recommended.rules,
+			// 同じパスのルートが離れていると、そのパスで受け付けるメソッドを見落とす
+			'hono/route-grouping': 'error',
+		},
 	},
 	{
 		// 設定ファイルなどの .js は型の検査の対象外にする
