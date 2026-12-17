@@ -86,24 +86,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/courses": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** @description 履修登録した科目と、その曜日と時限 */
-        get: operations["getApiV1Courses"];
-        put?: never;
-        /** @description 履修登録する。科目は、年度とシラバスの番号か、名前で指す (名前が複数の科目に当たったら、登録せず、409 で候補を返す)。登録済みなら、何も変えずに今の状態を返す。書き込みは、1 分あたり 20 回まで */
-        post: operations["postApiV1Courses"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/academic-calendar": {
         parameters: {
             query?: never;
@@ -322,6 +304,24 @@ export interface paths {
         get: operations["getApiV1BusLegs"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/courses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description 履修登録した科目と、その曜日と時限 */
+        get: operations["getApiV1Courses"];
+        put?: never;
+        /** @description 履修登録する。科目は、年度とシラバスの番号か、名前で指す (名前が複数の科目に当たったら、登録せず、409 で候補を返す)。登録済みなら、何も変えずに今の状態を返す。書き込みは、1 分あたり 20 回まで */
+        post: operations["postApiV1Courses"];
         delete?: never;
         options?: never;
         head?: never;
@@ -887,115 +887,6 @@ export interface operations {
                         end: string;
                     }[];
                 };
-            };
-        };
-    };
-    getApiV1Courses: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        subjectId: number;
-                        academicYear: number;
-                        syllabusId: string;
-                        name: string;
-                        teacher: string | null;
-                        credits: number | null;
-                        term: string;
-                        slots: {
-                            /** @description 1 (月) から 7 (日) */
-                            weekday: number;
-                            period: number;
-                            room: string | null;
-                        }[];
-                    }[];
-                };
-            };
-        };
-    };
-    postApiV1Courses: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    academicYear: number;
-                    syllabusId: string;
-                } | {
-                    name: string;
-                    academicYear?: number;
-                };
-            };
-        };
-        responses: {
-            /** @description 登録後の状態 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        subject: {
-                            academicYear: number;
-                            syllabusId: string;
-                            name: string;
-                            teacher: string | null;
-                            credits: number | null;
-                            term: string;
-                        };
-                        registered: boolean;
-                        personalSlots: {
-                            weekday: number;
-                            period: number;
-                            room: string | null;
-                        }[];
-                        /** @description 保存した略称。保存していなければ null、正式名称に戻す指定なら空文字 */
-                        abbreviation: string | null;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @enum {boolean} */
-                        success: false;
-                        error: unknown[];
-                        data: unknown;
-                    };
-                };
-            };
-            /** @description 科目が見つからない (ほかの人の非公開の科目も、見つからないことにする) */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description 名前が複数の科目に当たった (candidates に候補が入る) */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
         };
     };
@@ -2282,6 +2173,115 @@ export interface operations {
             };
             /** @description 一覧にない停留所、または未来大そのもの */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getApiV1Courses: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        subjectId: number;
+                        academicYear: number;
+                        syllabusId: string;
+                        name: string;
+                        teacher: string | null;
+                        credits: number | null;
+                        term: string;
+                        slots: {
+                            /** @description 1 (月) から 7 (日) */
+                            weekday: number;
+                            period: number;
+                            room: string | null;
+                        }[];
+                    }[];
+                };
+            };
+        };
+    };
+    postApiV1Courses: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    academicYear: number;
+                    syllabusId: string;
+                } | {
+                    name: string;
+                    academicYear?: number;
+                };
+            };
+        };
+        responses: {
+            /** @description 登録後の状態 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        subject: {
+                            academicYear: number;
+                            syllabusId: string;
+                            name: string;
+                            teacher: string | null;
+                            credits: number | null;
+                            term: string;
+                        };
+                        registered: boolean;
+                        personalSlots: {
+                            weekday: number;
+                            period: number;
+                            room: string | null;
+                        }[];
+                        /** @description 保存した略称。保存していなければ null、正式名称に戻す指定なら空文字 */
+                        abbreviation: string | null;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {boolean} */
+                        success: false;
+                        error: unknown[];
+                        data: unknown;
+                    };
+                };
+            };
+            /** @description 科目が見つからない (ほかの人の非公開の科目も、見つからないことにする) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description 名前が複数の科目に当たった (candidates に候補が入る) */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

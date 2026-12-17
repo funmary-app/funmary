@@ -763,21 +763,6 @@ export function createV1Routes(deps: V1RoutesDeps): Hono<{ Variables: V1AuthVari
 	);
 
 	app.get(
-		'/api/v1/courses',
-		requireScope('read:lessons'),
-		describeRoute({
-			description: '履修登録した科目と、その曜日と時限',
-			responses: {
-				200: {
-					description: 'OK',
-					content: { 'application/json': { schema: resolver(v.array(CourseSchema)) } },
-				},
-			},
-		}),
-		(c) => c.json(listUserCourses(deps, c.get('tokenOwner').userId)),
-	);
-
-	app.get(
 		'/api/v1/academic-calendar',
 		requireScope('read:lessons'),
 		describeRoute({
@@ -868,29 +853,6 @@ export function createV1Routes(deps: V1RoutesDeps): Hono<{ Variables: V1AuthVari
 		},
 	);
 
-	app.get(
-		'/api/v1/events/:id',
-		requireScope('read:lessons'),
-		describeRoute({
-			description:
-				'自分の予定を 1 件、足すときと同じ形で返す。直すときは、この形から id を除いて送り直す',
-			responses: {
-				200: {
-					description: 'OK',
-					content: { 'application/json': { schema: resolver(EventResultSchema) } },
-				},
-				404: { description: '予定が見つからない (ほかの人の予定も、見つからないことにする)' },
-			},
-		}),
-		validator('param', IdParam),
-		(c) => {
-			const event = getEvent(deps, c.get('tokenOwner').userId, c.req.valid('param').id);
-			return event
-				? c.json(event)
-				: c.json({ error: 'not_found', message: '予定が見つかりません' }, 404);
-		},
-	);
-
 	app.post(
 		'/api/v1/events',
 		requireScope('write:events'),
@@ -916,6 +878,29 @@ export function createV1Routes(deps: V1RoutesDeps): Hono<{ Variables: V1AuthVari
 			return result.ok
 				? c.json(result.event, 201)
 				: c.json({ error: 'invalid_request', message: result.error }, 400);
+		},
+	);
+
+	app.get(
+		'/api/v1/events/:id',
+		requireScope('read:lessons'),
+		describeRoute({
+			description:
+				'自分の予定を 1 件、足すときと同じ形で返す。直すときは、この形から id を除いて送り直す',
+			responses: {
+				200: {
+					description: 'OK',
+					content: { 'application/json': { schema: resolver(EventResultSchema) } },
+				},
+				404: { description: '予定が見つからない (ほかの人の予定も、見つからないことにする)' },
+			},
+		}),
+		validator('param', IdParam),
+		(c) => {
+			const event = getEvent(deps, c.get('tokenOwner').userId, c.req.valid('param').id);
+			return event
+				? c.json(event)
+				: c.json({ error: 'not_found', message: '予定が見つかりません' }, 404);
 		},
 	);
 
@@ -1159,6 +1144,21 @@ export function createV1Routes(deps: V1RoutesDeps): Hono<{ Variables: V1AuthVari
 			const result = getBusLeg(deps, new Date(), { stopId, direction, day, limit });
 			return result ? c.json(result) : c.json({ error: 'not_found' }, 404);
 		},
+	);
+
+	app.get(
+		'/api/v1/courses',
+		requireScope('read:lessons'),
+		describeRoute({
+			description: '履修登録した科目と、その曜日と時限',
+			responses: {
+				200: {
+					description: 'OK',
+					content: { 'application/json': { schema: resolver(v.array(CourseSchema)) } },
+				},
+			},
+		}),
+		(c) => c.json(listUserCourses(deps, c.get('tokenOwner').userId)),
 	);
 
 	app.post(
