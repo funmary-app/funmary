@@ -7,6 +7,7 @@
 	import IconPrevious from '~icons/material-symbols/chevron-left';
 	import { addDays, type Period } from '@funmary/core';
 	import { MAP_FLOORS, findMapFloor, findMapRoom, type FloorId } from '#lib/campus-map.ts';
+	import { choiceBeforeHydration } from '#lib/choice-before-hydration.ts';
 	import CampusMap from '#lib/components/CampusMap.svelte';
 	import StatusBadge from '#lib/components/StatusBadge.svelte';
 	import type { RoomDay } from '#lib/server/room-day.ts';
@@ -27,17 +28,26 @@
 	} = $props();
 
 	type Selection = number | 'now' | 'other';
+	/** 時限のメニューの値を読む */
+	const parseSelection = (value: string): Selection =>
+		value === 'now' || value === 'other' ? value : Number(value);
 
 	// 読み込んだときの data から始め、画面の中でほかの日を選んだら置き換える
 	let day = $derived(data.day);
 	let date = $derived(data.today);
 	let loading = $state(false);
 	let loadFailed = $state(false);
-	let chosen = $state<Selection>('now');
+	// 画面の準備の前に選び直された時限と階は、準備のあとも引き継ぐ
+	const periodBeforeHydration = choiceBeforeHydration('map-period');
+	let chosen = $state<Selection>(
+		periodBeforeHydration === undefined ? 'now' : parseSelection(periodBeforeHydration),
+	);
 
 	const initialRoom = findMapRoom(page.state.room ?? '');
 	let selectedRoom = $state<string | null>(initialRoom?.name ?? null);
-	let floorId = $state<FloorId>(initialRoom?.floor ?? 'main-3');
+	let floorId = $state<FloorId>(
+		(choiceBeforeHydration('map-floor') as FloorId | undefined) ?? initialRoom?.floor ?? 'main-3',
+	);
 
 	const isToday = $derived(date === data.today);
 	/** 「現在」は今日にしかないので、ほかの日では 1 限にする */
@@ -135,10 +145,6 @@
 		openedRoom = room;
 		dialog?.showModal();
 	}
-	/** 時限のメニューの値を読む */
-	const parseSelection = (value: string): Selection =>
-		value === 'now' || value === 'other' ? value : Number(value);
-
 	const BUILDINGS = ['本部棟', '研究棟'] as const;
 </script>
 
@@ -179,7 +185,7 @@
 		<div class="controls">
 			<label class="select">
 				<span class="select-label" aria-hidden="true">階</span>
-				<select aria-label="階" bind:value={floorId}>
+				<select id="map-floor" aria-label="階" bind:value={floorId}>
 					{#each BUILDINGS as building (building)}
 						<optgroup label={building}>
 							{#each MAP_FLOORS.filter((option) => option.building === building) as option (option.id)}
@@ -192,6 +198,7 @@
 			<label class="select">
 				<span class="select-label" aria-hidden="true">時限</span>
 				<select
+					id="map-period"
 					aria-label="時限"
 					value={String(selection)}
 					onchange={(event) => (chosen = parseSelection(event.currentTarget.value))}

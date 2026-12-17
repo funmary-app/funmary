@@ -2,6 +2,7 @@
 	// スマートフォンで OS 標準の選択画面を使えるよう、<select> を使い、見た目を SMUI の outlined TextField にそろえる。
 	import type { Snippet } from 'svelte';
 	import type { HTMLSelectAttributes } from 'svelte/elements';
+	import { choiceBeforeHydration } from '#lib/choice-before-hydration.ts';
 
 	let {
 		label,
@@ -19,6 +20,11 @@
 	} & Omit<HTMLSelectAttributes, 'value' | 'class' | 'children'> = $props();
 
 	const id = $props.id();
+
+	// 値を渡されなかったときは、Svelte が準備のときに欄で選ばれているものを読むので、引き継がなくてよい。
+	// 引き継ぐと、数の値の <option> に文字列を渡すことになり、どれも選ばれなくなる
+	const chosenBeforeHydration = choiceBeforeHydration(id);
+	if (chosenBeforeHydration !== undefined && value !== undefined) value = chosenBeforeHydration;
 </script>
 
 <div class="select-field {className}">

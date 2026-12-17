@@ -1,7 +1,7 @@
 // マップ (教室の利用状況と学内マップ)。
 import { expect, test } from '@playwright/test';
 import { createCourseStore, createSubjectStore } from '@funmary/db';
-import { oidc, signIn, useMockOidc, seedSubjects } from './support.ts';
+import { oidc, signIn, useMockOidc, seedSubjects, holdScripts } from './support.ts';
 
 useMockOidc();
 
@@ -141,6 +141,30 @@ test.describe('マップ', () => {
 		await expect(dialog.getByRole('link', { name: '架空の教室演習' })).toBeVisible();
 		await dialog.getByRole('button', { name: '閉じる' }).click();
 		await expect(dialog).toBeHidden();
+	});
+
+	test('画面の準備 (hydration) が済む前に選んだ階と時限は、準備が済んでも戻らない', async ({
+		page,
+	}) => {
+		await oidc.setIdentity({ sub, email, email_verified: true, hd: 'fun.ac.jp' });
+		await signIn(page);
+		const release = await holdScripts(page);
+		await page.goto('/app/map', { waitUntil: 'commit' });
+		await page.getByLabel('階', { exact: true }).selectOption('main-5');
+		await page.getByLabel('時限', { exact: true }).selectOption('2');
+
+		release();
+		// 拡大のボタンは、準備が済んでから効く
+		const zoomOut = page.getByRole('button', { name: '縮小' });
+		await expect(async () => {
+			await page.getByRole('button', { name: '拡大' }).click();
+			await expect(zoomOut).toBeEnabled({ timeout: 500 });
+		}).toPass();
+		await expect(page.getByLabel('階', { exact: true })).toHaveValue('main-5');
+		await expect(page.getByLabel('時限', { exact: true })).toHaveValue('2');
+		await expect(
+			page.getByRole('region', { name: '学内マップ' }).getByRole('button', { name: /^595/ }),
+		).toBeVisible();
 	});
 
 	test('「その他」では、授業を出さずにその旨を伝える', async ({ page }) => {

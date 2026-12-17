@@ -1,7 +1,7 @@
 // 今日と週の時間割、自分の予定。
 import { expect, test, type Page, type Locator } from '@playwright/test';
 import { createCourseStore, createSubjectStore } from '@funmary/db';
-import { oidc, signIn, useMockOidc, seedSubjects, answerConfirm } from './support.ts';
+import { oidc, signIn, useMockOidc, seedSubjects, answerConfirm, holdScripts } from './support.ts';
 
 useMockOidc();
 
@@ -605,6 +605,20 @@ test.describe('自分の予定', () => {
 		await answerConfirm(page, true);
 		await expect(page.getByRole('status')).toHaveText('予定を消しました。');
 		await expect(page.getByText('まだ予定がありません')).toBeVisible();
+	});
+
+	test('画面の準備 (hydration) が済む前に選んだ繰り返しの種類は、準備が済んでも戻らない', async ({
+		page,
+	}) => {
+		await login(page, `e2e-events-early-${Date.now()}@fun.ac.jp`);
+		const release = await holdScripts(page);
+		await page.goto('/app/events/new', { waitUntil: 'commit' });
+		await page.getByLabel('繰り返しの種類').selectOption('weekly');
+
+		release();
+		// 曜日の欄は、準備が済み、毎週が選ばれているときだけ出る
+		await expect(page.getByRole('group', { name: /^曜日/ })).toBeVisible();
+		await expect(page.getByLabel('繰り返しの種類')).toHaveValue('weekly');
 	});
 
 	test('足した予定が、今日の画面と週の時間割に出る', async ({ page }) => {
