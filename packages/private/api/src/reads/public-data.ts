@@ -47,12 +47,12 @@ export interface PublicTimetable {
 	readonly usesEstimatedTerms: boolean;
 }
 
-function toPublicLesson(lesson: TimetableLesson, periods: readonly Period[]): PublicLesson {
+export function toPublicLesson(lesson: TimetableLesson, periods: readonly Period[]): PublicLesson {
 	const period = findPeriod(lesson.period, periods);
 	return { ...lesson, start: period?.start ?? null, end: period?.end ?? null };
 }
 
-function toPublicDay(date: CalendarDate, note: DayNote): PublicDay {
+export function toPublicDay(date: CalendarDate, note: DayNote): PublicDay {
 	switch (note.kind) {
 		case 'substitute':
 			return { date, kind: 'substitute', weekday: note.weekday };

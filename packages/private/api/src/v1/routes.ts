@@ -11,7 +11,7 @@ import type {
 	SubjectStore,
 	UserEventStore,
 } from '@funmary/db';
-import { BUS_DIRECTIONS, jstDateTime } from '@funmary/core';
+import { BUS_DIRECTIONS, DEFAULT_PERIODS, jstDateTime } from '@funmary/core';
 import { Hono } from 'hono';
 import { describeRoute, resolver, validator } from 'hono-openapi';
 import { rateLimiter } from 'hono-rate-limiter';
@@ -48,6 +48,7 @@ import {
 	type AcademicCalendarSources,
 	type CourseSources,
 } from '../reads/public-data.ts';
+import { getPublicRoomUsage, type RoomUsageSources } from '../reads/room-usage.ts';
 import { getSubjectDetail } from '../reads/subject-detail.ts';
 import type { TimetableSources } from '../reads/user-timetable.ts';
 import type { TermsGate } from '../terms-gate.ts';
@@ -104,10 +105,11 @@ export interface V1RoutesDeps
 		EventSources,
 		BusSources,
 		StatusSources,
-		SubjectSearchSources {
+		SubjectSearchSources,
+		RoomUsageSources {
 	/** 利用規約の再同意を求めるとき。同意していない利用者のトークンは、403 を返す */
 	readonly termsGate?: TermsGate | undefined;
-	readonly subjects: Pick<SubjectStore, 'findById' | 'findBySyllabus' | 'list'>;
+	readonly subjects: Pick<SubjectStore, 'findById' | 'findBySyllabus' | 'list' | 'listSummaries'>;
 	readonly accessGrants: Pick<AccessGrantStore, 'isGranted' | 'revokeAll'>;
 	readonly classChanges: TimetableSources['classChanges'] & Pick<ClassChangeStore, 'listBySubject'>;
 	readonly notifications: Pick<NotificationStore, 'list' | 'markRead' | 'markAllRead'>;
@@ -120,7 +122,9 @@ export interface V1RoutesDeps
 	readonly accessTokens: Pick<AccessTokenStore, 'findOwner' | 'markUsed'>;
 	readonly users: Pick<AuthStore, 'findUserById'>;
 	/** 履修の書き込み (登録、解除、自分だけの曜日と時限、略称) */
-	readonly courses: CourseSources['courses'] & CourseWriteSources['courses'];
+	readonly courses: CourseSources['courses'] &
+		CourseWriteSources['courses'] &
+		RoomUsageSources['courses'];
 	readonly personalSlots: TimetableSources['personalSlots'] & CourseWriteSources['personalSlots'];
 	readonly subjectAbbreviations: CourseWriteSources['subjectAbbreviations'];
 }
@@ -324,6 +328,21 @@ const SubjectSummarySchema = v.object({
 	teacher: v.nullable(v.string()),
 	credits: v.nullable(v.number()),
 	term: v.string(),
+});
+
+const RoomsQuery = v.object({
+	/** 省けば今日 (日本時間) */
+	date: v.optional(DateParam),
+	/** 省けば、その日一日で分ける */
+	period: v.optional(
+		v.pipe(
+			v.string(),
+			v.transform(Number),
+			v.integer(),
+			v.minValue(1),
+			v.maxValue(DEFAULT_PERIODS.length),
+		),
+	),
 });
 
 const SubjectSearchQuery = v.object({
@@ -564,6 +583,20 @@ const BusLegSchema = v.object({
 	notes: v.array(v.string()),
 });
 
+const RoomUsageSchema = v.object({
+	date: v.string(),
+	day: v.pipe(v.nullable(DaySchema), v.description('祝日や全学の休講日など、その日の事情')),
+	period: v.pipe(v.nullable(v.number()), v.description('分けるのに使った時限。省いたときは null')),
+	used: v.pipe(
+		v.array(v.object({ room: v.string(), lessons: v.array(LessonSchema) })),
+		v.description('授業のある教室と、その授業'),
+	),
+	free: v.pipe(
+		v.array(v.string()),
+		v.description('授業のない教室。時間割の枠に出てくる教室のうち、授業のないもの'),
+	),
+});
+
 const NotificationSchema = v.object({
 	id: v.number(),
 	kind: v.string(),
@@ -590,6 +623,7 @@ const AUTHED_PATHS = [
 	'/api/v1/subjects',
 	'/api/v1/subjects/:year/:syllabusId',
 	'/api/v1/subjects/:year/:syllabusId/sessions',
+	'/api/v1/rooms',
 	'/api/v1/events',
 	'/api/v1/events/:id',
 	'/api/v1/status',
@@ -977,6 +1011,28 @@ export function createV1Routes(deps: V1RoutesDeps): Hono<{ Variables: V1AuthVari
 			const { q, year, term } = c.req.valid('query');
 			return c.json(
 				searchSubjects(deps, { academicYear: year ?? currentAcademicYear(new Date()), q, term }),
+			);
+		},
+	);
+
+	app.get(
+		'/api/v1/rooms',
+		requireScope('read:lessons'),
+		describeRoute({
+			description:
+				'教室の利用状況。date (省けば今日) の period の時限に授業のある教室 (used) と、ない教室 (free) に分ける。period を省くと、その日のどこかの時限に授業のある教室と、一日中ない教室に分ける。履修登録に関わらず、時間割の枠が登録された全科目の授業から作り、休講は除き、教室変更と補講は反映する。授業以外の教室の予約は分からないので、free の教室が空いているとは限らない',
+			responses: {
+				200: {
+					description: 'OK',
+					content: { 'application/json': { schema: resolver(RoomUsageSchema) } },
+				},
+			},
+		}),
+		validator('query', RoomsQuery),
+		(c) => {
+			const { date, period } = c.req.valid('query');
+			return c.json(
+				getPublicRoomUsage(deps, { date: date ?? jstDateTime(new Date()).date, period }),
 			);
 		},
 	);

@@ -205,6 +205,47 @@ describe('createV1Routes', () => {
 			expect(missing.status).toBe(404);
 		});
 
+		it('GET /api/v1/rooms は、その日と時限で、授業のある教室とない教室を分けて返す。日付と時限が正しくなければ 400', async () => {
+			const { src, get } = lessonsApp();
+			const subjectId = src.subjects.upsert(
+				{
+					academicYear: 2026,
+					syllabusId: '100001',
+					name: '架空の代数',
+					teacher: null,
+					credits: 2,
+					term: 'fall',
+					attributes: {},
+					syllabus: {},
+					syllabusUrl: null,
+				},
+				NOW,
+			);
+			// 2026-10-13 は火曜
+			src.courses.addSharedSlots(
+				[
+					{ subjectId, weekday: 2, period: 2, room: '363' },
+					{ subjectId, weekday: 3, period: 2, room: '364' },
+				],
+				{ source: 'pdf', createdBy: null },
+				NOW,
+			);
+
+			const res = await get('/api/v1/rooms?date=2026-10-13&period=2');
+
+			expect(res.status).toBe(200);
+			expect(await res.json()).toMatchObject({
+				date: '2026-10-13',
+				period: 2,
+				day: null,
+				used: [{ room: '363', lessons: [{ subjectName: '架空の代数', start: '10:40' }] }],
+				free: ['364'],
+			});
+			for (const query of ['date=2026-13-01', 'date=2026-10-13&period=0', 'period=x']) {
+				expect((await get(`/api/v1/rooms?${query}`)).status, query).toBe(400);
+			}
+		});
+
 		it('範囲が足りないトークンでは、どれも 403', async () => {
 			const src = deps();
 			const userId = newUser(src, 'b');
@@ -225,6 +266,7 @@ describe('createV1Routes', () => {
 				'/api/v1/status',
 				'/api/v1/subjects',
 				'/api/v1/subjects/2026/100001/sessions',
+				'/api/v1/rooms',
 			]) {
 				const res = await app.request(path, { headers: { Authorization: `Bearer ${token}` } });
 				expect(res.status, path).toBe(403);
