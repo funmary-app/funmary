@@ -44,7 +44,8 @@ test.describe('管理画面', () => {
 			.click();
 		await expect(page.getByRole('link', { name: /カレンダーの購読/ })).toBeVisible();
 		await expect(page.getByRole('region', { name: '管理' })).toHaveCount(0);
-		// 管理の画面は、それぞれの画面で管理者かを確かめるので、すべて開いて確かめる
+		// 管理の画面は、それぞれの画面で管理者かを確かめるので、すべて開いて確かめる。
+		// 確かめるのはサーバーの応答だけなので、画面を描かずに、ログインした cookie で取る (ブラウザで開くと、手元が重いときに時間切れになる)
 		for (const path of [
 			'/app/admin',
 			'/app/admin/audit-log',
@@ -60,7 +61,7 @@ test.describe('管理画面', () => {
 			'/app/admin/timetable',
 			'/app/admin/webhooks',
 		]) {
-			expect((await page.goto(path))?.status(), path).toBe(404);
+			expect((await page.request.get(path)).status(), path).toBe(404);
 		}
 	});
 
