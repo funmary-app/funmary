@@ -180,6 +180,17 @@ const readLessons = [
 		},
 	}),
 	define({
+		name: 'get_room_usage',
+		scope: 'read:lessons',
+		description:
+			'教室の利用状況。date (YYYY-MM-DD、日本時間。省くと今日) の period の時限に授業のある教室 (used) と、ない教室 (free) に分ける。period を省くと、その日のどこかの時限に授業のある教室と、一日中ない教室に分ける。時限の時刻は get_periods で分かる。履修登録に関わらず全科目の授業から作り、休講は除き、教室変更と補講は反映する。授業以外の教室の予約は分からないので、free の教室が空いているとは限らない',
+		inputSchema: { date: z.string().optional(), period: z.number().int().min(1).optional() },
+		annotations: READ,
+		async run({ data, now }, { date, period }) {
+			return json(await data.roomUsage({ date: date ?? todayJst(now()), period }));
+		},
+	}),
+	define({
 		name: 'list_changes',
 		scope: 'read:changes',
 		description:

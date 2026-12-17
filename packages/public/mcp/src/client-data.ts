@@ -52,6 +52,7 @@ export function createClientData(client: FunmaryClient): FunmaryData {
 		searchSubjects: (query) => client.subjects.search(query),
 		subjectSessions: (ref) => orNull(client.subjects.sessions(ref)),
 		subject: (ref) => orNull(client.subjects.get(ref)),
+		roomUsage: (query) => client.rooms(query),
 		notifications: (query) => client.notifications.list(query),
 		busStops: () => orNull(client.bus.stops()),
 		busStopTimetable: (stopId, generation) =>

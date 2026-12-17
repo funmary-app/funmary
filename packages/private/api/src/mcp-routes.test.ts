@@ -36,6 +36,7 @@ describe('buildMcpServer', () => {
 			'get_lessons',
 			'get_next_lesson',
 			'get_periods',
+			'get_room_usage',
 			'get_subject',
 			'get_subject_sessions',
 			'get_week',
@@ -46,7 +47,7 @@ describe('buildMcpServer', () => {
 		expect(tools.every((tool) => tool.annotations?.readOnlyHint)).toBe(true);
 	});
 
-	it('すべての読み取りの範囲を持つトークンでは、14 のツールがそろう', async () => {
+	it('すべての読み取りの範囲を持つトークンでは、15 のツールがそろう', async () => {
 		const src = deps();
 		const server = buildMcpServer(src, {
 			userId: 'u1',
@@ -61,6 +62,7 @@ describe('buildMcpServer', () => {
 			'get_lessons',
 			'get_next_lesson',
 			'get_periods',
+			'get_room_usage',
 			'get_subject',
 			'get_subject_sessions',
 			'get_week',

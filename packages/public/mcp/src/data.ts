@@ -31,6 +31,7 @@ export interface FunmaryData {
 	}): Promise<Json>;
 	subjectSessions(ref: { year: number; syllabusId: string }): Promise<Json | null>;
 	subject(ref: { year: number; syllabusId: string }): Promise<Json | null>;
+	roomUsage(query: { date: string; period?: number | undefined }): Promise<Json>;
 	notifications(query: {
 		limit?: number | undefined;
 		afterId?: number | undefined;
