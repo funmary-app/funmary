@@ -1,7 +1,7 @@
 // Google のログインの通し。Google の代わりに、テスト用の OpenID Connect のサーバーを使う (support.ts)。
 // サーバーは本物の RS256 で署名した ID トークンを返すので、アプリは本番と同じ手順 (PKCE、state、nonce、署名の検証) を通る。
 import { expect, test, type Page } from '@playwright/test';
-import { oidc, signIn, useMockOidc, answerConfirm } from './support.ts';
+import { oidc, signIn, useMockOidc, answerConfirm, holdScripts } from './support.ts';
 
 useMockOidc();
 
@@ -198,13 +198,7 @@ test.describe('利用規約への同意', () => {
 	}) => {
 		const email = `e2e-early-check-${Date.now()}@fun.ac.jp`;
 		await oidc.setIdentity({ sub: email, email, email_verified: true, hd: 'fun.ac.jp' });
-		// 画面の JavaScript の読み込みを止め、サーバーが描いた画面だけを先に出す (通信の遅い端末と同じ状態)
-		let release = () => {};
-		const loaded = new Promise<void>((resolve) => (release = resolve));
-		await page.route('**/_app/immutable/**/*.js', async (route) => {
-			await loaded;
-			await route.continue();
-		});
+		const release = await holdScripts(page);
 		await page.goto('/auth/google', { waitUntil: 'commit' });
 		const agree = page.getByLabel('利用規約とプライバシーポリシーに同意します');
 		await agree.check();

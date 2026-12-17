@@ -184,6 +184,20 @@ export function seedBus({
 }
 
 /**
+ * 画面の JavaScript の読み込みを止め、サーバーが描いた画面だけを先に出す (通信の遅い端末と同じ状態)。
+ * 画面の準備 (hydration) の前の操作を確かめるのに使う。返す関数を呼ぶと、読み込みを再開する
+ */
+export async function holdScripts(page: Page) {
+	let release = () => {};
+	const loaded = new Promise<void>((resolve) => (release = resolve));
+	await page.route('**/_app/immutable/**/*.js', async (route) => {
+		await loaded;
+		await route.continue();
+	});
+	return release;
+}
+
+/**
  * 破壊的な操作の前に出る確認のダイアログに答える。ボタンを押したあとに呼ぶ
  * @param accept 「続ける」なら true、「やめる」なら false
  */
