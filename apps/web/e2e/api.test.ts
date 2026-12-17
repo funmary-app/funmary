@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { expect, test } from '@playwright/test';
-import { oidc, seedSubjects, signIn, useMockOidc, answerConfirm } from './support.ts';
+import { oidc, seedSubjects, signIn, useMockOidc, answerConfirm, holdScripts } from './support.ts';
 
 useMockOidc();
 
@@ -131,13 +131,7 @@ test.describe('公開 API と MCP', () => {
 		const email = `e2e-early-input-${Date.now()}@fun.ac.jp`;
 		await oidc.setIdentity({ sub: email, email, email_verified: true, hd: 'fun.ac.jp' });
 		await signIn(page);
-		// 画面の JavaScript の読み込みを止め、サーバーが描いた画面だけを先に出す (通信の遅い端末と同じ状態)
-		let release = () => {};
-		const loaded = new Promise<void>((resolve) => (release = resolve));
-		await page.route('**/_app/immutable/**/*.js', async (route) => {
-			await loaded;
-			await route.continue();
-		});
+		const release = await holdScripts(page);
 		await page.goto('/app/settings/tokens', { waitUntil: 'commit' });
 		const name = page.getByLabel('名前 (どこで使うかのメモ)');
 		await name.fill('準備の前に入れた名前');
