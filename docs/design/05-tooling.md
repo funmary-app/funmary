@@ -55,7 +55,7 @@ tsconfig では、6 系で非推奨になった設定 (`baseUrl`、`moduleResolu
 
 ## 5.3 ESLint と Prettier
 
-`eslint.config.js` はフラットな設定で 1 つにまとめます。ESLint の推奨に加えて、typescript-eslint の `recommendedTypeChecked`、eslint-plugin-svelte の推奨、Prettier との衝突を防ぐ設定を重ねています。
+`eslint.config.js` はフラットな設定で 1 つにまとめます。ESLint の推奨に加えて、typescript-eslint の `recommendedTypeChecked`、eslint-plugin-svelte の推奨、Prettier との衝突を防ぐ設定を重ねています。API のパッケージ (`packages/private/api`) には、eslint-plugin-hono の推奨と `hono/route-grouping` もかけます。同じパスのルートが離れていると、そのパスで受け付けるメソッドを見落としやすいためです。
 
 Promise を `await` し忘れるなど、実行時の不具合につながる書き方を検出するため、型情報を使うルールを有効にしています。検査には時間がかかります。
 
