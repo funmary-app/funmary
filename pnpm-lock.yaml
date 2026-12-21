@@ -220,8 +220,8 @@ catalogs:
       specifier: ^3.24.1
       version: 3.24.1
     fast-check:
-      specifier: ^4.11.0
-      version: 4.11.0
+      specifier: ^5.0.1
+      version: 5.0.1
     globals:
       specifier: ^17.15.0
       version: 17.15.0
@@ -638,7 +638,7 @@ importers:
         version: 5.5.3
       fast-check:
         specifier: 'catalog:'
-        version: 4.11.0
+        version: 5.0.1
       linkedom:
         specifier: ^0.18.15
         version: 0.18.15
@@ -2556,9 +2556,9 @@ packages:
   exsolve@1.3.1:
     resolution: {integrity: sha512-txD0+e6e5uj8ZIKtTgH4wl1ZuNgENMTx/LYtdUDZHUj0juUDGBJHG4NGL3hwoNNj362VGP6gI5KjkVniSqkm5g==}
 
-  fast-check@4.11.0:
-    resolution: {integrity: sha512-V4Uc238rhQOdQlc+Gz7JG6SGBtrWnWL8d/6RyiBeCMcNKMhF6DZ0KkAVHJSyNV5r4lA0PmIpZ6iRpTVoz4qjoA==}
-    engines: {node: '>=12.17.0'}
+  fast-check@5.0.1:
+    resolution: {integrity: sha512-QhqzI5HwDBlYie0+RelgFvb/M8vadSaq23nAGsVU8KDYrVAog+2xMJ7OOLLhQEsCR4hjQ+UMSNMXaBBnKjZ7fA==}
+    engines: {node: '>=22.12.0'}
 
   fast-deep-equal@3.1.3:
     resolution: {integrity: sha512-f3qQ9oQy9j2AhBe/H9VC91wLmKBCCU/gDOnKNAYG5hswO7BLKj09Hc5HYNz9cGI++xlpDCIgDaitVs03ATR84Q==}
@@ -5485,7 +5485,7 @@ snapshots:
 
   exsolve@1.3.1: {}
 
-  fast-check@4.11.0:
+  fast-check@5.0.1:
     dependencies:
       pure-rand: 8.4.2
 
