@@ -51,5 +51,6 @@ minimumReleaseAgeExclude:
   - '@mizchi/mutator-typecheck'
   - '@mizchi/mutator-vitest'
   - hono-feed
+  - layia
   - migenv
   - vite

@@ -1,0 +1,86 @@
+import { describe, expect, it } from 'vitest';
+import { mapFloors } from './layia-maps.js';
+
+/** @param {string} contents 階の中身 */
+const floorOf = (contents) =>
+	mapFloors(`building: "架空棟"\nfloor 2 [架空棟 2 階] {\n${contents}\n}`, 'sample')[0];
+
+describe('mapFloors', () => {
+	it('階ごとに、床と部屋を、升目 1 つの大きさを 2 とした図の座標で返す', () => {
+		const floor = floorOf(`
+			outline at 0,0 10x6
+			[食堂] at 1,2 4x3 .facility
+			[] at 6,0 2x2 .stairs
+		`);
+		expect(floor).toEqual({
+			id: 'sample-2',
+			building: '架空棟',
+			name: '架空棟 2 階',
+			tab: '2',
+			slabs: [{ x: 0, y: 0, w: 20, h: 12 }],
+			areas: [
+				{ kind: 'facility', label: ['食堂'], x: 2, y: 4, w: 8, h: 6 },
+				{ kind: 'stairs', label: [], x: 12, y: 0, w: 4, h: 4 },
+			],
+			marks: [],
+		});
+	});
+
+	it('教室は、時間割での名前を別名から取り、別名がなければ部屋の名前を使う', () => {
+		const floor = floorOf(`
+			[第一工房] at 0,0 2x2 .classroom { alias: "一工" }
+			[101] at 2,0 2x2 .classroom
+		`);
+		expect(floor?.areas).toMatchObject([
+			{ label: ['第一工房'], room: '一工' },
+			{ label: ['101'], room: '101' },
+		]);
+	});
+
+	it('x-funmary-lines の / で、図に出す名前の行を分ける', () => {
+		const floor = floorOf(
+			'[映像スタジオ] at 0,0 4x4 .facility { x-funmary-lines: "映像/スタジオ" }',
+		);
+		expect(floor?.areas[0]?.label).toEqual(['映像', 'スタジオ']);
+	});
+
+	it('多角形は頂点を並べ、文字は x-funmary-label-box の長方形に置く', () => {
+		const floor = floorOf(
+			'[展望室] at 1,1 shape 0,0 2,0 4,6 0,6 .facility { x-funmary-label-box: "1,3 3x4" }',
+		);
+		expect(floor?.areas[0]).toEqual({
+			kind: 'facility',
+			label: ['展望室'],
+			x: 2,
+			y: 6,
+			w: 6,
+			h: 8,
+			outline: [
+				{ x: 2, y: 2 },
+				{ x: 6, y: 2 },
+				{ x: 10, y: 14 },
+				{ x: 2, y: 14 },
+			],
+		});
+	});
+
+	it('大きさのない部屋は、文字だけの目印にする', () => {
+		const floor = floorOf('[出入口] at 3,5 .entrance');
+		expect(floor).toMatchObject({ areas: [], marks: [{ x: 6, y: 10, label: '出入口' }] });
+	});
+
+	it.each([
+		['知らない種類', '[食堂] at 0,0 2x2 .cafeteria'],
+		['種類のない部屋', '[食堂] at 0,0 2x2'],
+		['名前と違う行の分け方', '[食堂] at 0,0 2x2 .facility { x-funmary-lines: "食/道" }'],
+		[
+			'読めない文字の枠',
+			'[食堂] at 0,0 shape 0,0 2,0 0,2 .facility { x-funmary-label-box: "左上" }',
+		],
+		['図に描けない円', '[食堂] at 0,0 2x2 round .facility'],
+		['図に描けない切り取り', '[食堂] at 0,0 4x4 .facility { cut at 1,1 1x1 }'],
+		['重なった部屋', '[食堂] at 0,0 2x2 .facility; [売店] at 1,0 2x2 .facility'],
+	])('%sは、その行の番号の付いたエラーにする', (_, contents) => {
+		expect(() => floorOf(contents)).toThrow(expect.objectContaining({ line: 3 }));
+	});
+});
