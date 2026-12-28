@@ -1,0 +1,348 @@
+// 本部棟の 1 階から 5 階。
+// 建物を東西 48 列の升目に分け、床の外形と部屋を升目の上に置く。右が東 (正面入口の側)、左が西 (研究棟の側)。
+// 床のうち部屋を置かない所が通路になる。吹き抜けや屋外は床に含めない。
+// 並びは公開の資料から読んだもので、測量した図面ではない。
+// x-funmary-lines は、図に出す名前を分ける位置。x-funmary-label-box は、多角形の部屋で文字を置く長方形 (階の原点から数える)
+building: "本部棟"
+language: "ja"
+
+floor 1 [本部棟 1 階] {
+  // 床の外形
+  outline at 0,7 42x20
+  outline at 40,0 8x27
+
+  // 北東の角
+  [] at 40,0 8x7 .other
+  [] at 40,7 2x3 .other
+  [] at 42,7 6x4 .other
+
+  // 研究室
+  row at 2,8 each 2x2 .office {
+    [155..151]
+    skip to 13
+    [] 3x6 .restroom
+    [] .other
+    [150..143]
+    [] .restroom
+    skip to 37
+    [] 3x2 .restroom
+  }
+  [] at 1,8 1x6 .other
+  row at 2,10 each 2x4 .office {
+    [135..131]
+    skip to 16
+    [] .stairs
+    [130..122]
+    skip to 37
+    [] 1x4 .other
+    [121]
+    [] .stairs
+  }
+
+  // 南側
+  [食堂] at 42,11 6x16 .facility
+  [] at 0,15 12x6 .other
+  [アトリエ] at 0,21 12x6 .classroom
+  [] at 18,15 18x3 .other
+  [EV] at 38,16 2x2 .elevator
+  row at 18,22 each 6x5 .space {
+    [プレゼンテーションベイ B] { x-funmary-lines: "プレゼンテー/ションベイ B" }
+    [プレゼンテーションベイ G] { x-funmary-lines: "プレゼンテー/ションベイ G" }
+    [プレゼンテーションベイ R] { x-funmary-lines: "プレゼンテー/ションベイ R" }
+  }
+  [出入口] at 39,26 .entrance
+}
+
+floor 2 [本部棟 2 階] {
+  // 床の外形
+  outline at 0,0 48x13
+  outline at 36,13 2x6
+  outline at 38,15 2x2
+
+  // 研究室
+  row at 1,1 each 2x2 .office {
+    [255] 3x2
+    [254..251]
+    skip to 13
+    [] 3x6 .restroom
+    [] .other
+    [250..243]
+    [] .restroom
+    skip to 37
+    [] 3x2 .restroom
+  }
+  row at 1,3 each 2x4 .office {
+    [] 1x4 .other
+    [235..231]
+    skip to 16
+    [] .stairs
+    [230..222]
+    skip to 37
+    [] 1x4 .other
+    [221]
+    [] .stairs
+  }
+  [] at 40,0 2x3 .other
+  [] at 42,0 6x7 .other
+
+  // 南側
+  [購買] at 42,7 6x6 .facility
+  [] at 0,8 12x5 .other
+  [] at 16,9 2x4 .stairs
+  [] at 18,8 17x2 .other
+  [] at 40,9 2x4 .stairs
+  [EV] at 38,15 2x2 .elevator
+}
+
+floor 3 [本部棟 3 階] {
+  // 床の外形
+  outline at 0,0 18x18
+  outline at 18,6 30x12
+  outline at 0,18 48x26
+  outline at 42,44 6x17
+  outline at 36,44 2x12
+  outline at 38,52 2x2
+
+  // 北側
+  [体育館] at 0,0 12x18 .classroom
+  [トレーニングルーム] at 12,0 6x6 .facility { x-funmary-lines: "トレーニング/ルーム" }
+  [] at 12,6 4x4 .restroom
+  [] at 12,10 1x2 .other
+  [] at 14,10 2x2 .stairs
+  [] at 12,14 4x4 .other
+  row at 18,6 each 6x12 {
+    [工房] .facility
+    [エレクトロニクス工房] .classroom {
+      alias: "エレ工"  // 時間割での名前
+      x-funmary-lines: "エレクトロ/ニクス工房"
+    }
+  }
+  column at 30,6 each 6x6 .facility {
+    [医務室] 6x2
+    [映像音響スタジオ] 6x4 { x-funmary-lines: "映像音響/スタジオ" }
+    [社会連携センター] { x-funmary-lines: "社会連携/センター" }
+  }
+  [] at 38,6 6x2 .other
+  [] at 44,6 4x3 .other
+  [] at 38,9 4x3 .other
+  [] at 42,9 6x2 .other
+  [] at 38,12 2x6 .restroom
+  [] at 40,12 2x5 .stairs
+  [ミュージアム] at 42,11 6x7 .facility
+
+  // モール
+  [] at 14,20 2x2 .stairs
+  [EV] at 34,20 2x2 .elevator
+  [] at 38,20 2x2 .stairs
+  [研究棟へ] at 3,21 .entrance
+  [正面入口] at 45,21 .entrance
+
+  // 教室の並び
+  row at 0,24 each 6x7 .classroom {
+    [大講義室] 12x7
+    [] 1x7 .other
+    [心理学実験室] 3x5 .facility { x-funmary-lines: "心理学/実験室" }
+    skip to 18
+    [365..363]
+    [] 4x2 .other
+    skip to 42
+    [情報ライブラリー] 6x37 .facility { x-funmary-lines: "情報/ライブラリー" }
+  }
+  [] at 13,29 3x2 .other
+  [] at 36,26 2x5 .restroom
+  [] at 38,26 2x5 .other
+
+  // 研究室
+  row at 1,32 each 2x2 .office {
+    [355] 3x2
+    [354..351]
+    [] 4x4 .restroom
+    skip to 18
+    [350..342]
+    [] 4x2 .restroom
+  }
+  row at 1,34 each 2x4 .office {
+    [] 1x4 .other
+    [335..331]
+    skip to 18
+    [330..321]
+    [] .other
+  }
+  [] at 12,36 4x2 .other
+
+  // 南側
+  [] at 0,39 12x5 .other
+  [] at 18,39 2x2 .other
+  [] at 21,39 14x2 .other
+  [] at 16,40 2x4 .stairs
+  [] at 40,40 2x4 .stairs
+  [] at 14,42 2x2 .stairs
+  [] at 38,42 2x2 .stairs
+  [EV] at 38,52 2x2 .elevator
+}
+
+floor 4 [本部棟 4 階] {
+  // 床の外形
+  outline at 0,0 12x18
+  outline at 12,6 4x20
+  outline at 18,6 30x12
+  outline at 36,18 2x8
+  outline at 38,20 2x2
+  outline at 34,20 2x2
+  outline at 42,18 1x8
+  outline at 0,24 16x13
+  outline at 18,24 22x13
+  outline at 42,24 6x20
+  outline at 12,37 2x7
+  outline at 14,42 2x2
+  outline at 36,37 2x7
+  outline at 38,42 2x2
+  outline at 12,44 26x1
+  outline at 12,45 shape 0,0 2,0 4,11 0,11
+  outline at 36,45 2x11
+  outline at 38,52 2x4
+  outline at 40,54 2x2
+  outline at 42,44 6x12
+
+  [体育館] at 0,0 12x18 .facility
+  [] at 14,6 2x4 .restroom
+  [] at 14,10 2x2 .stairs
+  [406] at 14,13 2x5 .office
+  [] at 14,20 2x2 .stairs
+
+  // 教室
+  row at 18,6 each 6x6 .classroom { [495C&D] [494C&D] [493] }
+  row at 18,13 each 6x5 .classroom { [485..483] }
+  [] at 40,6 2x2 .other
+  [事務局] at 42,6 6x10 .facility
+  [局長室] at 43,16 5x2 .facility
+  [] at 38,13 2x5 .restroom
+  [] at 40,13 2x5 .stairs
+  [EV] at 34,20 2x2 .elevator
+  [] at 38,20 2x2 .stairs
+
+  // 研究室
+  row at 0,24 each 2x2 .office {
+    [S-15..S-10]
+    skip to 14
+    [] 1x2 .other
+    [] 1x2 .restroom
+    skip to 18
+    [S-9..S-1]
+    skip to 38
+    [] .other
+    skip to 43
+    [] .other
+    [理事室] 3x3 .facility
+  }
+  row at 1,27 each 2x4 .office {
+    [] 1x4 .other
+    [435..431]
+    skip to 18
+    [] 1x4 .other
+    skip to 20
+    [429..422]
+  }
+  column at 14,27 each 2x3 .office {
+    [] .restroom
+    [] 2x1 .other
+    [M402] [M401]
+  }
+  column at 38,27 each 2x3 {
+    [] .restroom
+    [] 2x1 .other
+  }
+  [秘書室] at 43,26 2x5 .facility
+  [学長室] at 45,27 3x4 .facility
+  [] at 0,32 12x5 .other
+  [] at 18,32 18x3 .other
+  row at 18,35 each 6x2 .other {
+    []
+    [メタ学習ラボ] .facility
+    []
+  }
+  [特別応接室] at 43,31 5x4 .facility { x-funmary-lines: "特別/応接室" }
+  [] at 43,35 4x1 .other
+  [サーバー事務室] at 43,37 3x3 .facility { x-funmary-lines: "サーバー/事務室" }
+  [] at 46,37 2x3 .restroom
+  [サーバーコンピュータ室] at 43,40 5x4 .facility { x-funmary-lines: "サーバー/コンピュータ室" }
+  [] at 14,42 2x2 .stairs
+  [] at 38,42 2x2 .stairs
+  // 通路に接する北の端が細く、東の辺が斜めになっている
+  [デルタビスタ] at 12,45 shape 0,0 2,0 4,11 0,11 .facility {
+    x-funmary-lines: "デルタ/ビスタ"
+    x-funmary-label-box: "12,50 3x6"
+  }
+  [EV] at 38,52 2x2 .elevator
+  [講堂] at 42,44 6x12 .facility
+}
+
+floor 5 [本部棟 5 階] {
+  // 床の外形
+  outline at 0,0 16x3
+  outline at 0,3 1x15
+  outline at 12,3 4x15
+  outline at 0,17 16x1
+  outline at 18,6 18x12
+  outline at 16,12 26x1
+  outline at 36,13 4x5
+  outline at 42,6 6x12
+  outline at 12,18 4x6
+  outline at 34,20 2x2
+  outline at 36,18 4x6
+  outline at 0,24 16x8
+  outline at 16,24 2x1
+  outline at 16,29 2x1
+  outline at 18,24 22x8
+  outline at 40,29 2x1
+  outline at 42,24 6x20
+  outline at 12,32 2x12
+  outline at 14,42 2x2
+  outline at 36,32 2x24
+  outline at 38,41 4x1
+  outline at 38,42 2x2
+  outline at 38,52 2x2
+  outline at 42,44 6x12
+
+  // 北側
+  [] at 0,0 14x2 .other
+  [] at 14,0 2x10 .other
+  [] at 14,10 2x2 .stairs
+  [] at 14,13 2x5 .restroom
+
+  // 教室
+  row at 18,6 each 6x6 .classroom { [595..593] }
+  row at 18,13 each 6x5 .classroom { [585..583] }
+  [] at 38,13 2x5 .restroom
+  [共同研究室] at 42,6 6x12 .facility { x-funmary-lines: "共同/研究室" }
+  [] at 14,20 2x2 .stairs
+  [EV] at 34,20 2x2 .elevator
+  [] at 38,20 2x2 .stairs
+
+  // 研究室
+  row at 0,25 each 2x4 .office {
+    [536..531]
+    skip to 14
+    [] .other
+    skip to 18
+    [] 1x4 .restroom
+    skip to 20
+    [529..522]
+  }
+  [] at 38,24 2x5 .other
+  [会議室] at 44,24 4x8 .facility
+  [] at 0,30 12x2 .other
+  [] at 14,30 2x2 .other
+  [] at 18,30 18x2 .other
+  [M502] at 38,30 2x2 .office
+  [M501] at 44,32 4x2 .office
+  [] at 43,36 4x2 .other
+  [] at 43,38 4x3 .restroom
+  [調整室] at 43,42 4x2 .facility
+
+  // 南側
+  [] at 14,42 2x2 .stairs
+  [] at 38,42 2x2 .stairs
+  [EV] at 38,52 2x2 .elevator
+  [講堂] at 42,44 6x12 .classroom
+}

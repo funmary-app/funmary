@@ -68,9 +68,6 @@
 		});
 	}
 
-	// どの階も同じ大きさの枠の上端に揃えて置き、階を切り替えても地図の大きさと位置が変わらないようにする
-	const offsetX = $derived((MAP_FRAME.width - floor.width) / 2);
-
 	const titleId = $derived(`map-title-${floor.id}`);
 	const corridorId = $derived(`map-corridor-${floor.id}`);
 	const hatchId = $derived(`map-hatch-${floor.id}`);
@@ -193,55 +190,53 @@
 						<line class="hatch-line" x1="0" y1="0" x2="0" y2="0.8" />
 					</pattern>
 				</defs>
-				<g transform="translate({offsetX} 0)">
-					{#each floor.slabs as slab, index (index)}
-						{@render shape(slab, 'outline')}
-					{/each}
-					{#each floor.slabs as slab, index (index)}
-						{@render shape(slab, 'floor')}
-						{@render shape(slab, undefined, `url(#${corridorId})`)}
-					{/each}
-					{#each floor.areas as area, index (index)}
-						{#if area.kind === 'classroom' && area.room}
-							{@const room = area.room}
-							<g
-								role="button"
-								tabindex="0"
-								class={[
-									'classroom',
-									usedRooms.has(room) && 'used',
-									selectedRoom === room && 'selected',
-								]}
-								aria-label="{room}{usedRooms.has(room) ? ' (授業あり)' : ''}"
-								aria-current={selectedRoom === room ? 'true' : undefined}
-								onclick={(event) => selectRoom(event, room)}
-								onkeydown={(event) => onRoomKeydown(event, room)}
-							>
-								{@render shape(area)}
-								{@render label(area)}
-							</g>
-						{:else if area.kind === 'space'}
-							<g class="space">{@render label(area)}</g>
-						{:else}
-							<g class={area.kind}>
-								{@render shape(area)}
-								{#if area.kind === 'other'}
-									{@render shape(area, 'pattern', `url(#${hatchId})`)}
-								{:else if area.kind === 'stairs'}
-									{#each treads(area) as tread, treadIndex (treadIndex)}
-										<line class="tread" {...tread} />
-									{/each}
-								{/if}
-								{#if area.label.length > 0}{@render label(area)}{/if}
-							</g>
-						{/if}
-					{/each}
-					{#each floor.marks as mark (mark.label)}
-						<text class="label mark" x={mark.x} y={mark.y} dy="0.35em" font-size="1.4">
-							{mark.label}
-						</text>
-					{/each}
-				</g>
+				{#each floor.slabs as slab, index (index)}
+					{@render shape(slab, 'outline')}
+				{/each}
+				{#each floor.slabs as slab, index (index)}
+					{@render shape(slab, 'floor')}
+					{@render shape(slab, undefined, `url(#${corridorId})`)}
+				{/each}
+				{#each floor.areas as area, index (index)}
+					{#if area.kind === 'classroom' && area.room}
+						{@const room = area.room}
+						<g
+							role="button"
+							tabindex="0"
+							class={[
+								'classroom',
+								usedRooms.has(room) && 'used',
+								selectedRoom === room && 'selected',
+							]}
+							aria-label="{room}{usedRooms.has(room) ? ' (授業あり)' : ''}"
+							aria-current={selectedRoom === room ? 'true' : undefined}
+							onclick={(event) => selectRoom(event, room)}
+							onkeydown={(event) => onRoomKeydown(event, room)}
+						>
+							{@render shape(area)}
+							{@render label(area)}
+						</g>
+					{:else if area.kind === 'space'}
+						<g class="space">{@render label(area)}</g>
+					{:else}
+						<g class={area.kind}>
+							{@render shape(area)}
+							{#if area.kind === 'other'}
+								{@render shape(area, 'pattern', `url(#${hatchId})`)}
+							{:else if area.kind === 'stairs'}
+								{#each treads(area) as tread, treadIndex (treadIndex)}
+									<line class="tread" {...tread} />
+								{/each}
+							{/if}
+							{#if area.label.length > 0}{@render label(area)}{/if}
+						</g>
+					{/if}
+				{/each}
+				{#each floor.marks as mark (mark.label)}
+					<text class="label mark" x={mark.x} y={mark.y} dy="0.35em" font-size="1.4">
+						{mark.label}
+					</text>
+				{/each}
 			</svg>
 		</div>
 	</div>

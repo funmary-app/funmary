@@ -1,0 +1,140 @@
+// 研究棟の 1 階と 2 階。升目と向きは本部棟 (main.layia) と同じ。
+// 2 階は、東の通路で本部棟 3 階のモールの西の端とつながる。
+building: "研究棟"
+language: "ja"
+
+floor 1 [研究棟 1 階] {
+  // 床の外形
+  outline at 0,0 22x30
+  outline at 22,0 4x24
+
+  column at 0,0 each 4x2 .office {
+    [R611..R610]
+    skip to 6
+    [] .stairs
+    [R609..R604]
+    [] .stairs
+    skip to 24
+    [R603..R601]
+  }
+
+  column at 5,0 each 3x3 .other {
+    []
+    skip to 4
+    [] 3x20
+    skip to 25
+    [] 3x5
+  }
+
+  column at 8,0 each 3x4 .office {
+    [R627] 3x3
+    skip to 4
+    [R626..R622]
+    skip to 25
+    [R621] 3x3
+    [] 2x2 .other
+  }
+  [] at 10,28 1x2 .other
+
+  column at 13,0 each 4x4 .office {
+    [R637..R636]
+    [R635..R634] 4x3
+    [R633] 4x2
+    [R632]
+    skip to 22
+    [R631]
+    [] .restroom
+  }
+
+  column at 17,14 each 4x4 .office {
+    [] 4x2 .other
+    [R642]
+  }
+  [EV] at 17,22 2x2 .elevator
+  [] at 19,22 2x2 .stairs
+  [R641] at 17,24 5x4 .office
+  [] at 17,28 5x2 .other
+
+  column at 22,0 each 4x2 .office {
+    [R657..R656]
+    skip to 6
+    [] .stairs
+    [R655..R652]
+    [R651] 4x6
+    [] .other
+  }
+}
+
+floor 2 [研究棟 2 階] {
+  // 床の外形
+  outline at 0,0 5x30
+  outline at 8,0 2x3
+  outline at 5,3 8x1
+  outline at 9,8 2x12
+  outline at 11,3 2x22
+  outline at 5,24 8x1
+  outline at 8,25 2x5
+  outline at 10,28 1x2
+  outline at 15,0 2x9
+  outline at 13,9 9x1
+  outline at 21,0 1x14
+  outline at 22,0 4x20
+  outline at 13,14 13x6
+  outline at 13,20 30x2
+  outline at 16,22 6x2
+  outline at 16,24 1x6
+  outline at 13,26 3x4
+  outline at 17,28 5x2
+  outline at 22,22 9x2
+  outline at 31,22 12x8
+  outline at 43,20 5x10
+
+  // 西側
+  column at 0,0 each 4x2 .office {
+    [R711..R710]
+    skip to 6
+    [] .stairs
+    [R709]
+    [] 4x4 .other
+    [R706..R704]
+    [] .stairs
+    skip to 24
+    [R703..R701]
+  }
+  [] at 8,0 2x3 .other
+  column at 9,8 each 2x4 .office {
+    [R725] .classroom
+    [R724..R723]
+  }
+  [] at 8,25 2x5 .other
+  [] at 10,28 1x2 .other
+
+  // 中央
+  [] at 15,0 2x9 .other
+  column at 22,0 each 4x2 .office {
+    [R757..R756]
+    skip to 6
+    [] .stairs
+    [R755..R753]
+  }
+  [] at 13,14 2x2 .other
+  [] at 15,14 2x2 .other
+  [R731] at 13,16 4x4 .office
+  [] at 17,14 9x6 .other
+  [本部棟へ] at 28,21 .entrance
+  [EV] at 17,22 2x2 .elevator
+  [] at 19,22 2x2 .stairs
+  [] at 21,22 1x2 .other
+  [R751] at 22,22 4x2 .office
+  [] at 26,22 5x2 .other
+  [] at 13,26 3x4 .restroom
+  [] at 17,28 5x2 .other
+
+  // 東側
+  row at 31,22 each 4x8 .classroom { [R781..R782] }
+  [EV] at 39,22 2x2 .elevator
+  [] at 39,26 1x2 .stairs
+  [] at 41,26 2x4 .restroom
+  [] at 39,28 2x2 .restroom
+  [R791] at 43,20 5x10 .classroom
+}
