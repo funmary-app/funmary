@@ -43,9 +43,9 @@
 		stairs: 1,
 	};
 
-	/** 文字の幅を、全角を 1 として数える。数字や英字はおよそ 0.6 */
+	/** 文字の幅を、全角を 1 として数える。数字や英字は、太字の大文字でも枠に収まるように 0.75 とする */
 	const textWidth = (text: string) =>
-		[...text].reduce((sum, char) => sum + (char.charCodeAt(0) < 0x80 ? 0.6 : 1), 0);
+		[...text].reduce((sum, char) => sum + (char.charCodeAt(0) < 0x80 ? 0.75 : 1), 0);
 
 	function fontSize(area: MapArea) {
 		const { w, h } = area.labelBox ?? area;
