@@ -71,6 +71,13 @@ describe('mapFloors', () => {
 		});
 	});
 
+	it('円の部屋は、円を囲む長方形に round を付けて返す', () => {
+		const floor = floorOf('[円形広場] at 1.5,2 5x4 round .space');
+		expect(floor?.areas).toEqual([
+			{ kind: 'space', label: ['円形広場'], x: 3, y: 4, w: 10, h: 8, round: true },
+		]);
+	});
+
 	it('大きさのない部屋は、文字だけの目印にする', () => {
 		const floor = floorOf('[出入口] at 3,5 .entrance');
 		expect(floor).toMatchObject({ areas: [], marks: [{ x: 6, y: 10, label: '出入口' }] });
@@ -84,7 +91,8 @@ describe('mapFloors', () => {
 			'読めない文字の枠',
 			'[食堂] at 0,0 shape 0,0 2,0 0,2 .facility { x-funmary-label-box: "左上" }',
 		],
-		['図に描けない円', '[食堂] at 0,0 2x2 round .facility'],
+		['図に描けない、回した楕円', '[食堂] at 0,0 turn 30deg 4x2 round .facility'],
+		['図に描けない、一部だけ丸い形', '[食堂] at 0,0 shape 0,0 4,0 ~6,2 4,4 0,4 .facility'],
 		['図に描けない切り取り', '[食堂] at 0,0 4x4 .facility { cut at 1,1 1x1 }'],
 	])('%sは、その行の番号の付いたエラーにする', (_, contents) => {
 		expect(() => floorOf(contents)).toThrow(expect.objectContaining({ line: 3 }));

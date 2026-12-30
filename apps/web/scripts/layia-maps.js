@@ -31,13 +31,28 @@ const AREA_KINDS = new Set(
 const LABEL_BOX = /^(\d+),(\d+) (\d+)x(\d+)$/;
 
 /**
+ * 円 (楕円) なら、それを囲む長方形。Layia は、円を上の端から始まる 2 つの半円で表す
+ * @param {LayiaRoom | LayiaOutline} area
+ */
+function ellipseOf({ parts, cuts }) {
+	const [path, ...added] = parts;
+	if (!path || added.length > 0 || cuts.length > 0 || path.sides.length !== 2) return;
+	const [x, top] = path.start;
+	const [{ to, arc }, back] = path.sides;
+	if (!arc || !back.arc || arc.turn !== 0 || to[0] !== x) return;
+	const [rx, ry] = arc.radii;
+	if (back.arc.radii[0] !== rx || back.arc.radii[1] !== ry || to[1] - top !== ry * 2) return;
+	return { x: (x - rx) * CELL, y: top * CELL, w: rx * 2 * CELL, h: ry * 2 * CELL };
+}
+
+/**
  * @param {LayiaRoom | LayiaOutline} area
  * @returns {{ x: number; y: number }[]}
  */
 function cornersOf({ parts, cuts, line }) {
 	const [path, ...added] = parts;
 	if (!path || added.length > 0 || cuts.length > 0 || path.sides.some((side) => side.arc)) {
-		throw new LayiaError({ line, message: '学内マップに描けるのは、長方形と多角形だけです' });
+		throw new LayiaError({ line, message: '学内マップに描けるのは、長方形、多角形、円だけです' });
 	}
 	const points = [path.start, ...path.sides.map((side) => side.to)];
 	const [first, last] = [path.start, points[points.length - 1]];
@@ -47,6 +62,8 @@ function cornersOf({ parts, cuts, line }) {
 
 /** @param {LayiaRoom | LayiaOutline} area */
 function shapeOf(area) {
+	const ellipse = ellipseOf(area);
+	if (ellipse) return { ...ellipse, round: true };
 	const corners = cornersOf(area);
 	const xs = corners.map((corner) => corner.x);
 	const ys = corners.map((corner) => corner.y);

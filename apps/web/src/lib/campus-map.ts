@@ -16,17 +16,18 @@ export interface Rect {
 }
 
 /**
- * 床や部屋の形。ふつうは長方形で、斜めの辺がある所だけ outline に頂点を並べる。
- * outline があるときの x, y, w, h は、形の内側に収まる、文字を置く長方形
+ * 床や部屋の形。ふつうは長方形で、斜めの辺がある所だけ outline に頂点を並べ、円は round を付ける。
+ * outline があるときの x, y, w, h は、形の内側に収まる、文字を置く長方形。round のときは、円を囲む長方形
  */
 export interface Shape extends Rect {
 	readonly outline?: readonly { readonly x: number; readonly y: number }[];
+	readonly round?: boolean;
 }
 
 /**
  * 図に描く区画。classroom は時間割に出る教室で、授業の有無で色を変える。
  * office は番号のある研究室やゼミ室、facility は名前のある部屋、other は名前を出さない部屋 (倉庫など)。
- * restroom はトイレ、elevator はエレベーター、stairs は階段、space は通路の中の名前のある場所 (床の色のまま名前だけ出す)
+ * restroom はトイレ、elevator はエレベーター、stairs は階段、space は通路の中の名前のある場所 (床の色のまま、輪郭と名前を出す)
  */
 export interface MapArea extends Shape {
 	readonly kind:

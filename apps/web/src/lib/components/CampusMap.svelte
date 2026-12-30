@@ -148,6 +148,15 @@
 			points={area.outline.map((point) => `${point.x},${point.y}`).join(' ')}
 			style:fill
 		/>
+	{:else if area.round}
+		<ellipse
+			class={className}
+			cx={area.x + area.w / 2}
+			cy={area.y + area.h / 2}
+			rx={area.w / 2}
+			ry={area.h / 2}
+			style:fill
+		/>
 	{:else}
 		<rect class={className} x={area.x} y={area.y} width={area.w} height={area.h} style:fill />
 	{/if}
@@ -217,7 +226,10 @@
 							{@render label(area)}
 						</g>
 					{:else if area.kind === 'space'}
-						<g class="space">{@render label(area)}</g>
+						<g class="space">
+							{@render shape(area)}
+							{@render label(area)}
+						</g>
 					{:else}
 						<g class={area.kind}>
 							{@render shape(area)}
@@ -339,32 +351,38 @@
 		stroke-width: 0.18;
 	}
 	// 部屋は白地を細い線で囲む。隣どうしの線は重なって 1 本に見える
-	.office :is(rect, polygon),
-	.facility :is(rect, polygon),
-	.other :is(rect, polygon),
-	.restroom :is(rect, polygon),
-	.elevator :is(rect, polygon),
-	.stairs :is(rect, polygon),
-	.classroom :is(rect, polygon) {
+	.office :is(rect, polygon, ellipse),
+	.facility :is(rect, polygon, ellipse),
+	.other :is(rect, polygon, ellipse),
+	.restroom :is(rect, polygon, ellipse),
+	.elevator :is(rect, polygon, ellipse),
+	.stairs :is(rect, polygon, ellipse),
+	.classroom :is(rect, polygon, ellipse) {
 		fill: var(--fm-surface);
+		stroke: var(--fm-text-muted);
+		stroke-width: 0.2;
+	}
+	// 壁のない場所なので、床の色のまま輪郭だけを描く
+	.space :is(rect, polygon, ellipse) {
+		fill: none;
 		stroke: var(--fm-text-muted);
 		stroke-width: 0.2;
 	}
 	.other .pattern {
 		stroke: none;
 	}
-	.restroom :is(rect, polygon) {
+	.restroom :is(rect, polygon, ellipse) {
 		fill: var(--fm-makeup-soft);
 	}
 	// エレベーターと階段は、トイレと同じく、部屋を探すときの目印にする
-	.elevator :is(rect, polygon) {
+	.elevator :is(rect, polygon, ellipse) {
 		fill: color-mix(in srgb, var(--fm-link) 22%, var(--fm-surface));
 	}
 	.elevator text {
 		fill: var(--fm-link);
 		font-weight: 700;
 	}
-	.stairs :is(rect, polygon) {
+	.stairs :is(rect, polygon, ellipse) {
 		fill: var(--fm-room-changed-soft);
 	}
 	.tread {
@@ -379,25 +397,25 @@
 	.classroom {
 		cursor: pointer;
 	}
-	.classroom :is(rect, polygon) {
+	.classroom :is(rect, polygon, ellipse) {
 		stroke: var(--fm-text);
 		stroke-width: 0.35;
 	}
 	.classroom text {
 		font-weight: 700;
 	}
-	.classroom.used :is(rect, polygon) {
+	.classroom.used :is(rect, polygon, ellipse) {
 		fill: var(--fm-primary);
 	}
 	.classroom.used text {
 		fill: var(--fm-on-primary);
 	}
-	.classroom.selected :is(rect, polygon) {
+	.classroom.selected :is(rect, polygon, ellipse) {
 		stroke: var(--fm-link);
 		stroke-width: 0.9;
 	}
-	.classroom:hover :is(rect, polygon),
-	.classroom:focus-visible :is(rect, polygon) {
+	.classroom:hover :is(rect, polygon, ellipse),
+	.classroom:focus-visible :is(rect, polygon, ellipse) {
 		stroke: var(--fm-link);
 		stroke-width: 0.6;
 	}
