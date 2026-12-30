@@ -11,7 +11,7 @@
 </script>
 
 {#if status !== 'normal'}
-	{@const Icon = ICONS[status]}
+	{const Icon = $derived(ICONS[status])}
 	<span class={['badge', status]}>
 		<Icon aria-hidden="true" />
 		{STATUS_LABELS[status]}

@@ -84,7 +84,7 @@
 						</p>
 						<div class="actions">
 							{#if subject.personal}
-								<form method="POST" action="?/removePersonalSlot" use:enhance>
+								<form method="POST" action="?/removePersonalSlot" {@attach enhance()}>
 									<input type="hidden" name="subjectId" value={subject.id} />
 									<input type="hidden" name="weekday" value={data.weekday} />
 									<input type="hidden" name="period" value={data.period} />
@@ -94,8 +94,8 @@
 							<form
 								method="POST"
 								action="?/unregister"
-								use:confirmSubmit={'履修登録を取り消します。よろしいですか?'}
-								use:enhance
+								{@attach confirmSubmit(() => '履修登録を取り消します。よろしいですか?')}
+								{@attach enhance()}
 							>
 								<input type="hidden" name="subjectId" value={subject.id} />
 								<Button type="submit" variant="outlined"><Label>登録を取り消す</Label></Button>
@@ -126,7 +126,7 @@
 									.join('、')}
 							</p>
 						{/if}
-						<form method="POST" action="?/register" use:enhance>
+						<form method="POST" action="?/register" {@attach enhance()}>
 							<input type="hidden" name="subjectId" value={subject.id} />
 							<Button type="submit" variant="unelevated"><Label>登録する</Label></Button>
 						</form>
@@ -144,7 +144,7 @@
 	{#if canAddPersonal}
 		<section aria-labelledby="personal-heading">
 			<h2 id="personal-heading">登録した科目をこのコマに足す</h2>
-			<form method="POST" action="?/addPersonalSlot" use:enhance class="personal-form">
+			<form method="POST" action="?/addPersonalSlot" {@attach enhance()} class="personal-form">
 				<input type="hidden" name="weekday" value={data.weekday} />
 				<input type="hidden" name="period" value={data.period} />
 				<SelectField label="科目" name="subjectId" required>

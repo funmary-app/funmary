@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { parseTimetableItems, type PdfTextItem } from './grid.ts';
 
@@ -383,7 +383,7 @@ describe('時間割 PDF の格子の解析', () => {
 		expect(parseTimetableItems([]).kind).toBe('invalid');
 	});
 
-	it('でたらめな文字の配列でも、例外にならず、ok か invalid を返す', () => {
+	it('でたらめな文字の配列でも、例外にならず、ok か invalid を返す', async () => {
 		const arbitrary = fc.array(
 			fc.record({
 				text: fc.oneof(
@@ -408,7 +408,7 @@ describe('時間割 PDF の格子の解析', () => {
 			}),
 			{ maxLength: 120 },
 		);
-		fc.assert(
+		await fc.assert(
 			fc.property(arbitrary, (items) => {
 				expect(['ok', 'invalid']).toContain(parseTimetableItems(items).kind);
 			}),

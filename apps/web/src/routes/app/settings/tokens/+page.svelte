@@ -79,7 +79,7 @@
 
 	<section aria-labelledby="issue-heading">
 		<h2 id="issue-heading">発行する</h2>
-		<form method="POST" action="?/issue" use:enhance class="entry">
+		<form method="POST" action="?/issue" {@attach enhance()} class="entry">
 			<TextField
 				label="名前 (どこで使うかのメモ)"
 				name="name"
@@ -132,8 +132,8 @@
 						<form
 							method="POST"
 							action="?/revoke"
-							use:enhance
-							use:confirmSubmit={'このトークンを無効にします。よろしいですか?'}
+							{@attach enhance()}
+							{@attach confirmSubmit(() => 'このトークンを無効にします。よろしいですか?')}
 						>
 							<input type="hidden" name="id" value={token.id} />
 							<Button type="submit" variant="outlined"><Label>無効にする</Label></Button>

@@ -284,7 +284,7 @@
 								<span class="weekday">{formatWeekday(day.date)}</span>
 							</span>
 							{#if day.note}
-								{@const badge = NOTE_BADGES[day.note.kind]}
+								{const badge = $derived(NOTE_BADGES[day.note.kind])}
 								<span class={['day-badge', day.note.kind]}>
 									<badge.icon aria-hidden="true" />{badge.label}
 								</span>

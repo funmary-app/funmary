@@ -48,8 +48,10 @@
 		<form
 			method="POST"
 			action="?/delete"
-			use:confirmSubmit={'アカウントとデータをすべて消します。元に戻せません。よろしいですか?'}
-			use:enhance
+			{@attach confirmSubmit(
+				() => 'アカウントとデータをすべて消します。元に戻せません。よろしいですか?',
+			)}
+			{@attach enhance()}
 		>
 			<p id="delete-email-note">確かめのため、メールアドレス ({data.email}) を入力してください</p>
 			<TextField

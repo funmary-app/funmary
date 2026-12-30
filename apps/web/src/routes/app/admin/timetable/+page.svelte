@@ -95,7 +95,7 @@
 	<FormNotice error={form?.error} />
 
 	{#if form?.result}
-		{@const result = form.result}
+		{const result = $derived(form.result)}
 		<section class="result" aria-labelledby="result-heading">
 			<h2 id="result-heading">{result.title}を取り込みました</h2>
 			<p role="status">{result.applied?.summary}</p>
@@ -114,7 +114,7 @@
 			method="POST"
 			action="?/previewPdf"
 			enctype="multipart/form-data"
-			use:enhance={submitting}
+			{@attach enhance(submitting)}
 			class="entry"
 		>
 			<label>
@@ -137,11 +137,11 @@
 	</section>
 
 	{#if form?.preview}
-		{@const preview = form.preview}
+		{const preview = $derived(form.preview)}
 		<section class="preview" aria-labelledby="preview-heading">
 			<h2 id="preview-heading">{preview.title} (PDF から読んだ内容)</h2>
 			{@render summary(preview)}
-			<form method="POST" action="?/applyPdf" use:enhance={submitting} class="apply">
+			<form method="POST" action="?/applyPdf" {@attach enhance(submitting)} class="apply">
 				<input type="hidden" name="id" value={preview.id} />
 				{#if preview.warnings.length > 0}
 					<CheckboxField name="confirmWarnings" required>警告の内容を確かめました</CheckboxField>

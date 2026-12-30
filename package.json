@@ -8,7 +8,7 @@
 		"type": "git",
 		"url": "git+https://github.com/funmary-app/funmary.git"
 	},
-	"packageManager": "pnpm@12.28.0",
+	"packageManager": "pnpm@12.31.0",
 	"engines": {
 		"node": ">=24"
 	},
@@ -40,13 +40,13 @@
 		"@funmary/api": "workspace:*",
 		"@layia/eslint-plugin": "catalog:",
 		"@layia/prettier-plugin": "catalog:",
-		"@mizchi/mutator": "^0.5.9",
+		"@mizchi/mutator": "^0.5.15",
 		"@types/node": "catalog:",
 		"@typescript/native": "npm:typescript@^7.0.2",
 		"es-module-lexer": "^3.0.6",
 		"eslint": "catalog:",
 		"eslint-config-prettier": "catalog:",
-		"eslint-plugin-hono": "^1.4.0",
+		"eslint-plugin-hono": "^1.5.0",
 		"eslint-plugin-svelte": "catalog:",
 		"globals": "catalog:",
 		"layia": "catalog:",

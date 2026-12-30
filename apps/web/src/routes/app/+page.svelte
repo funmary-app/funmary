@@ -107,7 +107,7 @@
 	<section aria-labelledby="next-heading" class="next">
 		<h2 id="next-heading">{today.next?.inProgress ? '授業中' : '次の授業'}</h2>
 		{#if today.next}
-			{@const next = today.next}
+			{const next = $derived(today.next)}
 			<p class="next-time">
 				{#if next.date !== today.date}<span class="next-date">{formatDate(next.date)}</span>{/if}
 				{#if next.start && next.end}<time>{next.start}-{next.end}</time>{/if}

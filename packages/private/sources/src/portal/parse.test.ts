@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { parseClassChangePage } from './parse.ts';
 
@@ -161,16 +161,16 @@ describe('parseClassChangePage に崩れた HTML を与える', () => {
 	const kinds = ['ok', 'login-required', 'structure-changed'];
 	const real = fixture('all-kinds.html');
 
-	it('でたらめな文字列でも例外を投げず、3 つの結果のどれかを返す', () => {
-		fc.assert(
+	it('でたらめな文字列でも例外を投げず、3 つの結果のどれかを返す', async () => {
+		await fc.assert(
 			fc.property(fc.string({ unit: 'binary', maxLength: 2000 }), (html) => {
 				expect(kinds).toContain(parseClassChangePage(html, { academicYear: 2026 }).kind);
 			}),
 		);
 	});
 
-	it('実物に近い HTML を途中で切ったり、一部を消したりしても例外を投げない', () => {
-		fc.assert(
+	it('実物に近い HTML を途中で切ったり、一部を消したりしても例外を投げない', async () => {
+		await fc.assert(
 			fc.property(
 				fc.nat({ max: real.length }),
 				fc.nat({ max: real.length }),

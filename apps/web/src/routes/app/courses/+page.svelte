@@ -97,7 +97,7 @@
 		<p>{data.academicYear} 年度の科目から登録します。</p>
 
 		{#if data.reminder}
-			{@const { label, start, started } = data.reminder}
+			{const { label, start, started } = $derived(data.reminder)}
 			<p class="reminder">
 				{started
 					? `${label}の授業が始まっています。`
@@ -170,7 +170,12 @@
 									{#each subject.personalSlots as slot (`${slot.weekday}-${slot.period}`)}
 										<li>
 											{formatSlot(slot)}{#if slot.room}、{slot.room}{/if}
-											<form method="POST" action="?/removePersonalSlot" use:enhance class="inline">
+											<form
+												method="POST"
+												action="?/removePersonalSlot"
+												{@attach enhance()}
+												class="inline"
+											>
 												<input type="hidden" name="subjectId" value={subject.id} />
 												<input type="hidden" name="weekday" value={slot.weekday} />
 												<input type="hidden" name="period" value={slot.period} />
@@ -188,7 +193,7 @@
 							{#if data.slotSharingMode !== 'closed'}
 								<details>
 									<summary>曜日と時限を登録する</summary>
-									<form method="POST" action="?/addSlot" use:enhance class="slot-form">
+									<form method="POST" action="?/addSlot" {@attach enhance()} class="slot-form">
 										<input type="hidden" name="subjectId" value={subject.id} />
 										<SlotFields />
 										<Button type="submit" variant="unelevated"><Label>登録する</Label></Button>
@@ -205,7 +210,12 @@
 
 							<details>
 								<summary>自分だけに使う曜日と時限を登録する</summary>
-								<form method="POST" action="?/addPersonalSlot" use:enhance class="slot-form">
+								<form
+									method="POST"
+									action="?/addPersonalSlot"
+									{@attach enhance()}
+									class="slot-form"
+								>
 									<input type="hidden" name="subjectId" value={subject.id} />
 									<SlotFields />
 									<Button type="submit" variant="unelevated"><Label>登録する</Label></Button>
@@ -218,8 +228,8 @@
 							<form
 								method="POST"
 								action="?/unregister"
-								use:confirmSubmit={'履修登録を取り消します。よろしいですか?'}
-								use:enhance
+								{@attach confirmSubmit(() => '履修登録を取り消します。よろしいですか?')}
+								{@attach enhance()}
 							>
 								<input type="hidden" name="subjectId" value={subject.id} />
 								<Button type="submit" variant="outlined"><Label>登録を取り消す</Label></Button>
@@ -266,7 +276,7 @@
 										subject.term,
 									)}{#if subject.teacher}、{subject.teacher}{/if}{#if subject.userAdded}、シラバスにない授業{/if}
 								</p>
-								<form method="POST" action="?/register" use:enhance>
+								<form method="POST" action="?/register" {@attach enhance()}>
 									<input type="hidden" name="subjectId" value={subject.id} />
 									<Button type="submit" variant="unelevated"><Label>登録する</Label></Button>
 								</form>
@@ -285,7 +295,7 @@
 					授業の名前は、クラスも含めて書きます (例:
 					キャリアガイダンス)。足した授業は、ほかの利用者も探して登録できます。同じ名前の科目があれば、足さずにそちらを案内します。足した授業は、あなたと管理者が直したり消したりできます。
 				</p>
-				<form method="POST" action="?/createSubject" use:enhance class="slot-form">
+				<form method="POST" action="?/createSubject" {@attach enhance()} class="slot-form">
 					<TextField
 						label="授業の名前"
 						aria-describedby="create-name-note"

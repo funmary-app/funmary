@@ -123,7 +123,7 @@
 {/snippet}
 
 <div class="shell">
-	<header class="top" class:hidden={headerHidden}>
+	<header class={['top', { hidden: headerHidden }]}>
 		<a class="brand" href={resolve('app')}><BrandLogo height="1.75rem" /></a>
 		<div class="top-actions">
 			<NotificationBell unread={data.unreadNotifications} compact />
@@ -143,7 +143,7 @@
 		</div>
 	</nav>
 
-	<main class:bus-page={page.url.pathname === '/app/bus'}>
+	<main class={{ 'bus-page': page.url.pathname === '/app/bus' }}>
 		{@render children()}
 		<footer>
 			{@render unofficial()}

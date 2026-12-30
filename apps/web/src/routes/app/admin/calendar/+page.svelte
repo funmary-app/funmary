@@ -106,13 +106,13 @@
 			method="POST"
 			action="?/previewPdf"
 			enctype="multipart/form-data"
-			use:enhance={() => {
+			{@attach enhance(() => {
 				reading = true;
 				return async ({ update }) => {
 					await update();
 					reading = false;
 				};
-			}}
+			})}
 			class="entry"
 		>
 			<label>
@@ -125,7 +125,7 @@
 		</form>
 
 		{#if form?.pdfPreview}
-			{@const pdf = form.pdfPreview}
+			{const pdf = $derived(form.pdfPreview)}
 			<div class="preview" aria-labelledby="preview-heading" role="region">
 				<h3 id="preview-heading">{pdf.academicYear} 年度の学年暦 (PDF から読んだ内容)</h3>
 				{#if pdf.academicYear !== data.academicYear}
@@ -235,8 +235,10 @@
 								<form
 									method="POST"
 									action="?/deleteTerm"
-									use:confirmSubmit={`${formatTerm(row.term)}の期間を消します。よろしいですか?`}
-									use:enhance
+									{@attach confirmSubmit(
+										() => `${formatTerm(row.term)}の期間を消します。よろしいですか?`,
+									)}
+									{@attach enhance()}
 								>
 									<input type="hidden" name="term" value={row.term} />
 									<Button type="submit" variant="outlined">
@@ -252,7 +254,7 @@
 
 		<details>
 			<summary>日付を入れて学期の期間を入力する</summary>
-			<form method="POST" action="?/saveTerm" use:enhance class="entry">
+			<form method="POST" action="?/saveTerm" {@attach enhance()} class="entry">
 				<SelectField label="学期" name="term" required>
 					{#each data.terms as row (row.term)}
 						<option value={row.term}>{formatTerm(row.term)}</option>
@@ -298,8 +300,10 @@
 						<form
 							method="POST"
 							action="?/deleteSubstituteDay"
-							use:confirmSubmit={`${formatDate(day.date)}の振替授業日を消します。よろしいですか?`}
-							use:enhance
+							{@attach confirmSubmit(
+								() => `${formatDate(day.date)}の振替授業日を消します。よろしいですか?`,
+							)}
+							{@attach enhance()}
 						>
 							<input type="hidden" name="date" value={day.date} />
 							<Button type="submit" variant="outlined">
@@ -312,7 +316,7 @@
 		{/if}
 		<details>
 			<summary>日付を入れて振替授業日を入力する</summary>
-			<form method="POST" action="?/saveSubstituteDay" use:enhance class="entry">
+			<form method="POST" action="?/saveSubstituteDay" {@attach enhance()} class="entry">
 				<TextField
 					label="日付"
 					type="date"
@@ -348,8 +352,10 @@
 						<form
 							method="POST"
 							action="?/deleteNoClassDay"
-							use:confirmSubmit={`${formatDate(day.date)}の休講日を消します。よろしいですか?`}
-							use:enhance
+							{@attach confirmSubmit(
+								() => `${formatDate(day.date)}の休講日を消します。よろしいですか?`,
+							)}
+							{@attach enhance()}
 						>
 							<input type="hidden" name="date" value={day.date} />
 							<Button type="submit" variant="outlined">
@@ -362,7 +368,7 @@
 		{/if}
 		<details>
 			<summary>日付を入れて全学の休講日を入力する</summary>
-			<form method="POST" action="?/saveNoClassDay" use:enhance class="entry">
+			<form method="POST" action="?/saveNoClassDay" {@attach enhance()} class="entry">
 				<TextField
 					label="日付"
 					type="date"

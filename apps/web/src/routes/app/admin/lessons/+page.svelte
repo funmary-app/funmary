@@ -59,14 +59,14 @@
 	label: string,
 	variant: 'unelevated' | 'outlined',
 )}
-	<form method="POST" {action} use:enhance>
+	<form method="POST" {action} {@attach enhance()}>
 		<input type="hidden" name="lessonName" value={lessonName} />
 		<Button type="submit" {variant}><Label>{label}</Label></Button>
 	</form>
 {/snippet}
 
 {#snippet resolveForm(lesson: UnresolvedLesson, label: string)}
-	<form method="POST" action="?/resolve" use:enhance>
+	<form method="POST" action="?/resolve" {@attach enhance()}>
 		<input type="hidden" name="lessonName" value={lesson.lessonName} />
 		<fieldset>
 			<legend>紐付ける科目</legend>
@@ -115,7 +115,7 @@
 						{@render resolveForm(lesson, '紐付ける')}
 						<details>
 							<summary>シラバスにない授業として、科目を作って紐付ける</summary>
-							<form method="POST" action="?/createSubject" use:enhance class="create">
+							<form method="POST" action="?/createSubject" {@attach enhance()} class="create">
 								<input type="hidden" name="lessonName" value={lesson.lessonName} />
 								<TextField
 									label="授業の名前"

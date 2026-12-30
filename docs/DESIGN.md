@@ -45,7 +45,7 @@ Funmary の画面を作るときに使う、レイアウト、文字、配色の
 - 中身の表示を替えるものは SMUI のタブ (`@smui/tab-bar`、科目の画面、バスの平日と休日)、見せ方を選ぶものは SMUI の切り替えのボタン (`@smui/segmented-button`、週の時間割の見せ方、取り込みの方法)
 - 補助の文字は `.muted`、画面の外に隠す文字は `.visually-hidden`
 - 下のタブや左のメニューから直接開けない画面は、見出しの上にパンくず (`Breadcrumb`) を置き、上の階層へ戻れるようにする。設定の下の画面は `SettingsBreadcrumb`
-- 破壊的な操作の前の確認は、フォームに `use:confirmSubmit={'…よろしいですか?'}` を付ける。最上位のレイアウトの SMUI のダイアログ (`ConfirmDialog`) が出て、「続ける」で送る
+- 破壊的な操作の前の確認は、フォームに `{@attach confirmSubmit(() => '…よろしいですか?')}` を付ける。最上位のレイアウトの SMUI のダイアログ (`ConfirmDialog`) が出て、「続ける」で送る
 - フォームの結果は `FormNotice` に渡す。失敗の理由は画面の中に残し、うまくいった知らせは画面の下に短く出す (SMUI の snackbar、`NotifySnackbar`)。スマホでは下のタブの上に出す
 
 ## 操作

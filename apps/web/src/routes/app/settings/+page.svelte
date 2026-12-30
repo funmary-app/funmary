@@ -310,7 +310,7 @@
 					method="POST"
 					action="/auth/logout"
 					data-sveltekit-reload
-					use:confirmSubmit={'ログアウトします。よろしいですか?'}
+					{@attach confirmSubmit(() => 'ログアウトします。よろしいですか?')}
 				>
 					<button type="submit">
 						<IconLogout aria-hidden="true" class="icon" />
