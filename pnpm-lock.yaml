@@ -192,6 +192,12 @@ catalogs:
     '@eslint/js':
       specifier: ^10.0.1
       version: 10.0.1
+    '@layia/eslint-plugin':
+      specifier: ^1.0.0
+      version: 1.0.0
+    '@layia/prettier-plugin':
+      specifier: ^1.0.0
+      version: 1.0.0
     '@layia/vite-plugin':
       specifier: ^1.0.0
       version: 1.0.0
@@ -287,6 +293,12 @@ importers:
       '@funmary/api':
         specifier: workspace:*
         version: link:packages/private/api
+      '@layia/eslint-plugin':
+        specifier: 'catalog:'
+        version: 1.0.0(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(layia@1.0.0)
+      '@layia/prettier-plugin':
+        specifier: 'catalog:'
+        version: 1.0.0(layia@1.0.0)(prettier@3.10.3)
       '@mizchi/mutator':
         specifier: ^0.5.9
         version: 0.5.9(@playwright/test@1.66.1)(vite@8.4.4(@types/node@24.19.5)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1))(vitest@5.1.2(@types/node@24.19.5)(vite@8.4.4(@types/node@24.19.5)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1)))
@@ -314,6 +326,9 @@ importers:
       globals:
         specifier: 'catalog:'
         version: 17.15.0
+      layia:
+        specifier: 'catalog:'
+        version: 1.0.0
       lint-staged:
         specifier: 'catalog:'
         version: 17.7.0
@@ -954,6 +969,23 @@ packages:
   '@kiritan/runtime@0.3.0':
     resolution: {integrity: sha512-oU/5ujAY5JyVwsYzcVNFPpQe1x16JLaHxx817RDFWtPQluLl/x7ZhEpY10lsQ0eDN6wwAomKvoQekfEZpyMkFQ==}
     engines: {node: '>=18'}
+
+  '@layia/eslint-plugin@1.0.0':
+    resolution: {integrity: sha512-DxQsQe1IFnsQplwy1qP9eYepoJAILu+913bJqO9VOG9kk7MtiNHzq5YOmkzVjVurS/L2EgSXfvJNav24WlCw8Q==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      eslint: ^9.0.0 || ^10.0.0
+      layia: 1.0.0
+    peerDependenciesMeta:
+      eslint:
+        optional: true
+
+  '@layia/prettier-plugin@1.0.0':
+    resolution: {integrity: sha512-ToraP6Wb95UMuNF7JrABd/FjgKvt/ii/LhcWIUkmyWOfHgEMWZ9azwkYjYf1aMee692IHITnKLnNK9o9Zb7dOQ==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      layia: 1.0.0
+      prettier: ^3.0.0
 
   '@layia/vite-plugin@1.0.0':
     resolution: {integrity: sha512-crBkczUWpzqZBypxUXgCXxE2FBswo8uaMTV/jm99ponpMXjxQDvf3qFrteswKAxNBjhtycNucIpxWaTUMxlkig==}
@@ -4218,6 +4250,17 @@ snapshots:
   '@keyv/serialize@1.1.1': {}
 
   '@kiritan/runtime@0.3.0': {}
+
+  '@layia/eslint-plugin@1.0.0(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(layia@1.0.0)':
+    dependencies:
+      layia: 1.0.0
+    optionalDependencies:
+      eslint: 10.17.0(jiti@2.7.0)(supports-color@10.2.2)
+
+  '@layia/prettier-plugin@1.0.0(layia@1.0.0)(prettier@3.10.3)':
+    dependencies:
+      layia: 1.0.0
+      prettier: 3.10.3
 
   '@layia/vite-plugin@1.0.0(layia@1.0.0)(vite@8.4.4(@types/node@24.19.5)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1))':
     dependencies:

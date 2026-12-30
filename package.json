@@ -38,6 +38,8 @@
 		"@commitlint/config-conventional": "catalog:",
 		"@eslint/js": "catalog:",
 		"@funmary/api": "workspace:*",
+		"@layia/eslint-plugin": "catalog:",
+		"@layia/prettier-plugin": "catalog:",
 		"@mizchi/mutator": "^0.5.9",
 		"@types/node": "catalog:",
 		"@typescript/native": "npm:typescript@^7.0.2",
@@ -47,6 +49,7 @@
 		"eslint-plugin-hono": "^1.4.0",
 		"eslint-plugin-svelte": "catalog:",
 		"globals": "catalog:",
+		"layia": "catalog:",
 		"lint-staged": "catalog:",
 		"openapi-typescript": "^7.13.0",
 		"prettier": "catalog:",
@@ -65,6 +68,10 @@
 	"lint-staged": {
 		"*.{js,ts,svelte}": [
 			"eslint --fix",
+			"prettier --write"
+		],
+		"*.layia": [
+			"eslint",
 			"prettier --write"
 		],
 		"*.{json,json5,md,yml,yaml,css,scss,html}": "prettier --write"

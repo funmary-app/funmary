@@ -8,6 +8,8 @@ catalog:
   '@commitlint/cli': ^21.3.0
   '@commitlint/config-conventional': ^21.3.0
   '@eslint/js': ^10.0.1
+  '@layia/eslint-plugin': ^1.0.0
+  '@layia/prettier-plugin': ^1.0.0
   '@layia/vite-plugin': ^1.0.0
   '@playwright/test': ^1.66.1
   '@sveltejs/adapter-node': ^6.0.7
