@@ -192,6 +192,9 @@ catalogs:
     '@eslint/js':
       specifier: ^10.0.1
       version: 10.0.1
+    '@layia/vite-plugin':
+      specifier: ^1.0.0
+      version: 1.0.0
     '@playwright/test':
       specifier: ^1.66.1
       version: 1.66.1
@@ -231,6 +234,9 @@ catalogs:
     ical.js:
       specifier: ^2.2.1
       version: 2.2.1
+    layia:
+      specifier: ^1.0.0
+      version: 1.0.0
     lint-staged:
       specifier: ^17.7.0
       version: 17.7.0
@@ -432,6 +438,9 @@ importers:
       '@iconify-json/material-symbols':
         specifier: ^1.2.103
         version: 1.2.103
+      '@layia/vite-plugin':
+        specifier: 'catalog:'
+        version: 1.0.0(layia@1.0.0)(vite@8.4.4(@types/node@24.19.5)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1))
       '@playwright/test':
         specifier: 'catalog:'
         version: 1.66.1
@@ -445,8 +454,8 @@ importers:
         specifier: 'catalog:'
         version: 7.3.3(svelte@5.61.1(@typescript-eslint/types@8.76.0))(vite@8.4.4(@types/node@24.19.5)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1))
       layia:
-        specifier: ^1.0.0-rc.0
-        version: 1.0.0-rc.0
+        specifier: 'catalog:'
+        version: 1.0.0
       sass:
         specifier: ^1.109.0
         version: 1.109.0
@@ -945,6 +954,16 @@ packages:
   '@kiritan/runtime@0.3.0':
     resolution: {integrity: sha512-oU/5ujAY5JyVwsYzcVNFPpQe1x16JLaHxx817RDFWtPQluLl/x7ZhEpY10lsQ0eDN6wwAomKvoQekfEZpyMkFQ==}
     engines: {node: '>=18'}
+
+  '@layia/vite-plugin@1.0.0':
+    resolution: {integrity: sha512-crBkczUWpzqZBypxUXgCXxE2FBswo8uaMTV/jm99ponpMXjxQDvf3qFrteswKAxNBjhtycNucIpxWaTUMxlkig==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      layia: 1.0.0
+      vite: ^7.0.0 || ^8.0.0
+    peerDependenciesMeta:
+      vite:
+        optional: true
 
   '@mizchi/mutator-bun@0.5.9':
     resolution: {integrity: sha512-2IL9g71LB3EKzc1cI1vK0mj/s/i0Mtdm39sM82mnnu7zAwFCRhNd5EFRZ0beq589+yMr2s/1C08ghJEAHQIggA==}
@@ -2862,8 +2881,8 @@ packages:
   known-css-properties@0.37.0:
     resolution: {integrity: sha512-JCDrsP4Z1Sb9JwG0aJ8Eo2r7k4Ou5MwmThS/6lcIe1ICyb7UBJKGRIUUdqc2ASdE/42lgz6zFUnzAIhtXnBVrQ==}
 
-  layia@1.0.0-rc.0:
-    resolution: {integrity: sha512-c+wTM9k5enKRvVHoFwuEY4SJ1FHyuk2YzXz9qsRYkJnFT0O12rYmJ/P7/onzgfPHHaOSgvIrgpp9dRp3dt+X0g==}
+  layia@1.0.0:
+    resolution: {integrity: sha512-AsSpcOc4aiGWW5mMUHb6kCgCdIVVYvmKaHqiJBEecBuQu9d4TgC+sxFc3bamdg6oul7v9dmmBTcxcrSzc22YAg==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -4199,6 +4218,12 @@ snapshots:
   '@keyv/serialize@1.1.1': {}
 
   '@kiritan/runtime@0.3.0': {}
+
+  '@layia/vite-plugin@1.0.0(layia@1.0.0)(vite@8.4.4(@types/node@24.19.5)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1))':
+    dependencies:
+      layia: 1.0.0
+    optionalDependencies:
+      vite: 8.4.4(@types/node@24.19.5)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1)
 
   '@mizchi/mutator-bun@0.5.9(@playwright/test@1.66.1)':
     dependencies:
@@ -5806,7 +5831,7 @@ snapshots:
 
   known-css-properties@0.37.0: {}
 
-  layia@1.0.0-rc.0: {}
+  layia@1.0.0: {}
 
   levn@0.4.1:
     dependencies:

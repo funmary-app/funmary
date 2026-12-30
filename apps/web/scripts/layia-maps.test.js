@@ -1,9 +1,16 @@
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { parse } from 'layia';
+import { build } from 'vite';
 import { describe, expect, it } from 'vitest';
-import { mapFloors } from './layia-maps.js';
+import { layiaMaps, mapFloors } from './layia-maps.js';
 
 /** @param {string} contents 階の中身 */
 const floorOf = (contents) =>
-	mapFloors(`building: "架空棟"\nfloor 2 [架空棟 2 階] {\n${contents}\n}`, 'sample')[0];
+	mapFloors(parse(`building: "架空棟"\nfloor 2 [架空棟 2 階] {\n${contents}\n}`), {
+		path: '/maps/sample.layia',
+	})[0];
 
 describe('mapFloors', () => {
 	it('階ごとに、床と部屋を、升目 1 つの大きさを 2 とした図の座標で返す', () => {
@@ -79,8 +86,30 @@ describe('mapFloors', () => {
 		],
 		['図に描けない円', '[食堂] at 0,0 2x2 round .facility'],
 		['図に描けない切り取り', '[食堂] at 0,0 4x4 .facility { cut at 1,1 1x1 }'],
-		['重なった部屋', '[食堂] at 0,0 2x2 .facility; [売店] at 1,0 2x2 .facility'],
 	])('%sは、その行の番号の付いたエラーにする', (_, contents) => {
 		expect(() => floorOf(contents)).toThrow(expect.objectContaining({ line: 3 }));
+	});
+});
+
+describe('layiaMaps', () => {
+	it('部屋が重なっているだけの警告でも、ファイルと行を示してビルドを止める', async () => {
+		const folder = await mkdtemp(join(tmpdir(), 'funmary-layia-'));
+		try {
+			const map = join(folder, 'sample.layia');
+			await writeFile(
+				map,
+				'floor 1 {\n[食堂] at 0,0 2x2 .facility\n[売店] at 1,0 2x2 .facility\n}\n',
+			);
+			const result = build({
+				root: folder,
+				configFile: false,
+				logLevel: 'silent',
+				plugins: [layiaMaps()],
+				build: { write: false, rolldownOptions: { input: map } },
+			});
+			await expect(result).rejects.toThrow(/sample\.layia:3/);
+		} finally {
+			await rm(folder, { recursive: true, force: true });
+		}
 	});
 });

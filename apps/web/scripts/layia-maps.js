@@ -1,11 +1,12 @@
 // 学内マップのデータ (.layia) を、ビルドのときに図形の並びへ変換する。
 // Layia のパーサーは大きいので、端末へ送るコードには変換した結果だけを入れる。
 import { basename } from 'node:path';
-import { LayiaError, check, parse } from 'layia';
+import layia from '@layia/vite-plugin';
+import { LayiaError } from 'layia';
 
 /** @typedef {import('../src/lib/campus-map.ts').MapArea} MapArea */
-/** @typedef {import('../src/lib/campus-map.ts').MapFloor} MapFloor */
-/** @typedef {ReturnType<typeof parse>['floors'][number]} LayiaFloor */
+/** @typedef {import('layia').Building} Building */
+/** @typedef {Building['floors'][number]} LayiaFloor */
 /** @typedef {LayiaFloor['rooms'][number]} LayiaRoom */
 /** @typedef {LayiaFloor['outlines'][number]} LayiaOutline */
 
@@ -103,17 +104,14 @@ function areaOf(room) {
 }
 
 /**
- * 1 つの建物の .layia から、階ごとの図形を作る。
- * 書き間違いと、部屋の重なりなどの警告は、行番号の付いた LayiaError にする
- * @param {string} source
- * @param {string} buildingId 階の ID の前半。"main" なら、1 階は "main-1" になる
+ * 1 つの建物の地図から、階ごとの図形を作る。
+ * 学内マップに描けない部屋は、行番号の付いた LayiaError にする
+ * @param {Building} building
+ * @param {{ path: string }} file 地図のファイル。階の ID の前半は、拡張子を除いたファイル名にする ("main.layia" の 1 階は "main-1")
  */
-export function mapFloors(source, buildingId) {
-	const building = parse(source);
-	const [warning] = check(source);
-	if (warning) throw new LayiaError(warning);
+export function mapFloors(building, { path }) {
 	return building.floors.map((floor) => ({
-		id: `${buildingId}-${floor.label}`,
+		id: `${basename(path, '.layia')}-${floor.label}`,
 		building: building.name,
 		name: floor.name,
 		tab: floor.label,
@@ -125,22 +123,5 @@ export function mapFloors(source, buildingId) {
 	}));
 }
 
-/**
- * .layia を import すると、階ごとの図形 (MapFloor の配列) を返す Vite のプラグイン
- * @returns {import('vite').Plugin}
- */
-export function layiaMaps() {
-	return {
-		name: 'funmary-layia-maps',
-		transform(source, id) {
-			if (!id.endsWith('.layia')) return;
-			try {
-				const floors = mapFloors(source, basename(id, '.layia'));
-				return { code: `export default ${JSON.stringify(floors)};`, map: null };
-			} catch (error) {
-				if (!(error instanceof LayiaError)) throw error;
-				this.error({ message: error.message, loc: { file: id, line: error.line, column: 0 } });
-			}
-		},
-	};
-}
+/** .layia を import すると、階ごとの図形 (MapFloor の配列) を返す Vite のプラグイン。部屋の重なりなどの警告でもビルドを止める */
+export const layiaMaps = () => layia({ denyWarnings: true, transform: mapFloors });
