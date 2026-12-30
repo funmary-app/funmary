@@ -27,9 +27,6 @@ const AREA_KINDS = new Set(
 	]),
 );
 
-/** 文字を置く長方形の書き方。例: "12,50 3x6" */
-const LABEL_BOX = /^(\d+),(\d+) (\d+)x(\d+)$/;
-
 /**
  * 円 (楕円) なら、それを囲む長方形。Layia は、円を上の端から始まる 2 つの半円で表す
  * @param {LayiaRoom | LayiaOutline} area
@@ -46,7 +43,7 @@ function ellipseOf({ parts, cuts }) {
 }
 
 /**
- * @param {LayiaRoom | LayiaOutline} area
+ * @param {Pick<LayiaOutline, 'parts' | 'cuts' | 'line'>} area
  * @returns {{ x: number; y: number }[]}
  */
 function cornersOf({ parts, cuts, line }) {
@@ -60,43 +57,39 @@ function cornersOf({ parts, cuts, line }) {
 	return points.slice(0, closed ? -1 : undefined).map(([x, y]) => ({ x: x * CELL, y: y * CELL }));
 }
 
+/** @param {{ x: number; y: number }[]} corners */
+function boundsOf(corners) {
+	const xs = corners.map((corner) => corner.x);
+	const ys = corners.map((corner) => corner.y);
+	const [left, top] = [Math.min(...xs), Math.min(...ys)];
+	return { x: left, y: top, w: Math.max(...xs) - left, h: Math.max(...ys) - top };
+}
+
 /** @param {LayiaRoom | LayiaOutline} area */
 function shapeOf(area) {
 	const ellipse = ellipseOf(area);
 	if (ellipse) return { ...ellipse, round: true };
 	const corners = cornersOf(area);
-	const xs = corners.map((corner) => corner.x);
-	const ys = corners.map((corner) => corner.y);
-	const [left, right] = [Math.min(...xs), Math.max(...xs)];
-	const [top, bottom] = [Math.min(...ys), Math.max(...ys)];
-	const bounds = { x: left, y: top, w: right - left, h: bottom - top };
+	const bounds = boundsOf(corners);
 	const isRectangle =
 		corners.length === 4 &&
-		corners.every(({ x, y }) => (x === left || x === right) && (y === top || y === bottom));
+		corners.every(
+			({ x, y }) =>
+				(x === bounds.x || x === bounds.x + bounds.w) &&
+				(y === bounds.y || y === bounds.y + bounds.h),
+		);
 	return isRectangle ? bounds : { ...bounds, outline: corners };
 }
 
 /** @param {LayiaRoom} room */
-function labelOf({ name, custom, line }) {
-	const lines = custom.get('x-funmary-lines');
-	if (lines === undefined) return name === '' ? [] : [name];
-	const label = String(lines).split('/');
-	if (label.join('') !== name) {
-		throw new LayiaError({ line, message: `x-funmary-lines をつなげても「${name}」になりません` });
-	}
-	return label;
+function labelOf({ name, wrap }) {
+	return name === '' ? [] : (wrap ?? [name]);
 }
 
 /** @param {LayiaRoom} room */
-function labelBoxOf({ custom, line }) {
-	const value = custom.get('x-funmary-label-box');
-	if (value === undefined) return {};
-	const match = LABEL_BOX.exec(String(value));
-	if (!match) {
-		throw new LayiaError({ line, message: 'x-funmary-label-box は "12,50 3x6" のように書きます' });
-	}
-	const [x, y, w, h] = match.slice(1).map((number) => Number(number) * CELL);
-	return { x, y, w, h };
+function labelBoxOf({ namePlace, line }) {
+	if (!namePlace) return {};
+	return { labelBox: boundsOf(cornersOf({ parts: [namePlace], cuts: [], line })) };
 }
 
 /**

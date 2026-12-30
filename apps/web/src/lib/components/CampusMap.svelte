@@ -48,11 +48,12 @@
 		[...text].reduce((sum, char) => sum + (char.charCodeAt(0) < 0x80 ? 0.6 : 1), 0);
 
 	function fontSize(area: MapArea) {
+		const { w, h } = area.labelBox ?? area;
 		const longest = Math.max(...area.label.map(textWidth), 1);
 		return Math.min(
 			FONT_SIZE[area.kind],
-			(area.w * 0.85) / longest,
-			(area.h * 0.8) / area.label.length / 1.2,
+			(w * 0.85) / longest,
+			(h * 0.8) / area.label.length / 1.2,
 		);
 	}
 
@@ -164,14 +165,15 @@
 
 {#snippet label(area: MapArea)}
 	{@const size = fontSize(area)}
+	{@const box = area.labelBox ?? area}
 	<text
 		class="label"
-		x={area.x + area.w / 2}
-		y={area.y + area.h / 2 - ((area.label.length - 1) * size * 1.2) / 2}
+		x={box.x + box.w / 2}
+		y={box.y + box.h / 2 - ((area.label.length - 1) * size * 1.2) / 2}
 		font-size={size}
 	>
 		{#each area.label as line, index (index)}
-			<tspan x={area.x + area.w / 2} dy={index === 0 ? '0.35em' : '1.2em'}>{line}</tspan>
+			<tspan x={box.x + box.w / 2} dy={index === 0 ? '0.35em' : '1.2em'}>{line}</tspan>
 		{/each}
 	</text>
 {/snippet}

@@ -1,9 +1,9 @@
 // 学内マップの図形。本部棟 1 階から 5 階と、研究棟 1 階、2 階の、部屋の並びを持つ。
-// データは campus-map/ の .layia に建物ごとに書き、ビルドのときに図形へ変換する。
+// データは、サブモジュールの fun-map/ (https://github.com/funmary-app/fun-map) に建物ごとの .layia がある。ビルドのときに図形へ変換する。
 
 import { splitRoomNames } from '@funmary/core';
-import mainFloors from './campus-map/main.layia';
-import researchFloors from './campus-map/research.layia';
+import mainFloors from './fun-map/maps/main.layia';
+import researchFloors from './fun-map/maps/research.layia';
 
 export type FloorId =
 	'main-1' | 'main-2' | 'main-3' | 'main-4' | 'main-5' | 'research-1' | 'research-2';
@@ -17,7 +17,7 @@ export interface Rect {
 
 /**
  * 床や部屋の形。ふつうは長方形で、斜めの辺がある所だけ outline に頂点を並べ、円は round を付ける。
- * outline があるときの x, y, w, h は、形の内側に収まる、文字を置く長方形。round のときは、円を囲む長方形
+ * どちらのときも、x, y, w, h は形を囲む長方形
  */
 export interface Shape extends Rect {
 	readonly outline?: readonly { readonly x: number; readonly y: number }[];
@@ -32,6 +32,8 @@ export interface Shape extends Rect {
 export interface MapArea extends Shape {
 	readonly kind:
 		'classroom' | 'office' | 'facility' | 'other' | 'restroom' | 'elevator' | 'stairs' | 'space';
+	/** 名前を置く長方形。なければ、部屋の真ん中に置く */
+	readonly labelBox?: Rect;
 	/** 図に出す文字。行ごとに分ける */
 	readonly label: readonly string[];
 	/** 時間割の教室の名前 (classroom のとき)。findMapRoom で引く */
