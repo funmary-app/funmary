@@ -110,6 +110,9 @@ const API_PATHS = [
 	'/signup',
 ];
 
+/** ロゴとアイコンのパスか。誰にでも同じ画像を返す */
+const isBrandImage = (path: string) => path === '/favicon.ico' || path.startsWith('/brand/');
+
 /** ログイン用の Google の OAuth クライアントを、開発サーバーで試すときの公開 URL */
 const DEV_ORIGIN = 'http://localhost:5173';
 
@@ -472,7 +475,11 @@ export const handle: Handle = async ({ event, resolve }) => {
 	const started = performance.now();
 	event.locals.user = null;
 	event.locals.theme = parseThemePreference(event.cookies.get(THEME_COOKIE));
-	const sessionToken = event.cookies.get(sessionCookieName(publicOrigin));
+	// ロゴとアイコンの応答は、共有のキャッシュに残してよい (Cache-Control: public) ので、セッションの Cookie を付けない。
+	// 付けると、ログアウトのすぐあとに画像の応答が届いたとき、消した Cookie が戻ってしまう
+	const sessionToken = isBrandImage(path)
+		? undefined
+		: event.cookies.get(sessionCookieName(publicOrigin));
 	if (authStore && sessionToken) {
 		// 使うたびに DB の有効期限が延びるので、Cookie の期限も延ばす
 		event.locals.user = authStore.resolveSession(sessionToken, new Date());
