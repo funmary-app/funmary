@@ -1,24 +1,15 @@
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { createAuthStore, openDatabase, type AuthStore, type Database } from '@funmary/db';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { createAuthStore, type AuthStore, type Database } from '@funmary/db';
+import { useTestDatabase } from '@funmary/db/testing';
+import { describe, expect, it } from 'vitest';
 import type { GoogleClaims, Registration } from './sign-in-policy.ts';
 import { createAuthService, FLOW_TTL_MS, type OidcClient } from './service.ts';
 
-let dir: string;
 let database: Database;
 let store: AuthStore;
 
-beforeEach(() => {
-	dir = mkdtempSync(join(tmpdir(), 'funmary-service-'));
-	database = openDatabase(join(dir, 'funmary.db'), { backupDir: join(dir, 'backups') });
+useTestDatabase('funmary-service-', (db) => {
+	database = db;
 	store = createAuthStore(database);
-});
-
-afterEach(() => {
-	database.close();
-	rmSync(dir, { recursive: true, force: true });
 });
 
 const T0 = new Date('2026-10-01T00:00:00Z');
