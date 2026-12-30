@@ -38,6 +38,11 @@ catalog:
   vite: ^8.4.4
   vitest: ^5.1.2
 
+# htmlparser2 (linkedom の依存) が使う domutils 3 系には、深い入れ子の HTML で処理が重くなる脆弱性がある。
+# linkedom が htmlparser2 12 以上に上がったら、この指定を消す
+overrides:
+  htmlparser2>domutils: ^4.1.0
+
 # 依存のインストール時スクリプトは、ここで許可したものだけを動かす
 allowBuilds:
   # sass の監視用 (任意の依存)。テーマの変換では監視を使わないので、ネイティブのビルドは動かさない
