@@ -54,7 +54,7 @@
 		"@sveltejs/kit": "catalog:",
 		"@sveltejs/vite-plugin-svelte": "catalog:",
 		"layia": "catalog:",
-		"sass": "^1.109.0",
+		"sass": "^2.3.0",
 		"svelte": "catalog:",
 		"svelte-check": "catalog:",
 		"tsdown": "catalog:",
