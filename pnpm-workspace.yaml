@@ -22,7 +22,7 @@ catalog:
   eslint-plugin-svelte: ^3.24.1
   fast-check: ^4.11.0
   globals: ^17.15.0
-  hono: ^4.13.27
+  hono: ^5.0.6
   ical.js: ^2.2.1
   layia: ^1.0.0
   lint-staged: ^17.7.0
