@@ -1,6 +1,6 @@
 // 管理画面と、管理者、moderator が使う画面。
 import { join } from 'node:path';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { openDatabase } from '@funmary/db';
 import {
 	oidc,
@@ -201,7 +201,7 @@ test.describe('管理画面', () => {
 
 test.describe('曜日と時限の確認', () => {
 	/** ログイン済みの利用者を、直接 DB でモデレーターにする (昇格の画面はまだない) */
-	function promoteToModerator(email: string) {
+	function promoteToModerator(email) {
 		const dataDir = testDataDir();
 		const database = openDatabase(join(dataDir, 'funmary.db'), {
 			backupDir: join(dataDir, 'backups'),
@@ -304,14 +304,14 @@ test.describe('学年暦の管理', () => {
 		});
 	});
 
-	const loginAsAdmin = (page: Page) => signInAs(page, 'e2e-admin@fun.ac.jp');
+	const loginAsAdmin = (page) => signInAs(page, 'e2e-admin@fun.ac.jp');
 
 	test('設定の項目の説明は、学年暦が推定のままの項目だけを強調し、ほかは補足の文字で出す', async ({
 		page,
 	}) => {
 		await loginAsAdmin(page);
 		await page.goto('/app/settings');
-		const style = (text: string | RegExp) =>
+		const style = (text) =>
 			page.getByText(text, { exact: true }).evaluate((element) => {
 				const { color, fontWeight } = getComputedStyle(element);
 				return { color, fontWeight };
@@ -526,7 +526,7 @@ test.describe('学内のネットワーク', () => {
 	test.beforeEach(clearRanges);
 	test.afterAll(clearRanges);
 
-	const openPage = async (page: Page) => {
+	const openPage = async (page) => {
 		await oidc.setIdentity({
 			sub: 'e2e-admin@fun.ac.jp',
 			email: 'e2e-admin@fun.ac.jp',

@@ -1,12 +1,12 @@
 // このアプリについての画面。
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { REPOSITORY_URL } from '../src/lib/repository.ts';
 import { useMockOidc, signInAs, answerConfirm } from './support.ts';
 
 useMockOidc();
 
 test.describe('このアプリについて', () => {
-	const loginAs = (page: Page) => signInAs(page, `e2e-about-${Date.now()}@fun.ac.jp`);
+	const loginAs = (page) => signInAs(page, `e2e-about-${Date.now()}@fun.ac.jp`);
 
 	test('設定の「アカウント」のすぐ上に、6 つの項目が並ぶ', async ({ page }) => {
 		await loginAs(page);
@@ -58,7 +58,7 @@ test.describe('このアプリについて', () => {
 	}) => {
 		await loginAs(page);
 		await page.goto('/license');
-		const license = (name: string) =>
+		const license = (name) =>
 			page.locator('details').filter({ has: page.getByText(name, { exact: true }) });
 
 		await page.getByText('BSD-3-Clause', { exact: true }).click();

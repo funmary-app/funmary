@@ -9,7 +9,7 @@ const port = 4173;
 const sharedPort = 4175;
 
 /** 全体の設定を変えるテストのファイル。ほかのテストの確かめる画面を変えてしまうので、2 つ目のサーバーと別の DB で動かす */
-const SHARED_SETTINGS = ['admin.test.ts', 'notifications.test.ts'];
+const SHARED_SETTINGS = ['admin.test.js', 'notifications.test.js'];
 
 const secrets = generateSecrets();
 
@@ -67,7 +67,7 @@ export default defineConfig({
 		{
 			name: 'server',
 			use: { ...devices['Desktop Chrome'] },
-			testMatch: 'healthz.test.ts',
+			testMatch: 'healthz.test.js',
 		},
 		// サーバーが DB を作ったあとに、登録の方式を入れる (registration.setup.ts)
 		{
@@ -78,7 +78,7 @@ export default defineConfig({
 		},
 		// 全体の設定 (曜日と時限の登録のしかた、学期の期間、招待の方式、Webhook の上限など) を変えるファイルは、2 つ目のサーバーで、ほかのファイルと同時に動かす。この 2 つのファイルは、互いに別の設定を変えるので、並べて動かせる。
 		// Playwright は、同時に動かせるテストを projects の順に配るので、時間のかかるこのファイルを先に置いて、最後まで残らないようにする
-		{ ...sharedServer, name: 'shared-server', testMatch: 'healthz.test.ts' },
+		{ ...sharedServer, name: 'shared-server', testMatch: 'healthz.test.js' },
 		{
 			...sharedServer,
 			name: 'shared-registration',
@@ -95,7 +95,7 @@ export default defineConfig({
 		{
 			name: 'chromium',
 			use: { ...devices['Desktop Chrome'] },
-			testIgnore: ['healthz.test.ts', ...SHARED_SETTINGS],
+			testIgnore: ['healthz.test.js', ...SHARED_SETTINGS],
 			dependencies: ['registration'],
 		},
 	],

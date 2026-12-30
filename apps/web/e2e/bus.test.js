@@ -92,9 +92,9 @@ test.describe('バス', () => {
 		expect(nextBus).not.toBeNull();
 		expect(route).not.toBeNull();
 		expect(timetable).not.toBeNull();
-		expect(nextBus!.x + nextBus!.width).toBeLessThanOrEqual(route!.x);
-		expect(timetable!.y).toBeGreaterThanOrEqual(
-			Math.max(nextBus!.y + nextBus!.height, route!.y + route!.height),
+		expect(nextBus.x + nextBus.width).toBeLessThanOrEqual(route.x);
+		expect(timetable.y).toBeGreaterThanOrEqual(
+			Math.max(nextBus.y + nextBus.height, route.y + route.height),
 		);
 	});
 
@@ -136,8 +136,8 @@ test.describe('バス', () => {
 		expect(firstRoute).not.toBeNull();
 		expect(firstSection).not.toBeNull();
 		// 文字の大きさが違うので、上端ではなく、縦の範囲が重なる (同じ行にある) ことを確かめる
-		expect(firstSection!.y).toBeLessThan(firstRoute!.y + firstRoute!.height);
-		expect(firstRoute!.y).toBeLessThan(firstSection!.y + firstSection!.height);
+		expect(firstSection.y).toBeLessThan(firstRoute.y + firstRoute.height);
+		expect(firstRoute.y).toBeLessThan(firstSection.y + firstSection.height);
 		for (const column of [routes, sections]) {
 			const positions = await column.evaluateAll((elements) =>
 				elements.map((element) => element.getBoundingClientRect().x),
@@ -161,7 +161,7 @@ test.describe('バス', () => {
 				.boundingBox();
 			expect(route).not.toBeNull();
 			expect(section).not.toBeNull();
-			expect(section!.y).toBeGreaterThanOrEqual(route!.y + route!.height - 1);
+			expect(section.y).toBeGreaterThanOrEqual(route.y + route.height - 1);
 			const main = page.getByRole('main');
 			await expect(main).toHaveJSProperty(
 				'scrollWidth',

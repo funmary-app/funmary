@@ -1,6 +1,6 @@
 // Google のログインの通し。Google の代わりに、テスト用の OpenID Connect のサーバーを使う (support.ts)。
 // サーバーは本物の RS256 で署名した ID トークンを返すので、アプリは本番と同じ手順 (PKCE、state、nonce、署名の検証) を通る。
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { oidc, signIn, useMockOidc, answerConfirm, holdScripts } from './support.ts';
 
 useMockOidc();
@@ -44,12 +44,9 @@ test.describe('ホーム画面に追加 (PWA)', () => {
 		const manifest = await request.get('/manifest.webmanifest');
 		expect(manifest.status()).toBe(200);
 		expect(manifest.headers()['content-type']).toContain('manifest+json');
-		const body = (await manifest.json()) as { icons: { src: string }[] };
+		const body = await manifest.json();
 		expect(body).toMatchObject({ start_url: '/app', scope: '/app', display: 'standalone' });
-		for (const icon of [
-			...body.icons.map((i: { src: string }) => i.src),
-			'/brand/apple-touch-icon.png',
-		]) {
+		for (const icon of [...body.icons.map((i) => i.src), '/brand/apple-touch-icon.png']) {
 			const response = await request.get(icon);
 			expect(response.status(), icon).toBe(200);
 			expect(response.headers()['content-type']).toBe('image/png');
@@ -60,7 +57,7 @@ test.describe('ホーム画面に追加 (PWA)', () => {
 		browser,
 	}) => {
 		const email = 'e2e-pwa@fun.ac.jp';
-		const login = async (page: Page) => {
+		const login = async (page) => {
 			await oidc.setIdentity({ sub: email, email, email_verified: true, hd: 'fun.ac.jp' });
 			await signIn(page);
 			await expect(page).toHaveURL('/app');

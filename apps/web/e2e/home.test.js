@@ -32,7 +32,7 @@ const PIXEL = Buffer.from(
 );
 
 test('文字は、端末によらず、Funmary から配る LINE Seed JP で出す', async ({ page }) => {
-	const fontRequests: string[] = [];
+	const fontRequests = [];
 	page.on('request', (request) => {
 		if (request.resourceType() === 'font') fontRequests.push(request.url());
 	});

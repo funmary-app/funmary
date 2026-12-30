@@ -1,5 +1,5 @@
 // 今日と週の時間割、自分の予定。
-import { expect, test, type Page, type Locator } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { createCourseStore, createSubjectStore } from '@funmary/db';
 import { oidc, signIn, useMockOidc, seedSubjects, answerConfirm, holdScripts } from './support.ts';
 
@@ -10,7 +10,7 @@ test.describe('今日と週の時間割', () => {
 	const sub = `e2e-week-${Date.now()}`;
 	const email = `${sub}@fun.ac.jp`;
 
-	const loginAs = async (page: Page) => {
+	const loginAs = async (page) => {
 		await oidc.setIdentity({ sub, email, email_verified: true, hd: 'fun.ac.jp' });
 		await signIn(page);
 		await expect(page).toHaveURL('/app');
@@ -33,9 +33,7 @@ test.describe('今日と週の時間割', () => {
 				},
 				new Date(),
 			);
-			const user = database.sqlite.prepare('SELECT id FROM users WHERE email = ?').get(email) as {
-				id: string;
-			};
+			const user = database.sqlite.prepare('SELECT id FROM users WHERE email = ?').get(email);
 			const courses = createCourseStore(database);
 			courses.register(user.id, subjectId, new Date());
 			database.sqlite.prepare('DELETE FROM timetable_slots WHERE subject_id = ?').run(subjectId);
@@ -58,7 +56,7 @@ test.describe('今日と週の時間割', () => {
 	const seedSlotSubjects = () =>
 		seedSubjects((database) => {
 			const subjects = createSubjectStore(database);
-			const subject = (syllabusId: string, name: string) =>
+			const subject = (syllabusId, name) =>
 				subjects.upsert(
 					{
 						academicYear: 2026,
@@ -107,7 +105,7 @@ test.describe('今日と週の時間割', () => {
 		await page.goto('/app/week?date=2026-10-07');
 		await page.getByRole('radio', { name: '週', exact: true }).click();
 
-		const top = async (locator: Locator) => (await locator.boundingBox())?.y ?? Number.NaN;
+		const top = async (locator) => (await locator.boundingBox())?.y ?? Number.NaN;
 		const dates = page.locator('thead .date');
 		const weekdays = page.locator('thead .weekday');
 		await expect(weekdays).toHaveCount(5);
@@ -136,13 +134,13 @@ test.describe('今日と週の時間割', () => {
 
 		// 送っている途中の位置で止め、火曜の列の左端を時限の列の下に入れる
 		const scroller = page.locator('.scroll');
-		const shift = (await cell.boundingBox())!.x - (await third.boundingBox())!.x;
+		const shift = (await cell.boundingBox()).x - (await third.boundingBox()).x;
 		await scroller.evaluate((element, by) => {
 			element.style.scrollSnapType = 'none';
 			element.scrollLeft += by;
 		}, shift);
 
-		const topmostIn = (locator: Locator) =>
+		const topmostIn = (locator) =>
 			locator.evaluate((element) => {
 				const box = element.getBoundingClientRect();
 				const hit = document.elementFromPoint(box.x + 8, box.y + box.height / 2);
@@ -416,7 +414,7 @@ test.describe('今日と週の時間割', () => {
 		const day = views.getByRole('radio', { name: '1日' });
 		const week = views.getByRole('radio', { name: '週', exact: true });
 		const headers = page.getByRole('columnheader', { name: /^\d+\/\d+ \(.\)/ });
-		const inView = async (index: number) => {
+		const inView = async (index) => {
 			const box = await headers.nth(index).boundingBox();
 			return box !== null && box.x >= 0 && box.x + box.width <= (page.viewportSize()?.width ?? 0);
 		};
@@ -522,7 +520,7 @@ test.describe('自分の予定', () => {
 	// E2E の DB は実行をまたいで残るので、実行ごとに別の人にする
 	const owner = `e2e-events-${Date.now()}@fun.ac.jp`;
 	const other = `e2e-events-other-${Date.now()}@fun.ac.jp`;
-	const login = async (page: Page, email: string) => {
+	const login = async (page, email) => {
 		await oidc.setIdentity({ sub: email, email, email_verified: true, hd: 'fun.ac.jp' });
 		await signIn(page);
 		await expect(page).toHaveURL('/app');
@@ -542,9 +540,9 @@ test.describe('自分の予定', () => {
 		const jstNow = new Date(Date.now() + 9 * 60 * 60 * 1000);
 		const startDate = new Date(jstNow.getTime() + ((8 - jstNow.getUTCDay()) % 7 || 7) * DAY_MS);
 		const secondDate = new Date(startDate.getTime() + 2 * DAY_MS);
-		const isoDate = (date: Date) => date.toISOString().slice(0, 10);
-		const shortDate = (date: Date) => `${date.getUTCMonth() + 1}/${date.getUTCDate()}`;
-		const dateCheckbox = (date: Date, weekday: string) =>
+		const isoDate = (date) => date.toISOString().slice(0, 10);
+		const shortDate = (date) => `${date.getUTCMonth() + 1}/${date.getUTCDate()}`;
+		const dateCheckbox = (date, weekday) =>
 			new RegExp(`^${shortDate(date).replace('/', '\\/')} \\(${weekday}\\)`);
 
 		// 毎週 月と水、時限で、4 回まで
@@ -696,11 +694,7 @@ test.describe('自分の予定', () => {
 		const publicTitle = `全体の架空の予定${suffix}`;
 		const linkTitle = `限定の架空の予定${suffix}`;
 		const privateTitle = `自分だけの架空の予定${suffix}`;
-		const create = async (
-			target: Page,
-			title: string,
-			visibility: '自分だけ' | '共有のリンクを知っている人' | 'Funmary にログインしている全員',
-		) => {
+		const create = async (target, title, visibility) => {
 			await target.goto('/app/events');
 			await target.getByRole('link', { name: '予定を足す' }).click();
 			await expect(target.getByRole('heading', { name: '予定を足す' })).toBeVisible();
@@ -791,9 +785,7 @@ test.describe('時間割だけの略称表示', () => {
 		await signIn(page);
 		await expect(page).toHaveURL('/app');
 		seedSubjects((database, subjectId) => {
-			const user = database.sqlite.prepare('SELECT id FROM users WHERE email = ?').get(email) as {
-				id: string;
-			};
+			const user = database.sqlite.prepare('SELECT id FROM users WHERE email = ?').get(email);
 			const courses = createCourseStore(database);
 			courses.register(user.id, subjectId, new Date());
 			courses.addSharedSlots(
@@ -907,15 +899,13 @@ test.describe('時間割だけの略称表示', () => {
 		browser,
 	}) => {
 		const stamp = Date.now();
-		const login = async (target: import('@playwright/test').Page, suffix: string) => {
+		const login = async (target, suffix) => {
 			const email = `e2e-abbreviation-${stamp}-${suffix}@fun.ac.jp`;
 			await oidc.setIdentity({ sub: email, email, email_verified: true, hd: 'fun.ac.jp' });
 			await signIn(target);
 			await expect(target).toHaveURL('/app');
 			seedSubjects((database, subjectId) => {
-				const user = database.sqlite.prepare('SELECT id FROM users WHERE email = ?').get(email) as {
-					id: string;
-				};
+				const user = database.sqlite.prepare('SELECT id FROM users WHERE email = ?').get(email);
 				createCourseStore(database).register(user.id, subjectId, new Date());
 			});
 		};

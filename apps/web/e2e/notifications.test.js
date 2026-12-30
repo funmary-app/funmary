@@ -21,9 +21,7 @@ test.describe('通知欄', () => {
 		// 履修を入れてから、そのあとに見つけた休講を入れる。
 		// 履修の前に、ほかのテストや前の試行が同じ科目に入れた休講を拾わないよう、休講の時刻を履修より後ろにする
 		seedSubjects((database, exerciseId) => {
-			const user = database.sqlite.prepare('SELECT id FROM users WHERE email = ?').get(email) as {
-				id: string;
-			};
+			const user = database.sqlite.prepare('SELECT id FROM users WHERE email = ?').get(email);
 			const now = Date.now();
 			database.sqlite
 				.prepare(

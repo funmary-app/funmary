@@ -1,5 +1,5 @@
 // スマホの幅で、画面が崩れないこと。
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { REPOSITORY_URL } from '../src/lib/repository.ts';
 import { oidc, signIn, useMockOidc, seedSubjects, signInAs } from './support.ts';
 
@@ -122,7 +122,7 @@ test.describe('スマホの幅で、画面が横にはみ出さない', () => {
 });
 
 test.describe('スマホの上部バーと、フッターのリンク', () => {
-	const loginAs = (page: Page) => signInAs(page, `e2e-header-${Date.now()}@fun.ac.jp`);
+	const loginAs = (page) => signInAs(page, `e2e-header-${Date.now()}@fun.ac.jp`);
 
 	test('下へのスクロールで隠れ、上へのスクロールで出る。一番上では常に出る', async ({ page }) => {
 		await loginAs(page);

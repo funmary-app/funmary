@@ -17,7 +17,7 @@ test.describe('休講、補講、教室変更の一覧', () => {
 	const seedChanges = () =>
 		seedSubjects((database) => {
 			const subjects = createSubjectStore(database);
-			const subject = (syllabusId: string, name: string) =>
+			const subject = (syllabusId, name) =>
 				subjects.upsert(
 					{
 						academicYear: 2026,
@@ -34,9 +34,7 @@ test.describe('休講、補講、教室変更の一覧', () => {
 				);
 			const mine = subject('900006', '架空の休講演習');
 			const other = subject('900007', '架空のほかの休講演習');
-			const user = database.sqlite.prepare('SELECT id FROM users WHERE email = ?').get(email) as {
-				id: string;
-			};
+			const user = database.sqlite.prepare('SELECT id FROM users WHERE email = ?').get(email);
 			createCourseStore(database).register(user.id, mine, new Date());
 			const insert = database.sqlite.prepare(
 				`INSERT INTO class_changes

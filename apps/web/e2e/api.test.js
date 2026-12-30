@@ -1,7 +1,6 @@
 // 公開 API、MCP、OAuth。
 import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
-import type { AddressInfo } from 'node:net';
 import { expect, test } from '@playwright/test';
 import { oidc, seedSubjects, signIn, useMockOidc, answerConfirm, holdScripts } from './support.ts';
 
@@ -107,7 +106,7 @@ test.describe('公開 API と MCP', () => {
 			data: event,
 		});
 		expect(created.status()).toBe(201);
-		const { id } = (await created.json()) as { id: number };
+		const { id } = await created.json();
 
 		// 画面の予定の一覧に出て、設定の履歴に、どのトークンが足したかが残る
 		await page.goto('/app/events');
@@ -206,8 +205,8 @@ test.describe('公開 API と MCP', () => {
 	}) => {
 		// 戻り先は、手元で受けるだけの小さなサーバー (http のループバックは、戻り先に使える)
 		const sink = createServer((_req, res) => res.end('ok'));
-		await new Promise<void>((resolve) => sink.listen(0, '127.0.0.1', resolve));
-		const sinkHost = `127.0.0.1:${(sink.address() as AddressInfo).port}`;
+		await new Promise((resolve) => sink.listen(0, '127.0.0.1', resolve));
+		const sinkHost = `127.0.0.1:${sink.address().port}`;
 		const redirectUri = `http://${sinkHost}/api/mcp/auth_callback`;
 		sink.unref();
 		const returnedTo = () =>
@@ -226,7 +225,7 @@ test.describe('公開 API と MCP', () => {
 			data: { client_name: 'テスト用のクライアント', redirect_uris: [redirectUri] },
 		});
 		expect(registered.status()).toBe(201);
-		const { client_id: clientId } = (await registered.json()) as { client_id: string };
+		const { client_id: clientId } = await registered.json();
 
 		const verifier = 'v'.repeat(64);
 		const challenge = createHash('sha256').update(verifier).digest('base64url');
@@ -279,7 +278,7 @@ test.describe('公開 API と MCP', () => {
 			},
 		});
 		expect(exchanged.status()).toBe(200);
-		const tokens = (await exchanged.json()) as { access_token: string; refresh_token: string };
+		const tokens = await exchanged.json();
 
 		// 発行されたアクセストークンで、公開 API と MCP につながる
 		const lessons = await request.get('/api/v1/lessons?start=2026-10-01&end=2026-10-07', {
@@ -326,7 +325,7 @@ test.describe('公開 API と MCP', () => {
 			},
 		});
 		expect(refreshed.status()).toBe(200);
-		const next = (await refreshed.json()) as { access_token: string; refresh_token: string };
+		const next = await refreshed.json();
 		const oldAccess = await request.get('/api/v1/lessons?start=2026-10-01&end=2026-10-07', {
 			headers: { Authorization: `Bearer ${tokens.access_token}` },
 		});
@@ -354,7 +353,7 @@ test.describe('公開 API と MCP', () => {
 		expect(docs.status()).toBe(200);
 		const spec = await request.get('/api/v1/openapi.json');
 		expect(spec.status()).toBe(200);
-		const body = (await spec.json()) as { openapi: string };
+		const body = await spec.json();
 		expect(body.openapi).toMatch(/^3\.1/);
 	});
 });

@@ -1,6 +1,6 @@
 // 週の時間割の、画像 (PNG と PDF) への書き出し。
 import { readFile } from 'node:fs/promises';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { createCourseStore, createSubjectStore } from '@funmary/db';
 import { oidc, signIn, useMockOidc, seedSubjects } from './support.ts';
 
@@ -11,7 +11,7 @@ test.describe('週の時間割の画像への書き出し', () => {
 	const sub = `e2e-week-export-${Date.now()}`;
 	const email = `${sub}@fun.ac.jp`;
 
-	const loginAs = async (page: Page) => {
+	const loginAs = async (page) => {
 		await oidc.setIdentity({ sub, email, email_verified: true, hd: 'fun.ac.jp' });
 		await signIn(page);
 		await expect(page).toHaveURL('/app');
@@ -38,9 +38,7 @@ test.describe('週の時間割の画像への書き出し', () => {
 				},
 				new Date(),
 			);
-			const user = database.sqlite.prepare('SELECT id FROM users WHERE email = ?').get(email) as {
-				id: string;
-			};
+			const user = database.sqlite.prepare('SELECT id FROM users WHERE email = ?').get(email);
 			const courses = createCourseStore(database);
 			courses.register(user.id, subjectId, new Date());
 			database.sqlite.prepare('DELETE FROM timetable_slots WHERE subject_id = ?').run(subjectId);
@@ -53,7 +51,7 @@ test.describe('週の時間割の画像への書き出し', () => {
 	};
 
 	/** 授業のある週 (2026-10-05 からの週) の時間割を開き、授業が出ていることを確かめてから、画像で保存のダイアログを開く */
-	const openExportDialog = async (page: Page) => {
+	const openExportDialog = async (page) => {
 		await page.goto('/app/week?date=2026-10-07');
 		await expect(page.getByRole('link', { name: /架空の画像演習/ })).toBeVisible();
 		await page.getByRole('button', { name: '週の時間割を画像で保存' }).click();
