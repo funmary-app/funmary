@@ -155,6 +155,22 @@ test('大学のアカウントでログインでき、ログアウトできる',
 	expect((await page.context().cookies()).some((c) => c.name === 'funmary_session')).toBe(false);
 });
 
+test('ロゴとアイコンの応答には、ログイン中でもセッションの Cookie を付けない', async ({ page }) => {
+	const email = `e2e-images-${Date.now()}@fun.ac.jp`;
+	await oidc.setIdentity({ sub: email, email, email_verified: true, hd: 'fun.ac.jp' });
+	await page.goto('/auth/google');
+	await expect(page).toHaveURL('/consent?next=%2Fapp');
+
+	// 画面の応答には付く (ログインできていて、期限が延びている)
+	const screen = await page.request.get('/consent');
+	expect(screen.headers()['set-cookie']).toContain('funmary_session=');
+	for (const path of ['/brand/icon.svg', '/brand/logo-light.svg', '/favicon.ico']) {
+		const image = await page.request.get(path);
+		expect(image.status(), path).toBe(200);
+		expect(image.headers()['set-cookie'], path).toBeUndefined();
+	}
+});
+
 test.describe('利用規約への同意', () => {
 	test('初めてのログインでは同意画面が出て、同意するまでアプリを使えない。同意すると、行こうとした画面へ進む', async ({
 		page,
