@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { createAccessGrantStore } from './access-grant-store.ts';
-import type { Database } from './database.ts';
 import { useTestDatabase } from './testing.ts';
 
-let database: Database;
+let database;
 useTestDatabase('funmary-access-grants-', (db) => (database = db));
 
-const at = (iso: string) => new Date(iso);
+const at = (iso) => new Date(iso);
 
 describe('createAccessGrantStore', () => {
 	it('招待したメールアドレスは isGranted で true になる。大文字と空白の違いは無視する', () => {

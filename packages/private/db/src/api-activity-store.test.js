@@ -1,27 +1,26 @@
 import { describe, expect, it } from 'vitest';
 import { createApiActivityStore, API_ACTIVITY_LIMIT } from './api-activity-store.ts';
 import { createAuthStore } from './auth-store.ts';
-import type { Database } from './database.ts';
 import { useTestDatabase } from './testing.ts';
 
-let database: Database;
+let database;
 useTestDatabase('funmary-api-activity-', (db) => (database = db));
 
 const t0 = new Date('2026-10-01T00:00:00Z');
-const later = (ms: number) => new Date(t0.getTime() + ms);
+const later = (ms) => new Date(t0.getTime() + ms);
 
-function addUser(email: string) {
+function addUser(email) {
 	return createAuthStore(database).createUser(
 		{ googleSub: email, email, name: null, role: 'user' },
 		t0,
 	);
 }
 
-const entry = (userId: string, summary: string) => ({
+const entry = (userId, summary) => ({
 	userId,
 	tokenId: 7,
 	tokenName: '手元の Claude Desktop',
-	action: 'event.create' as const,
+	action: 'event.create',
 	targetId: 12,
 	summary,
 });

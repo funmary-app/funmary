@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createAccessTokenStore } from './access-token-store.ts';
 import { createAuthStore } from './auth-store.ts';
-import type { Database } from './database.ts';
 import {
 	createOAuthStore,
 	MAX_OAUTH_CLIENTS,
@@ -10,11 +9,11 @@ import {
 import { oauthClients, oauthRefreshTokens } from './schema.ts';
 import { useTestDatabase } from './testing.ts';
 
-let database: Database;
+let database;
 useTestDatabase('funmary-oauth-', (db) => (database = db));
 
 const t0 = new Date('2026-10-01T00:00:00Z');
-const later = (ms: number) => new Date(t0.getTime() + ms);
+const later = (ms) => new Date(t0.getTime() + ms);
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
@@ -35,12 +34,12 @@ function setup() {
 	return { auth, userId, accessTokens, oauth, client };
 }
 
-const codeInput = (clientId: string, userId: string) => ({
+const codeInput = (clientId, userId) => ({
 	clientId,
 	userId,
 	redirectUri: 'https://claude.ai/api/mcp/auth_callback',
 	codeChallenge: 'challenge',
-	scopes: ['read:lessons' as const],
+	scopes: ['read:lessons'],
 });
 
 describe('クライアントの登録', () => {

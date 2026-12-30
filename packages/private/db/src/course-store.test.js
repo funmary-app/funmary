@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { createAuthStore } from './auth-store.ts';
-import { createCourseStore, type PortalCell } from './course-store.ts';
-import type { Database } from './database.ts';
+import { createCourseStore } from './course-store.ts';
 import { createSubjectStore } from './subject-store.ts';
 import { useTestDatabase } from './testing.ts';
 
-let database: Database;
+let database;
 useTestDatabase('funmary-courses-', (db) => (database = db));
 
 const T0 = new Date('2026-09-27T00:00:00Z');
@@ -38,7 +37,7 @@ function setup() {
 	return { auth, alice, bob, subjectId, courses: createCourseStore(database) };
 }
 
-const cell = (over: Partial<PortalCell> = {}): PortalCell => ({
+const cell = (over = {}) => ({
 	lessonId: '100002',
 	year: 2026,
 	weekday: 1,
@@ -76,7 +75,7 @@ describe('CourseStore.importFromPortal', () => {
 		const result = courses.importFromPortal(bob, [cell()], T0);
 		expect(result).toMatchObject({ registered: 1, slotsAdded: 0, conflicts: [] });
 		expect(courses.slotsOf(subjectId)).toHaveLength(1);
-		expect(courses.slotsOf(subjectId)[0]!.createdBy).toBe(alice);
+		expect(courses.slotsOf(subjectId)[0].createdBy).toBe(alice);
 	});
 
 	it('既にある枠と教室が違えば、上書きせず、食い違いとして返す', () => {
@@ -86,7 +85,7 @@ describe('CourseStore.importFromPortal', () => {
 		expect(result.conflicts).toEqual([
 			{ subjectId, weekday: 1, period: 1, existingRoom: '494C&D', importedRoom: '595' },
 		]);
-		expect(courses.slotsOf(subjectId)[0]!.room).toBe('494C&D');
+		expect(courses.slotsOf(subjectId)[0].room).toBe('494C&D');
 	});
 
 	it('既にある枠の教室が空なら、取り込んだ教室で埋める', () => {
@@ -94,7 +93,7 @@ describe('CourseStore.importFromPortal', () => {
 		courses.importFromPortal(alice, [cell({ room: null })], T0);
 		const result = courses.importFromPortal(bob, [cell()], T0);
 		expect(result).toMatchObject({ slotsUpdated: 1, conflicts: [] });
-		expect(courses.slotsOf(subjectId)[0]!.room).toBe('494C&D');
+		expect(courses.slotsOf(subjectId)[0].room).toBe('494C&D');
 	});
 
 	it('まだ取り込んでいない科目は、登録せず、知らない科目として返す', () => {

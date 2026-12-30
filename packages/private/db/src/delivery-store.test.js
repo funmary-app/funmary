@@ -1,20 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { createAuthStore } from './auth-store.ts';
-import { createChannelStore, type ChannelStore } from './channel-store.ts';
-import type { Database } from './database.ts';
-import { createDeliveryStore, type DeliveryStore } from './delivery-store.ts';
+import { createChannelStore } from './channel-store.ts';
+import { createDeliveryStore } from './delivery-store.ts';
 import { createDiscordLinkStore } from './discord-link-store.ts';
-import { createNotificationStore, type NotificationStore } from './notification-store.ts';
+import { createNotificationStore } from './notification-store.ts';
 import { createSecretBox, generateEncryptionKey } from './secrets.ts';
 import { useTestDatabase } from './testing.ts';
 
-let database: Database;
-let channels: ChannelStore;
-let deliveries: DeliveryStore;
-let notifications: NotificationStore;
+let database;
+let channels;
+let deliveries;
+let notifications;
 
 const secretBox = createSecretBox(generateEncryptionKey());
-const at = (iso: string) => new Date(iso);
+const at = (iso) => new Date(iso);
 const URL_A = 'https://discord.com/api/webhooks/123/abc-DEF_1';
 
 useTestDatabase('funmary-deliveries-', (db) => {
@@ -24,14 +23,14 @@ useTestDatabase('funmary-deliveries-', (db) => {
 	notifications = createNotificationStore(database);
 });
 
-function newUser(sub: string) {
+function newUser(sub) {
 	return createAuthStore(database).createUser(
 		{ googleSub: sub, email: `${sub}@fun.ac.jp`, name: null, role: 'user' },
 		at('2026-09-01T00:00:00Z'),
 	);
 }
 
-function notify(userId: string, key: string, kind: 'cancellation' | 'notice' = 'cancellation') {
+function notify(userId, key, kind = 'cancellation') {
 	const [id] = notifications.insertMany(
 		[
 			{
@@ -46,10 +45,10 @@ function notify(userId: string, key: string, kind: 'cancellation' | 'notice' = '
 		],
 		at('2026-10-01T00:00:00Z'),
 	);
-	return id!;
+	return id;
 }
 
-function link(userId: string, destination: 'dm' | 'thread' = 'dm', channelId = '999') {
+function link(userId, destination = 'dm', channelId = '999') {
 	createDiscordLinkStore(database, secretBox).save(
 		userId,
 		{
@@ -76,9 +75,7 @@ describe('Webhook のチャネル', () => {
 		);
 		expect(channel.url).toBe(URL_A);
 		expect(channel.status).toBe('active');
-		const raw = database.sqlite.prepare('SELECT config_encrypted FROM channels').get() as {
-			config_encrypted: string;
-		};
+		const raw = database.sqlite.prepare('SELECT config_encrypted FROM channels').get();
 		expect(raw.config_encrypted).not.toContain('discord.com');
 		expect(channels.listWebhooks(a)).toHaveLength(1);
 		expect(channels.listWebhooks(b)).toHaveLength(0);
@@ -149,7 +146,7 @@ describe('Webhook のチャネル', () => {
 		});
 		const raw = database.sqlite
 			.prepare('SELECT config_encrypted FROM channels WHERE id = ?')
-			.get(generic.id) as { config_encrypted: string };
+			.get(generic.id);
 		expect(raw.config_encrypted).not.toContain('whsec_abc');
 		expect(channels.countWebhooks(a)).toBe(2);
 		expect(channels.listWebhooks(a).map((w) => w.kind)).toEqual(['discord', 'generic']);
@@ -191,11 +188,8 @@ describe('Discord 連携の送り先', () => {
 		channels.syncLinkChannels(at('2026-10-01T00:00:00Z'));
 		channels.syncLinkChannels(at('2026-10-01T00:00:00Z'));
 		const count = () =>
-			(
-				database.sqlite
-					.prepare("SELECT count(*) AS n FROM channels WHERE kind = 'discordLink'")
-					.get() as { n: number }
-			).n;
+			database.sqlite.prepare("SELECT count(*) AS n FROM channels WHERE kind = 'discordLink'").get()
+				.n;
 		expect(count()).toBe(1);
 		expect(channels.listWebhooks(a)).toHaveLength(0);
 		createDiscordLinkStore(database, secretBox).remove(a);
@@ -223,19 +217,13 @@ describe('Discord 連携の送り先の復帰', () => {
 		const a = newUser('a');
 		link(a);
 		channels.syncLinkChannels(at('2026-10-01T00:00:00Z'));
-		const id = (
-			database.sqlite.prepare("SELECT id FROM channels WHERE kind = 'discordLink'").get() as {
-				id: number;
-			}
-		).id;
+		const id = database.sqlite
+			.prepare("SELECT id FROM channels WHERE kind = 'discordLink'")
+			.get().id;
 		channels.disable(id, '送り先に送れません');
 		channels.syncLinkChannels(at('2026-10-02T00:00:00Z'));
 		const status = () =>
-			(
-				database.sqlite.prepare('SELECT status FROM channels WHERE id = ?').get(id) as {
-					status: string;
-				}
-			).status;
+			database.sqlite.prepare('SELECT status FROM channels WHERE id = ?').get(id).status;
 		expect(status()).toBe('disabled');
 		createDiscordLinkStore(database, secretBox).save(
 			a,
@@ -407,8 +395,8 @@ describe('送信待ち', () => {
 		const now = at('2026-10-01T00:01:00Z');
 		deliveries.enqueueMissing(now);
 		const [first, second] = deliveries.claimDue(now, 10);
-		deliveries.markSent(first!.id, now);
-		deliveries.markRetry(second!.id, {
+		deliveries.markSent(first.id, now);
+		deliveries.markRetry(second.id, {
 			attempts: 1,
 			nextAttemptAt: at('2026-10-01T00:06:00Z'),
 			error: 'HTTP 500',
@@ -417,7 +405,7 @@ describe('送信待ち', () => {
 		const again = deliveries.claimDue(at('2026-10-01T00:06:00Z'), 10);
 		expect(again).toHaveLength(1);
 		expect(again[0]?.attempts).toBe(1);
-		deliveries.markFailed(second!.id, at('2026-10-02T00:00:00Z'), 'HTTP 500');
+		deliveries.markFailed(second.id, at('2026-10-02T00:00:00Z'), 'HTTP 500');
 		expect(deliveries.claimDue(at('2026-10-02T00:00:00Z'), 10)).toHaveLength(0);
 		expect(deliveries.recentFailed(10)).toMatchObject([
 			{
@@ -442,9 +430,9 @@ describe('送信待ち', () => {
 		const now = at('2026-10-01T00:01:00Z');
 		deliveries.enqueueMissing(now);
 		const [x, y, z] = deliveries.claimDue(now, 10);
-		deliveries.markSent(x!.id, now);
-		deliveries.markFailed(y!.id, at('2026-10-01T00:02:00Z'), 'HTTP 500');
-		deliveries.markFailed(z!.id, at('2026-10-01T00:03:00Z'), 'HTTP 403');
+		deliveries.markSent(x.id, now);
+		deliveries.markFailed(y.id, at('2026-10-01T00:02:00Z'), 'HTTP 500');
+		deliveries.markFailed(z.id, at('2026-10-01T00:03:00Z'), 'HTTP 403');
 		expect(deliveries.recentFailed(10).map((row) => row.lastError)).toEqual([
 			'HTTP 403',
 			'HTTP 500',
@@ -467,7 +455,7 @@ describe('送信待ち', () => {
 		expect(deliveries.claimDue(now, 10)).toHaveLength(0);
 		const rows = database.sqlite
 			.prepare('SELECT status, last_error FROM deliveries ORDER BY id')
-			.all() as { status: string; last_error: string }[];
+			.all();
 		expect(rows).toEqual([
 			{ status: 'failed', last_error: '止めた' },
 			{ status: 'failed', last_error: '止めた' },
@@ -485,10 +473,10 @@ describe('送信待ち', () => {
 		const now = at('2026-10-01T00:01:00Z');
 		deliveries.enqueueMissing(now);
 		const [x, y, z] = deliveries.claimDue(now, 10);
-		deliveries.markFailed(x!.id, now, 'e');
+		deliveries.markFailed(x.id, now, 'e');
 		expect(deliveries.failureStreak(channel.id)).toBe(1);
-		deliveries.markSent(y!.id, at('2026-10-01T00:02:00Z'));
-		deliveries.markFailed(z!.id, now, 'e');
+		deliveries.markSent(y.id, at('2026-10-01T00:02:00Z'));
+		deliveries.markFailed(z.id, now, 'e');
 		expect(deliveries.failureStreak(channel.id)).toBe(1);
 	});
 });

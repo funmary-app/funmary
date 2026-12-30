@@ -1,16 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import type { Database } from './database.ts';
 import { createAuthStore } from './auth-store.ts';
-import { createSubjectStore, type SubjectInput } from './subject-store.ts';
+import { createSubjectStore } from './subject-store.ts';
 import { useTestDatabase } from './testing.ts';
 
-let database: Database;
+let database;
 useTestDatabase('funmary-subjects-', (db) => (database = db));
 
 const T0 = new Date('2026-09-26T00:00:00Z');
 const T1 = new Date('2026-10-03T00:00:00Z');
 
-const subject = (over: Partial<SubjectInput> = {}): SubjectInput => ({
+const subject = (over = {}) => ({
 	academicYear: 2026,
 	syllabusId: '100201',
 	name: 'コンピュータと教育1～4',
@@ -112,13 +111,13 @@ describe('SubjectStore', () => {
 		const store = createSubjectStore(database);
 		store.upsert(
 			subject({
-				attributes: JSON.parse('{"__proto__":"x","constructor":"y"}') as Record<string, string>,
+				attributes: JSON.parse('{"__proto__":"x","constructor":"y"}'),
 			}),
 			T0,
 		);
 		const found = store.findBySyllabus(2026, '100201');
 		expect(found?.attributes).toBeTruthy();
-		expect(({} as Record<string, unknown>)['x']).toBeUndefined();
+		expect({}['x']).toBeUndefined();
 	});
 });
 

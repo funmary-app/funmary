@@ -1,14 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { createAuthStore } from './auth-store.ts';
-import type { Database } from './database.ts';
 import { createSlotSubmissionStore } from './slot-submission-store.ts';
 import { createSubjectStore } from './subject-store.ts';
 import { useTestDatabase } from './testing.ts';
 
-let database: Database;
+let database;
 useTestDatabase('funmary-slot-submissions-', (db) => (database = db));
 
-const at = (iso: string) => new Date(iso);
+const at = (iso) => new Date(iso);
 
 function setup() {
 	const auth = createAuthStore(database);

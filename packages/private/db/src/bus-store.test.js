@@ -1,13 +1,11 @@
-import type { BusCatalog, BusStopTimetable } from '@funmary/core';
 import { describe, expect, it } from 'vitest';
 import { createBusStore } from './bus-store.ts';
-import type { Database } from './database.ts';
 import { useTestDatabase } from './testing.ts';
 
-let database: Database;
+let database;
 useTestDatabase('funmary-bus-', (db) => (database = db));
 
-const catalog: BusCatalog = {
+const catalog = {
 	generatedAt: '2026-10-09T20:00:00.000Z',
 	generations: [
 		{ code: 20261001, name: '令和8年10月1日', current: true },
@@ -16,7 +14,7 @@ const catalog: BusCatalog = {
 	stops: [{ id: '14013', name: '亀田支所前' }],
 };
 
-function timetable(generationCode: number): BusStopTimetable {
+function timetable(generationCode) {
 	return {
 		generatedAt: '2026-10-09T20:00:00.000Z',
 		generation: { code: generationCode, name: '版', current: generationCode === 20261001 },

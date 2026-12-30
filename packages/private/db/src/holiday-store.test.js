@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { Database } from './database.ts';
 import { createHolidayStore } from './holiday-store.ts';
 import { useTestDatabase } from './testing.ts';
 
-let database: Database;
+let database;
 useTestDatabase('funmary-holidays-', (db) => (database = db));
 
 describe('createHolidayStore', () => {

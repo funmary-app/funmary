@@ -3,12 +3,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createAuthStore } from './auth-store.ts';
-import { openDatabase, type Database } from './database.ts';
+import { openDatabase } from './database.ts';
 import { createSubjectAbbreviationStore } from './subject-abbreviation-store.ts';
 import { createSubjectStore } from './subject-store.ts';
 
-let dir: string;
-let database: Database;
+let dir;
+let database;
 const now = new Date('2026-10-01T00:00:00Z');
 
 beforeEach(() => {

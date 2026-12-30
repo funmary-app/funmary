@@ -1,16 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { createAuditLogStore } from './audit-log-store.ts';
 import { createAuthStore } from './auth-store.ts';
-import type { Database } from './database.ts';
 import { createSubjectStore } from './subject-store.ts';
 import { useTestDatabase } from './testing.ts';
 
-let database: Database;
+let database;
 useTestDatabase('funmary-audit-log-', (db) => (database = db));
 
-const at = (iso: string) => new Date(iso);
+const at = (iso) => new Date(iso);
 
-const addUser = (email: string) =>
+const addUser = (email) =>
 	createAuthStore(database).createUser(
 		{ googleSub: email, email, name: null, role: 'user' },
 		at('2026-01-01T00:00:00Z'),

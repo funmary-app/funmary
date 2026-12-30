@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import type { Database } from './database.ts';
 import { createJobRunStore } from './job-run-store.ts';
 import { useTestDatabase } from './testing.ts';
 
-let database: Database;
+let database;
 useTestDatabase('funmary-jobs-', (db) => (database = db));
 
-const at = (iso: string) => new Date(iso);
+const at = (iso) => new Date(iso);
 
 describe('createJobRunStore', () => {
 	it('動き始めを記録し、終わったら結果と時刻を書き足す', () => {

@@ -1,19 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { createAuthStore } from './auth-store.ts';
 import { createCourseStore } from './course-store.ts';
-import type { Database } from './database.ts';
 import { createSubjectStore } from './subject-store.ts';
 import { createTestAccountStore, MAX_TEST_ACCOUNTS_PER_ADMIN } from './test-account-store.ts';
 import { useTestDatabase } from './testing.ts';
 import { createUserEventStore } from './user-event-store.ts';
 
-let database: Database;
+let database;
 useTestDatabase('funmary-test-accounts-', (db) => (database = db));
 
 const T0 = new Date('2026-10-01T00:00:00Z');
 const OPTIONS = { universityDomains: ['fun.ac.jp'] };
 
-function newUser(email: string) {
+function newUser(email) {
 	return createAuthStore(database).createUser(
 		{ googleSub: email, email, name: null, role: 'user' },
 		T0,
@@ -58,7 +57,7 @@ describe('テストアカウント', () => {
 		const [entry] = store.list(a);
 
 		expect(store.list(b)).toEqual([]);
-		expect(store.remove(b, entry!.id)).toBe(false);
+		expect(store.remove(b, entry.id)).toBe(false);
 		expect(store.isTestAccount('a-test@example.com')).toBe(true);
 	});
 
@@ -70,7 +69,7 @@ describe('テストアカウント', () => {
 		const [entry] = store.list(admin);
 		expect(entry?.userId).toBe(tester);
 
-		expect(store.remove(admin, entry!.id)).toBe(true);
+		expect(store.remove(admin, entry.id)).toBe(true);
 
 		expect(createAuthStore(database).findUserById(tester)).toBeNull();
 		expect(store.isTestAccount('tester@example.com')).toBe(false);
@@ -101,10 +100,10 @@ describe('テストアカウント', () => {
 			notes: 'メモ',
 			startDate: '2026-10-05',
 			endDate: '2026-10-05',
-			time: { kind: 'allDay' as const },
+			time: { kind: 'allDay' },
 			rrule: null,
 			excludedDates: [],
-			visibility: 'public' as const,
+			visibility: 'public',
 		};
 		events.create(admin, event, T0);
 		const store = createTestAccountStore(database);
@@ -112,7 +111,7 @@ describe('テストアカウント', () => {
 		const tester = newUser('tester@example.com');
 		events.create(tester, { ...event, title: '前からあった予定' }, T0);
 
-		expect(store.copyFromOwner(admin, store.list(admin)[0]!.id, T0)).toBe(true);
+		expect(store.copyFromOwner(admin, store.list(admin)[0].id, T0)).toBe(true);
 
 		expect(courses.listRegistrations(tester)).toHaveLength(1);
 		expect(events.listByOwner(tester)).toMatchObject([
@@ -127,6 +126,6 @@ describe('テストアカウント', () => {
 		const store = createTestAccountStore(database);
 		store.add(admin, 'tester@example.com', OPTIONS, T0);
 
-		expect(store.copyFromOwner(admin, store.list(admin)[0]!.id, T0)).toBe(false);
+		expect(store.copyFromOwner(admin, store.list(admin)[0].id, T0)).toBe(false);
 	});
 });

@@ -4,13 +4,13 @@ import { join } from 'node:path';
 import BetterSqlite3 from 'better-sqlite3';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { backupDatabase, restoreDatabase } from './backup.ts';
-import { openDatabase, type Database } from './database.ts';
+import { openDatabase } from './database.ts';
 import { users } from './schema.ts';
 
-let dir: string;
-let dbPath: string;
-let backupDir: string;
-let opened: Database[] = [];
+let dir;
+let dbPath;
+let backupDir;
+let opened = [];
 
 function open() {
 	const database = openDatabase(dbPath, { backupDir });
@@ -18,17 +18,17 @@ function open() {
 	return database;
 }
 
-function addUser(database: Database, id: string) {
+function addUser(database, id) {
 	database.db
 		.insert(users)
 		.values({ id, email: `${id}@example.com`, googleSub: `sub-${id}` })
 		.run();
 }
 
-function countUsers(path: string): number {
+function countUsers(path) {
 	const sqlite = new BetterSqlite3(path, { readonly: true });
 	try {
-		return (sqlite.prepare('SELECT count(*) AS n FROM users').get() as { n: number }).n;
+		return sqlite.prepare('SELECT count(*) AS n FROM users').get().n;
 	} finally {
 		sqlite.close();
 	}

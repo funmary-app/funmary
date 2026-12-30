@@ -1,14 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { createAuthStore } from './auth-store.ts';
-import type { Database } from './database.ts';
 import { createDiscordLinkStore, kindSetting } from './discord-link-store.ts';
 import { createSecretBox, generateEncryptionKey } from './secrets.ts';
 import { useTestDatabase } from './testing.ts';
 
-let database: Database;
+let database;
 useTestDatabase('funmary-discord-links-', (db) => (database = db));
 
-const at = (iso: string) => new Date(iso);
+const at = (iso) => new Date(iso);
 
 const input = {
 	discordUserId: 'discord-1',
@@ -128,16 +127,16 @@ describe('createDiscordLinkStore', () => {
 			store.save(userId, input, at('2026-01-01T00:00:00Z'));
 
 			const settings = {
-				cancellation: { destination: 'dm' as const, mention: true },
-				makeup: { destination: 'both' as const, mention: false },
+				cancellation: { destination: 'dm', mention: true },
+				makeup: { destination: 'both', mention: false },
 			};
 			expect(store.setKindSettings(userId, settings)).toBe(true);
 			const link = store.findByUser(userId);
-			expect(kindSetting(link!.kindSettings, 'cancellation')).toEqual({
+			expect(kindSetting(link.kindSettings, 'cancellation')).toEqual({
 				destination: 'dm',
 				mention: true,
 			});
-			expect(kindSetting(link!.kindSettings, 'roomChange')).toEqual({
+			expect(kindSetting(link.kindSettings, 'roomChange')).toEqual({
 				destination: 'thread',
 				mention: false,
 			});

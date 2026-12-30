@@ -1,25 +1,24 @@
 import { describe, expect, it } from 'vitest';
 import { createAuthStore } from './auth-store.ts';
-import type { Database } from './database.ts';
 import { createNotificationStore } from './notification-store.ts';
 import { classChanges, courseRegistrations, subjects } from './schema.ts';
 import { useTestDatabase } from './testing.ts';
 
-let database: Database;
+let database;
 useTestDatabase('funmary-notifications-', (db) => (database = db));
 
-const at = (iso: string) => new Date(iso);
+const at = (iso) => new Date(iso);
 
-function newUser(sub: string) {
+function newUser(sub) {
 	return createAuthStore(database).createUser(
 		{ googleSub: sub, email: `${sub}@fun.ac.jp`, name: null, role: 'user' },
 		at('2026-09-01T00:00:00Z'),
 	);
 }
 
-const entry = (userId: string, overrides: Record<string, unknown> = {}) => ({
+const entry = (userId, overrides = {}) => ({
 	userId,
-	kind: 'cancellation' as const,
+	kind: 'cancellation',
 	title: '[休講] 情報処理演習 (10/3 2 限)',
 	body: null,
 	link: '/app/subjects/2026/100201',
@@ -54,8 +53,8 @@ describe('通知欄', () => {
 			at('2026-10-01T00:00:00Z'),
 		);
 		expect(store.unreadCount(user)).toBe(2);
-		expect(store.markRead(other, first!, at('2026-10-02T00:00:00Z'))).toBeNull();
-		expect(store.markRead(user, first!, at('2026-10-02T00:00:00Z'))?.link).toBe(
+		expect(store.markRead(other, first, at('2026-10-02T00:00:00Z'))).toBeNull();
+		expect(store.markRead(user, first, at('2026-10-02T00:00:00Z'))?.link).toBe(
 			'/app/subjects/2026/100201',
 		);
 		expect(store.unreadCount(user)).toBe(1);
@@ -95,7 +94,7 @@ describe('休講などの通知の候補', () => {
 				{ userId: late, subjectId, createdAt: at('2026-10-02T00:00:00Z') },
 			])
 			.run();
-		const change = (overrides: Partial<typeof classChanges.$inferInsert>) =>
+		const change = (overrides) =>
 			db
 				.insert(classChanges)
 				.values({

@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import type { Database } from './database.ts';
 import { createSubjectStore } from './subject-store.ts';
 import { createUnmatchedLessonStore } from './unmatched-lesson-store.ts';
 import { useTestDatabase } from './testing.ts';
 
-let database: Database;
+let database;
 useTestDatabase('funmary-unmatched-', (db) => (database = db));
 
 const T0 = new Date('2026-09-27T00:00:00Z');
@@ -164,7 +163,7 @@ describe('listResolved と unresolve', () => {
 	});
 });
 
-function insertSubject(): number {
+function insertSubject() {
 	return createSubjectStore(database).upsert(
 		{
 			academicYear: 2026,

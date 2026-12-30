@@ -3,11 +3,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { eq } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { checkHealth, openDatabase, type Database } from './database.ts';
+import { checkHealth, openDatabase } from './database.ts';
 import { sessions, users } from './schema.ts';
 
-let dir: string;
-let opened: Database[] = [];
+let dir;
+let opened = [];
 
 function open(name = 'funmary.db') {
 	const database = openDatabase(join(dir, name), { backupDir: join(dir, 'backups') });

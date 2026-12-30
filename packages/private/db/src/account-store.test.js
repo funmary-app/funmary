@@ -4,12 +4,11 @@ import { createAccessTokenStore } from './access-token-store.ts';
 import { createAccountStore } from './account-store.ts';
 import { createAuthStore } from './auth-store.ts';
 import { createCourseStore } from './course-store.ts';
-import type { Database } from './database.ts';
 import { createSubjectStore } from './subject-store.ts';
 import { createUserEventStore } from './user-event-store.ts';
 import { useTestDatabase } from './testing.ts';
 
-let database: Database;
+let database;
 useTestDatabase('funmary-account-', (db) => (database = db));
 
 const T0 = new Date('2026-10-01T00:00:00Z');

@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { Database } from './database.ts';
 import { createSettingsStore } from './settings-store.ts';
 import { useTestDatabase } from './testing.ts';
 
-let database: Database;
+let database;
 useTestDatabase('funmary-settings-', (db) => (database = db));
 
 describe('管理画面で変える設定', () => {

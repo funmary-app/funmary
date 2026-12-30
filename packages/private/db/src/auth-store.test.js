@@ -1,16 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { createAuthStore, SESSION_TTL_MS } from './auth-store.ts';
-import type { Database } from './database.ts';
 import { hashToken } from './secrets.ts';
 import { useTestDatabase } from './testing.ts';
 
-let database: Database;
+let database;
 useTestDatabase('funmary-auth-', (db) => (database = db));
 
-const at = (iso: string) => new Date(iso);
+const at = (iso) => new Date(iso);
 const T0 = at('2026-10-01T00:00:00Z');
 
-function newUser(store: ReturnType<typeof createAuthStore>, sub = 'g-1', email = 'taro@fun.ac.jp') {
+function newUser(store, sub = 'g-1', email = 'taro@fun.ac.jp') {
 	return store.createUser({ googleSub: sub, email, name: '山田 太郎', role: 'user' }, T0);
 }
 
@@ -70,9 +69,7 @@ describe('セッション', () => {
 		const store = createAuthStore(database);
 		const id = newUser(store);
 		const token = store.createSession(id, T0);
-		const rows = database.sqlite.prepare('SELECT id_hash FROM sessions').all() as {
-			id_hash: string;
-		}[];
+		const rows = database.sqlite.prepare('SELECT id_hash FROM sessions').all();
 		expect(rows).toEqual([{ id_hash: hashToken(token) }]);
 		expect(JSON.stringify(rows)).not.toContain(token);
 	});
@@ -140,9 +137,7 @@ describe('招待コード', () => {
 			T0,
 		);
 		expect(code.length).toBeGreaterThanOrEqual(20);
-		const rows = database.sqlite.prepare('SELECT code_hash FROM invite_codes').all() as {
-			code_hash: string;
-		}[];
+		const rows = database.sqlite.prepare('SELECT code_hash FROM invite_codes').all();
 		expect(rows).toEqual([{ code_hash: hashToken(code) }]);
 		expect(store.findInviteCode(code)).toMatchObject({
 			maxUses: 3,
@@ -156,7 +151,7 @@ describe('招待コード', () => {
 	it('取り消すと、状態が取り消し済みになる', () => {
 		const store = createAuthStore(database);
 		const code = store.createInviteCode({ maxUses: 1 }, T0);
-		const state = store.findInviteCode(code)!;
+		const state = store.findInviteCode(code);
 		store.revokeInviteCode(state.id, T0);
 		expect(store.findInviteCode(code)?.revoked).toBe(true);
 	});
@@ -167,7 +162,7 @@ describe('登録 (利用者の作成と招待コードの使用)', () => {
 		const store = createAuthStore(database);
 		const inviter = newUser(store);
 		const code = store.createInviteCode({ maxUses: 2, createdBy: inviter }, T0);
-		const invite = store.findInviteCode(code)!;
+		const invite = store.findInviteCode(code);
 		const result = store.registerUser(
 			{ googleSub: 'g-2', email: 'hanako@fun.ac.jp', name: '花子', role: 'user' },
 			{ inviteCodeId: invite.id },
@@ -177,14 +172,14 @@ describe('登録 (利用者の作成と招待コードの使用)', () => {
 		expect(store.findInviteCode(code)?.usedCount).toBe(1);
 		const row = database.sqlite
 			.prepare('SELECT invited_by, invite_code_id FROM users WHERE google_sub = ?')
-			.get('g-2') as { invited_by: string; invite_code_id: number };
+			.get('g-2');
 		expect(row).toEqual({ invited_by: inviter, invite_code_id: invite.id });
 	});
 
 	it('使い切ったコードでは登録できず、利用者も作られない (同時に 2 人が使っても上限を超えない)', () => {
 		const store = createAuthStore(database);
 		const code = store.createInviteCode({ maxUses: 1 }, T0);
-		const invite = store.findInviteCode(code)!;
+		const invite = store.findInviteCode(code);
 		const first = store.registerUser(
 			{ googleSub: 'g-1', email: 'a@fun.ac.jp', name: null, role: 'user' },
 			{ inviteCodeId: invite.id },
@@ -208,11 +203,11 @@ describe('登録 (利用者の作成と招待コードの使用)', () => {
 			T0,
 		);
 		const revoked = store.createInviteCode({ maxUses: 5 }, T0);
-		store.revokeInviteCode(store.findInviteCode(revoked)!.id, T0);
+		store.revokeInviteCode(store.findInviteCode(revoked).id, T0);
 		for (const [i, code] of [expired, revoked].entries()) {
 			const result = store.registerUser(
 				{ googleSub: `g-${i}`, email: `u${i}@fun.ac.jp`, name: null, role: 'user' },
-				{ inviteCodeId: store.findInviteCode(code)!.id },
+				{ inviteCodeId: store.findInviteCode(code).id },
 				T0,
 			);
 			expect(result).toEqual({ kind: 'invite-unavailable' });
@@ -257,7 +252,7 @@ describe('招待コードの一覧と、今月の発行数', () => {
 			{ maxUses: 1, createdBy: taro },
 			at('2026-10-06T00:00:00Z'),
 		);
-		store.revokeInviteCode(store.findInviteCode(code)!.id, T0);
+		store.revokeInviteCode(store.findInviteCode(code).id, T0);
 		store.createInviteCode({ maxUses: 1 }, at('2026-10-07T00:00:00Z'));
 		expect(store.countInviteCodesSince(taro, at('2026-10-01T00:00:00Z'))).toBe(2);
 	});

@@ -1,13 +1,12 @@
 import { INITIAL_SOURCE_HEALTH, recordFailure, recordSuccess } from '@funmary/core';
 import { describe, expect, it } from 'vitest';
-import type { Database } from './database.ts';
 import { createSourceHealthStore } from './source-health-store.ts';
 import { useTestDatabase } from './testing.ts';
 
-let database: Database;
+let database;
 useTestDatabase('funmary-health-', (db) => (database = db));
 
-const at = (iso: string) => new Date(iso);
+const at = (iso) => new Date(iso);
 const options = { intervalMs: 60 * 60 * 1000 };
 
 describe('createSourceHealthStore', () => {

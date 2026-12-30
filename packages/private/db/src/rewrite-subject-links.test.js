@@ -1,12 +1,11 @@
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { createAuthStore } from './auth-store.ts';
-import type { Database } from './database.ts';
 import { createSubjectStore } from './subject-store.ts';
 import { readFileSync } from 'node:fs';
 import { useTestDatabase } from './testing.ts';
 
-let database: Database;
+let database;
 useTestDatabase('funmary-links-', (db) => (database = db));
 
 describe('マイグレーション 0004: 授業の URL の書き換え', () => {
@@ -55,9 +54,7 @@ describe('マイグレーション 0004: 授業の URL の書き換え', () => {
 		);
 		database.sqlite.exec(sql);
 
-		const rows = database.sqlite.prepare('SELECT link FROM notifications ORDER BY id').all() as {
-			link: string | null;
-		}[];
+		const rows = database.sqlite.prepare('SELECT link FROM notifications ORDER BY id').all();
 		expect(rows.map((row) => row.link)).toEqual([
 			'/app/subjects/2026/100201',
 			'/app/subjects/2026/100201',

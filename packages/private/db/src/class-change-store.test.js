@@ -1,14 +1,13 @@
-import { detectChanges, type ScrapedChange } from '@funmary/core';
+import { detectChanges } from '@funmary/core';
 import { describe, expect, it } from 'vitest';
 import { createClassChangeStore } from './class-change-store.ts';
-import type { Database } from './database.ts';
 import { createSubjectStore } from './subject-store.ts';
 import { useTestDatabase } from './testing.ts';
 
-let database: Database;
+let database;
 useTestDatabase('funmary-changes-', (db) => (database = db));
 
-const item = (over: Partial<ScrapedChange> = {}): ScrapedChange => ({
+const item = (over = {}) => ({
 	kind: 'roomChange',
 	date: '2026-10-05',
 	period: 3,

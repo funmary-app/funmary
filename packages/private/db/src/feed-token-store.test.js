@@ -1,18 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { createAuthStore } from './auth-store.ts';
-import type { Database } from './database.ts';
 import { createFeedTokenStore } from './feed-token-store.ts';
 import { feedTokens } from './schema.ts';
 import { useTestDatabase } from './testing.ts';
 
-let database: Database;
+let database;
 useTestDatabase('funmary-feed-token-', (db) => (database = db));
 
 const t0 = new Date('2026-10-01T00:00:00Z');
-const later = (ms: number) => new Date(t0.getTime() + ms);
+const later = (ms) => new Date(t0.getTime() + ms);
 const HOUR = 60 * 60 * 1000;
 
-function addUser(email: string) {
+function addUser(email) {
 	const auth = createAuthStore(database);
 	return { auth, id: auth.createUser({ googleSub: email, email, name: null, role: 'user' }, t0) };
 }

@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { createAcademicCalendarStore } from './academic-calendar-store.ts';
-import type { Database } from './database.ts';
 import { useTestDatabase } from './testing.ts';
 
-let database: Database;
+let database;
 const now = new Date('2026-09-26T00:00:00Z');
 
 useTestDatabase('funmary-calendar-', (db) => (database = db));
@@ -31,8 +30,8 @@ describe('学期の期間', () => {
 
 	it('自動で取った値は、管理者が入れた値を上書きしない。手入力は自動の値を上書きする', () => {
 		const store = createAcademicCalendarStore(database);
-		const auto = { term: 'spring', start: '2026-04-06', end: '2026-07-24' } as const;
-		const manual = { term: 'spring', start: '2026-04-07', end: '2026-07-23' } as const;
+		const auto = { term: 'spring', start: '2026-04-06', end: '2026-07-24' };
+		const manual = { term: 'spring', start: '2026-04-07', end: '2026-07-23' };
 		store.saveTerm(2026, manual, 'manual', now);
 		expect(store.saveTerm(2026, auto, 'auto', now)).toBe(false);
 		expect(store.listTerms(2026)[0]).toMatchObject({ start: '2026-04-07', source: 'manual' });
@@ -83,7 +82,7 @@ describe('全学の休講日', () => {
 });
 
 describe('自動で取った日の入れ替え', () => {
-	const range = { start: '2026-04-01', end: '2027-03-31' } as const;
+	const range = { start: '2026-04-01', end: '2027-03-31' };
 
 	it('範囲の中の自動の振替授業日と休講日を、新しい一覧で入れ替える', () => {
 		const store = createAcademicCalendarStore(database);

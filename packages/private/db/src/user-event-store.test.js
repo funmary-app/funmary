@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { createAuthStore } from './auth-store.ts';
-import type { Database } from './database.ts';
 import { createAccessGrantStore } from './access-grant-store.ts';
-import { createUserEventStore, type UserEventInput } from './user-event-store.ts';
+import { createUserEventStore } from './user-event-store.ts';
 import { useTestDatabase } from './testing.ts';
 
-let database: Database;
+let database;
 useTestDatabase('funmary-user-events-', (db) => (database = db));
 
 const T0 = new Date('2026-10-01T00:00:00Z');
@@ -30,7 +29,7 @@ function setup() {
 	};
 }
 
-const input = (overrides: Partial<UserEventInput> = {}): UserEventInput => ({
+const input = (overrides = {}) => ({
 	title: '架空のサークル',
 	location: '架空の部室',
 	notes: null,
