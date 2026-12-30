@@ -13,7 +13,7 @@ Funmary の開発に参加するときの手順と決まりです。初めて参
 ### 初回の手順
 
 ```sh
-git clone https://github.com/funmary-app/funmary.git
+git clone --recurse-submodules https://github.com/funmary-app/funmary.git
 cd funmary
 fnm install
 fnm use
@@ -22,6 +22,10 @@ pnpm dev
 ```
 
 `pnpm install` のときに、コミット前の検査を行う Git のフック (simple-git-hooks) も入ります。
+
+学内マップのデータは、別のリポジトリ [funmary-app/fun-map](https://github.com/funmary-app/fun-map) にあり、`apps/web/src/lib/fun-map/` にサブモジュールとして置いています。`--recurse-submodules` を付けずに clone したときや、`git pull` で参照するコミットが変わったときは、`git submodule update --init` で取り込みます。
+
+地図を直すときは、サブモジュールの中でブランチを切り、`pnpm dev` の画面で確かめてから、fun-map に PR を出します。マージされたら、サブモジュールを fun-map の `main` に進めるコミットを Funmary に入れます (`git submodule update --remote`)。Dependabot も、週に 1 回この更新の PR を作ります。
 
 ### よく使うコマンド
 
