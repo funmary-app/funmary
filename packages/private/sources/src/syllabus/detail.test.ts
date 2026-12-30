@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { parseSyllabusDetail } from './detail.ts';
 
@@ -125,8 +125,8 @@ describe('シラバスの詳細の解析', () => {
 		expect(result.detail.sections.get('授業の概要')).toContain('あいう');
 	});
 
-	it('崩れた HTML でも、例外にならず、結果を返す', () => {
-		fc.assert(
+	it('崩れた HTML でも、例外にならず、結果を返す', async () => {
+		await fc.assert(
 			fc.property(fc.string(), (html) => {
 				const result = parseSyllabusDetail(html);
 				expect(['ok', 'invalid']).toContain(result.kind);
@@ -135,9 +135,9 @@ describe('シラバスの詳細の解析', () => {
 		);
 	});
 
-	it('日本語の見出しを含む崩れた HTML でも、例外にならない', () => {
+	it('日本語の見出しを含む崩れた HTML でも、例外にならない', async () => {
 		const parts = ['<th>', '</th>', '<td>', '授業名', '開講期', '単位数', '<tr>', '<br>', '<span>'];
-		fc.assert(
+		await fc.assert(
 			fc.property(fc.array(fc.constantFrom(...parts), { maxLength: 40 }), (list) => {
 				const result = parseSyllabusDetail(list.join(''));
 				expect(['ok', 'invalid']).toContain(result.kind);

@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
 	decodeImportFragment,
@@ -143,8 +143,8 @@ describe('parseImportPayload', () => {
 		expect(({} as Record<string, unknown>)['admin']).toBeUndefined();
 	});
 
-	it('でたらめな入力でも、例外にならない', () => {
-		fc.assert(
+	it('でたらめな入力でも、例外にならない', async () => {
+		await fc.assert(
 			fc.property(fc.anything(), (value) => {
 				expect(['ok', 'invalid']).toContain(parseImportPayload(value).kind);
 			}),
