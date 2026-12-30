@@ -1,19 +1,18 @@
 import { randomBytes } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { openFlow, sealFlow } from './flow-cookie.ts';
-import type { LoginFlow } from './service.ts';
 
 const KEY = randomBytes(32);
 
 /**
  * 封の最後のバイトの 1 ビットを反転する。文字列の末尾を書き換えると、Base64 の使われないビットだけが変わり、中身が同じままのことがあるので、バイトを書き換えてから符号化し直す
  */
-function flipLastByte(sealed: string): string {
+function flipLastByte(sealed) {
 	const bytes = Buffer.from(sealed, 'base64url');
 	bytes[bytes.length - 1] = (bytes.at(-1) ?? 0) ^ 1;
 	return bytes.toString('base64url');
 }
-const FLOW: LoginFlow = {
+const FLOW = {
 	state: 's',
 	nonce: 'n',
 	codeVerifier: 'verifier-secret',

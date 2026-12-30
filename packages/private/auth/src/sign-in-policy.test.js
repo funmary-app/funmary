@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { decideSignIn, type SignInInput } from './sign-in-policy.ts';
+import { decideSignIn } from './sign-in-policy.ts';
 
 const NOW = new Date('2026-10-01T00:00:00Z');
 
-function input(over: Partial<SignInInput> = {}): SignInInput {
+function input(over = {}) {
 	return {
 		claims: { sub: 'g-1', email: 'taro@fun.ac.jp', emailVerified: true, hd: 'fun.ac.jp' },
 		allowedDomains: ['fun.ac.jp'],
@@ -17,7 +17,7 @@ function input(over: Partial<SignInInput> = {}): SignInInput {
 }
 
 /** hd に null を渡すと、hd のない (大学のアカウントではない) 値になる */
-const claims = (email: string, hd: string | null = 'fun.ac.jp', emailVerified = true) => ({
+const claims = (email, hd = 'fun.ac.jp', emailVerified = true) => ({
 	sub: 'g',
 	email,
 	emailVerified,
@@ -85,7 +85,7 @@ describe('メールアドレスの確認 (サーバー側)', () => {
 
 describe('登録済みの利用者', () => {
 	it('登録済みの利用者は、登録の方式や招待コードに関係なくログインできる', () => {
-		for (const registration of ['invite', 'open', 'closed'] as const) {
+		for (const registration of ['invite', 'open', 'closed']) {
 			expect(
 				decideSignIn(
 					input({ registration, existingUser: { id: 'u1', status: 'active', role: 'user' } }),
@@ -189,7 +189,7 @@ describe('新規登録', () => {
 
 describe('管理者', () => {
 	it('ADMIN_EMAILS に書かれた人は、最初のログインで管理者として登録できる (招待コードも、closed も関係ない)', () => {
-		for (const registration of ['invite', 'closed'] as const) {
+		for (const registration of ['invite', 'closed']) {
 			expect(decideSignIn(input({ registration, adminEmails: ['taro@fun.ac.jp'] }))).toEqual({
 				kind: 'sign-up',
 				role: 'admin',
@@ -209,7 +209,7 @@ describe('テストアカウント', () => {
 	const gmail = { claims: claims('tester@gmail.com', null) };
 
 	it('管理者が用意したメールアドレスなら、大学のドメインでも hd でもなくても、登録の方式を問わずに入れる', () => {
-		for (const registration of ['invite', 'closed', 'open'] as const) {
+		for (const registration of ['invite', 'closed', 'open']) {
 			expect(decideSignIn(input({ ...gmail, registration, testAccount: true }))).toEqual({
 				kind: 'sign-up',
 				role: 'user',

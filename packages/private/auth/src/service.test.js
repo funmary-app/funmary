@@ -1,11 +1,10 @@
-import { createAuthStore, type AuthStore, type Database } from '@funmary/db';
+import { createAuthStore } from '@funmary/db';
 import { useTestDatabase } from '@funmary/db/testing';
 import { describe, expect, it } from 'vitest';
-import type { GoogleClaims, Registration } from './sign-in-policy.ts';
-import { createAuthService, FLOW_TTL_MS, type OidcClient } from './service.ts';
+import { createAuthService, FLOW_TTL_MS } from './service.ts';
 
-let database: Database;
-let store: AuthStore;
+let database;
+let store;
 
 useTestDatabase('funmary-service-', (db) => {
 	database = db;
@@ -14,7 +13,7 @@ useTestDatabase('funmary-service-', (db) => {
 
 const T0 = new Date('2026-10-01T00:00:00Z');
 
-const CLAIMS: GoogleClaims = {
+const CLAIMS = {
 	sub: 'g-1',
 	email: 'taro@fun.ac.jp',
 	emailVerified: true,
@@ -23,9 +22,9 @@ const CLAIMS: GoogleClaims = {
 };
 
 /** Google の代わり。認可の URL を作り、戻りの URL から、決めておいた値を返す */
-function fakeOidc(claims: GoogleClaims | Error) {
-	const calls: { expected?: { state: string; nonce: string; codeVerifier: string } } = {};
-	const oidc: OidcClient = {
+function fakeOidc(claims) {
+	const calls = {};
+	const oidc = {
 		createAuthorization() {
 			return Promise.resolve({
 				url: 'https://accounts.example/auth?x=1',
@@ -42,14 +41,7 @@ function fakeOidc(claims: GoogleClaims | Error) {
 	return { oidc, calls };
 }
 
-function service(
-	over: {
-		claims?: GoogleClaims | Error;
-		registration?: Registration;
-		adminEmails?: string[];
-		now?: () => Date;
-	} = {},
-) {
+function service(over = {}) {
 	const { oidc, calls } = fakeOidc(over.claims ?? CLAIMS);
 	const svc = createAuthService({
 		oidc,
@@ -95,7 +87,7 @@ describe('checkInviteCode (/signup?code=... で、Google に進む前に確か�
 		expect(svc.checkInviteCode('ない')).toEqual({ kind: 'invalid', reason: 'unknown' });
 
 		const revoked = store.createInviteCode({ maxUses: 1 }, T0);
-		store.revokeInviteCode(store.findInviteCode(revoked)!.id, T0);
+		store.revokeInviteCode(store.findInviteCode(revoked).id, T0);
 		expect(svc.checkInviteCode(revoked)).toEqual({ kind: 'invalid', reason: 'invite-revoked' });
 
 		const expired = store.createInviteCode(
@@ -135,7 +127,7 @@ describe('completeLogin: 新規登録', () => {
 	});
 
 	it('登録の方式は、ログインのたびに読む (管理画面で変えると、再起動しなくても効く)', async () => {
-		let registration: Registration = 'invite';
+		let registration = 'invite';
 		const { oidc } = fakeOidc(CLAIMS);
 		const svc = createAuthService({
 			oidc,
@@ -163,7 +155,7 @@ describe('completeLogin: 新規登録', () => {
 		const code = store.createInviteCode({ maxUses: 1 }, T0);
 		store.registerUser(
 			{ googleSub: 'other', email: 'x@fun.ac.jp', name: null, role: 'user' },
-			{ inviteCodeId: store.findInviteCode(code)!.id },
+			{ inviteCodeId: store.findInviteCode(code).id },
 			T0,
 		);
 		const { flow } = await svc.startLogin({ inviteCode: code });

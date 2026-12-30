@@ -3,15 +3,15 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { startMockOidcServer, type MockOidcServer } from './mock-oidc-server.ts';
+import { startMockOidcServer } from './mock-oidc-server.ts';
 
-const dirs: string[] = [];
+const dirs = [];
 
 afterEach(() => {
 	for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-async function publishedKeys(keyFile?: string): Promise<unknown> {
+async function publishedKeys(keyFile) {
 	const server = await startMockOidcServer({
 		clientId: 'client',
 		clientSecret: 'secret',
@@ -38,7 +38,7 @@ describe('startMockOidcServer', () => {
 });
 
 /** ブラウザの代わりに認可から ID トークンまで進み、ID トークンの中身を返す */
-async function signInWith(server: MockOidcServer, client?: string) {
+async function signInWith(server, client) {
 	const verifier = 'v'.repeat(43);
 	const authorize = new URL(`${server.issuer}/authorize`);
 	authorize.search = new URLSearchParams({
@@ -64,11 +64,8 @@ async function signInWith(server: MockOidcServer, client?: string) {
 			client_secret: 'secret',
 		}),
 	});
-	const { id_token: idToken } = (await token.json()) as { id_token: string };
-	return JSON.parse(Buffer.from(idToken.split('.')[1] ?? '', 'base64url').toString()) as {
-		sub: string;
-		aud: string;
-	};
+	const { id_token: idToken } = await token.json();
+	return JSON.parse(Buffer.from(idToken.split('.')[1] ?? '', 'base64url').toString());
 }
 
 describe('ログインする人を、x-e2e-worker ごとに分ける (E2E のワーカーを並べて動かすため)', () => {

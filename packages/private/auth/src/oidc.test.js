@@ -1,14 +1,13 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createGoogleOidcClient } from './oidc.ts';
-import type { OidcClient } from './service.ts';
-import { startMockOidcServer, type MockOidcServer } from './testing/mock-oidc-server.ts';
+import { startMockOidcServer } from './testing/mock-oidc-server.ts';
 
 const CLIENT_ID = 'test-client';
 const CLIENT_SECRET = 'test-secret';
 const REDIRECT = 'http://localhost:5173/auth/google/callback';
 
-let mock: MockOidcServer;
-let oidc: OidcClient;
+let mock;
+let oidc;
 
 beforeAll(async () => {
 	mock = await startMockOidcServer({ clientId: CLIENT_ID, clientSecret: CLIENT_SECRET });
@@ -36,10 +35,10 @@ beforeEach(() => {
 });
 
 /** ブラウザの代わり。認可の URL を開いて、Google から戻ってくる URL を受け取る */
-async function browse(authorizationUrl: string): Promise<URL> {
+async function browse(authorizationUrl) {
 	const response = await fetch(authorizationUrl, { redirect: 'manual' });
 	expect(response.status).toBe(302);
-	return new URL(response.headers.get('location')!);
+	return new URL(response.headers.get('location'));
 }
 
 describe('createAuthorization', () => {
