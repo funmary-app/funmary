@@ -44,24 +44,35 @@ describe('mapFloors', () => {
 		]);
 	});
 
-	it('x-funmary-lines の / で、図に出す名前の行を分ける', () => {
-		const floor = floorOf(
-			'[映像スタジオ] at 0,0 4x4 .facility { x-funmary-lines: "映像/スタジオ" }',
-		);
+	it('{wrap} の位置で、図に出す名前の行を分ける', () => {
+		const floor = floorOf('[映像{wrap}スタジオ] at 0,0 4x4 .facility');
 		expect(floor?.areas[0]?.label).toEqual(['映像', 'スタジオ']);
 	});
 
-	it('多角形は頂点を並べ、文字は x-funmary-label-box の長方形に置く', () => {
-		const floor = floorOf(
-			'[展望室] at 1,1 shape 0,0 2,0 4,6 0,6 .facility { x-funmary-label-box: "1,3 3x4" }',
-		);
+	it('name at があれば、部屋の形とは別に、文字を置く長方形を返す', () => {
+		const floor = floorOf('[図書室] at 1,2 6x20 .facility { name at 0,8 6x4 }');
+		expect(floor?.areas).toEqual([
+			{
+				kind: 'facility',
+				label: ['図書室'],
+				x: 2,
+				y: 4,
+				w: 12,
+				h: 40,
+				labelBox: { x: 2, y: 20, w: 12, h: 8 },
+			},
+		]);
+	});
+
+	it('多角形は、囲む長方形と頂点を返す', () => {
+		const floor = floorOf('[展望室] at 1,1 shape 0,0 2,0 4,6 0,6 .facility');
 		expect(floor?.areas[0]).toEqual({
 			kind: 'facility',
 			label: ['展望室'],
 			x: 2,
-			y: 6,
-			w: 6,
-			h: 8,
+			y: 2,
+			w: 8,
+			h: 12,
 			outline: [
 				{ x: 2, y: 2 },
 				{ x: 6, y: 2 },
@@ -69,6 +80,13 @@ describe('mapFloors', () => {
 				{ x: 2, y: 14 },
 			],
 		});
+	});
+
+	it('円の部屋は、円を囲む長方形に round を付けて返す', () => {
+		const floor = floorOf('[円形広場] at 1.5,2 5x4 round .space');
+		expect(floor?.areas).toEqual([
+			{ kind: 'space', label: ['円形広場'], x: 3, y: 4, w: 10, h: 8, round: true },
+		]);
 	});
 
 	it('大きさのない部屋は、文字だけの目印にする', () => {
@@ -79,12 +97,8 @@ describe('mapFloors', () => {
 	it.each([
 		['知らない種類', '[食堂] at 0,0 2x2 .cafeteria'],
 		['種類のない部屋', '[食堂] at 0,0 2x2'],
-		['名前と違う行の分け方', '[食堂] at 0,0 2x2 .facility { x-funmary-lines: "食/道" }'],
-		[
-			'読めない文字の枠',
-			'[食堂] at 0,0 shape 0,0 2,0 0,2 .facility { x-funmary-label-box: "左上" }',
-		],
-		['図に描けない円', '[食堂] at 0,0 2x2 round .facility'],
+		['図に描けない、回した楕円', '[食堂] at 0,0 turn 30deg 4x2 round .facility'],
+		['図に描けない、一部だけ丸い形', '[食堂] at 0,0 shape 0,0 4,0 ~6,2 4,4 0,4 .facility'],
 		['図に描けない切り取り', '[食堂] at 0,0 4x4 .facility { cut at 1,1 1x1 }'],
 	])('%sは、その行の番号の付いたエラーにする', (_, contents) => {
 		expect(() => floorOf(contents)).toThrow(expect.objectContaining({ line: 3 }));

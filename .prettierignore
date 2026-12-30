@@ -12,3 +12,7 @@ LICENSE-*
 **/playwright-report/
 **/test-results/
 **/fixtures/
+# サブモジュールのうち、地図のデータ (.layia) だけを調べる
+apps/web/src/lib/fun-map/*
+!apps/web/src/lib/fun-map/maps/
+apps/web/src/lib/fun-map/maps/*.css

@@ -29,6 +29,19 @@ updates:
       - dependency-name: '@types/node'
         update-types: [version-update:semver-major]
 
+  # 学内マップのデータ (apps/web/src/lib/fun-map)
+  - package-ecosystem: gitsubmodule
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '10:00'
+      timezone: Asia/Tokyo
+    labels: [dependencies]
+    commit-message:
+      prefix: chore
+      include: scope
+
   - package-ecosystem: github-actions
     directory: /
     schedule:

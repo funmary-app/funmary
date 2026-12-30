@@ -134,3 +134,5 @@ Funmary に送られた貢献も、追加の条件なしに同じ 2 つのライ
 ## クレジット
 
 ロゴの文字には、フォント「07あかずきんポップ」を使っています。フリーダウンロード: <https://flopdesign.booth.pm/items/1748058>
+
+学内マップのデータ: [fun-map](https://github.com/funmary-app/fun-map) by otoneko. a.k.a. marron., oto-lab, and Funmary (funmary-app) is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

@@ -1,5 +1,5 @@
 name: Node.js と pnpm の準備
-description: .nvmrc の Node.js を入れる。install が true なら、pnpm を入れて依存も入れる。先に actions/checkout を済ませておくこと
+description: .nvmrc の Node.js を入れる。install が true なら、pnpm を入れて、依存とサブモジュール (学内マップのデータ) も入れる。先に actions/checkout を済ませておくこと
 
 inputs:
   install:
@@ -18,4 +18,6 @@ runs:
         cache: ${{ inputs.install == 'true' && 'pnpm' || '' }}
     - if: inputs.install == 'true'
       shell: bash
-      run: pnpm install --frozen-lockfile
+      run: |
+        git submodule update --init --depth 1
+        pnpm install --frozen-lockfile
