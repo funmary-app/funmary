@@ -96,8 +96,8 @@
       "source": "funmary-app/layia",
       "sourceType": "github",
       "skillPath": "packages/skills/layia-tools/SKILL.md",
-      "computedHash": "cfa43e59ea3d00d9e658d43a0e6725fc181d1f0722241045c49601f680eb45cb",
-      "commit": "287f443dd29846d67bb00f85449aab3fad9c6f82"
+      "computedHash": "23915e77cd82b37ae4c9ae2be24c0ad650c5840f72f1aa5ae2a84acacaf6d3ee",
+      "commit": "eb04891a3c8d3baaa1b2586d5fb71542a52cce48"
     },
     "maketest": {
       "source": "otnc/skills_maketest",
