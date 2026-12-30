@@ -6,7 +6,7 @@ import {
 	createHolidayStore,
 	createSubjectStore,
 } from '@funmary/db';
-import { useTestDatabase } from '@funmary/db/testing';
+import { addTestSubject, useTestDatabase } from '@funmary/db/testing';
 import { describe, expect, it } from 'vitest';
 import { buildRoomUsage, getPublicRoomUsage } from './room-usage.ts';
 
@@ -28,19 +28,7 @@ function sources() {
 
 /** 履修登録はせずに、科目と共有の枠だけを足す */
 function addSubject(subject, slots) {
-	const subjectId = createSubjectStore(database).upsert(
-		{
-			academicYear: 2026,
-			term: 'fall',
-			...subject,
-			teacher: null,
-			credits: 2,
-			attributes: {},
-			syllabus: {},
-			syllabusUrl: null,
-		},
-		NOW,
-	);
+	const subjectId = addTestSubject(database, subject, NOW);
 	createCourseStore(database).addSharedSlots(
 		slots.map((slot) => ({ subjectId, ...slot })),
 		{ source: 'pdf', createdBy: null },

@@ -1,10 +1,8 @@
-import { Client } from '@modelcontextprotocol/sdk/client/index.js';
-import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { describe, expect, it } from 'vitest';
 import { createApi } from './app.ts';
 import { buildMcpServer, buildTermsRequiredMcpServer, createMcpRoutes } from './mcp-routes.ts';
-import { useTestDatabase } from '@funmary/db/testing';
-import { createTestApiDeps } from './testing.ts';
+import { addTestUser, useTestDatabase } from '@funmary/db/testing';
+import { connectTestMcpClient, createTestApiDeps } from './testing.ts';
 
 let database;
 useTestDatabase('funmary-mcp-routes-', (db) => (database = db));
@@ -15,18 +13,11 @@ function deps() {
 	return createTestApiDeps(database);
 }
 
-async function connectedClient(server) {
-	const client = new Client({ name: 'test', version: '1' });
-	const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
-	await Promise.all([client.connect(clientTransport), server.connect(serverTransport)]);
-	return client;
-}
-
 describe('buildMcpServer', () => {
 	it('範囲に合わせて、ツールの一覧が変わる', async () => {
 		const src = deps();
 		const server = buildMcpServer(src, { userId: 'u1', scopes: ['read:lessons'] });
-		const client = await connectedClient(server);
+		const client = await connectTestMcpClient(server);
 		const { tools } = await client.listTools();
 		expect(tools.map((tool) => tool.name).sort()).toEqual([
 			'get_academic_calendar',
@@ -52,7 +43,7 @@ describe('buildMcpServer', () => {
 			userId: 'u1',
 			scopes: ['read:lessons', 'read:changes', 'read:notifications'],
 		});
-		const client = await connectedClient(server);
+		const client = await connectTestMcpClient(server);
 		const { tools } = await client.listTools();
 		expect(tools.map((tool) => tool.name).sort()).toEqual([
 			'get_academic_calendar',
@@ -75,12 +66,9 @@ describe('buildMcpServer', () => {
 
 	it('get_lessons は、呼んだ本人の授業だけを返す', async () => {
 		const src = deps();
-		const userId = src.users.createUser(
-			{ googleSub: 'a', email: 'a@fun.ac.jp', name: null, role: 'user' },
-			NOW,
-		);
+		const userId = addTestUser(database, 'a', NOW);
 		const server = buildMcpServer(src, { userId, scopes: ['read:lessons'] });
-		const client = await connectedClient(server);
+		const client = await connectTestMcpClient(server);
 		const result = await client.callTool({
 			name: 'get_lessons',
 			arguments: { start: '2026-10-01', end: '2026-10-07' },
@@ -91,7 +79,7 @@ describe('buildMcpServer', () => {
 	it('get_periods は時限の時刻を、get_next_lesson は授業がなければ null を返す', async () => {
 		const src = deps();
 		const server = buildMcpServer(src, { userId: 'u1', scopes: ['read:lessons'] });
-		const client = await connectedClient(server);
+		const client = await connectTestMcpClient(server);
 
 		const periods = await client.callTool({ name: 'get_periods', arguments: {} });
 		const next = await client.callTool({ name: 'get_next_lesson', arguments: {} });
@@ -104,10 +92,7 @@ describe('buildMcpServer', () => {
 
 	it('list_notifications は、呼んだ本人の通知欄だけを返す', async () => {
 		const src = deps();
-		const userId = src.users.createUser(
-			{ googleSub: 'a', email: 'a@fun.ac.jp', name: null, role: 'user' },
-			NOW,
-		);
+		const userId = addTestUser(database, 'a', NOW);
 		src.notifications.insertMany(
 			[
 				{
@@ -123,7 +108,7 @@ describe('buildMcpServer', () => {
 			NOW,
 		);
 		const server = buildMcpServer(src, { userId, scopes: ['read:notifications'] });
-		const client = await connectedClient(server);
+		const client = await connectTestMcpClient(server);
 		const result = await client.callTool({ name: 'list_notifications', arguments: {} });
 		expect(result.structuredContent).toMatchObject({ notifications: [{ title: '休講' }] });
 	});
@@ -149,7 +134,7 @@ describe('OAuth 向けの案内', () => {
 			{ ...deps(), origin: 'https://funmary.example.com/' },
 			{ userId: 'u1', scopes: [] },
 		);
-		const client = await connectedClient(server);
+		const client = await connectTestMcpClient(server);
 
 		const icons = client.getServerVersion()?.icons ?? [];
 
@@ -164,7 +149,7 @@ describe('OAuth 向けの案内', () => {
 describe('利用規約への同意を待っている利用者', () => {
 	it('データのツールは出さず、同意が要ることと URL を、ツールの答えで知らせる', async () => {
 		const server = buildTermsRequiredMcpServer('https://funmary.example.com/consent');
-		const client = await connectedClient(server);
+		const client = await connectTestMcpClient(server);
 
 		const { tools } = await client.listTools();
 		const result = await client.callTool({ name: 'terms_acceptance_required', arguments: {} });
@@ -177,10 +162,7 @@ describe('利用規約への同意を待っている利用者', () => {
 
 	it('HTTP 経由でも、トークンの持ち主が未同意なら案内用のツールだけが使える', async () => {
 		const src = deps();
-		const userId = src.users.createUser(
-			{ googleSub: 'a', email: 'a@fun.ac.jp', name: null, role: 'user' },
-			NOW,
-		);
+		const userId = addTestUser(database, 'a', NOW);
 		const token = src.accessTokens.issue(
 			userId,
 			{ name: 'test', scopes: ['read:lessons'] },
@@ -226,10 +208,7 @@ describe('利用規約への同意を待っている利用者', () => {
 describe('対応していないプロトコルの版を名乗るクライアント', () => {
 	it('サーバーの 500 ではなく、400 と対応する版の一覧で断る', async () => {
 		const src = deps();
-		const userId = src.users.createUser(
-			{ googleSub: 'a', email: 'a@fun.ac.jp', name: null, role: 'user' },
-			NOW,
-		);
+		const userId = addTestUser(database, 'a', NOW);
 		const token = src.accessTokens.issue(
 			userId,
 			{ name: 'test', scopes: ['read:lessons'] },
@@ -263,10 +242,7 @@ describe('対応していないプロトコルの版を名乗るクライアン�
 describe('トランスポートが投げるクライアントの誤り', () => {
 	it('Accept が足りないときは、サーバーの 500 ではなく 406 を返し、例外として記録しない', async () => {
 		const src = deps();
-		const userId = src.users.createUser(
-			{ googleSub: 'a', email: 'a@fun.ac.jp', name: null, role: 'user' },
-			NOW,
-		);
+		const userId = addTestUser(database, 'a', NOW);
 		const token = src.accessTokens.issue(
 			userId,
 			{ name: 'test', scopes: ['read:lessons'] },
@@ -297,7 +273,7 @@ describe('トランスポートが投げるクライアントの誤り', () => {
 
 describe('バスのツール', () => {
 	it('read:transit を持つトークンにだけ、バスのツールを出す', async () => {
-		const withScope = await connectedClient(
+		const withScope = await connectTestMcpClient(
 			buildMcpServer(deps(), { userId: 'u1', scopes: ['read:transit'] }),
 		);
 		expect((await withScope.listTools()).tools.map((tool) => tool.name).sort()).toEqual([
@@ -306,7 +282,7 @@ describe('バスのツール', () => {
 			'get_next_buses',
 			'list_bus_stops',
 		]);
-		const without = await connectedClient(
+		const without = await connectTestMcpClient(
 			buildMcpServer(deps(), { userId: 'u1', scopes: ['read:lessons'] }),
 		);
 		expect((await without.listTools()).tools.map((tool) => tool.name)).not.toContain(
@@ -315,7 +291,7 @@ describe('バスのツール', () => {
 	});
 
 	it('バスの機能を使わない設定では、read:transit があってもツールを出さない', async () => {
-		const client = await connectedClient(
+		const client = await connectTestMcpClient(
 			buildMcpServer(
 				{ ...deps(), bus: null },
 				{ userId: 'u1', scopes: ['read:transit', 'read:lessons'] },
@@ -327,7 +303,7 @@ describe('バスのツール', () => {
 	});
 
 	it('get_next_buses は、まだ取り込んでいなくても、強調する停留所を空で答える', async () => {
-		const client = await connectedClient(
+		const client = await connectTestMcpClient(
 			buildMcpServer(deps(), { userId: 'u1', scopes: ['read:transit'] }),
 		);
 		const result = await client.callTool({ name: 'get_next_buses', arguments: {} });

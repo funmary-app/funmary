@@ -1,7 +1,6 @@
 import { detectChanges } from '@funmary/core';
 import {
 	createAcademicCalendarStore,
-	createAuthStore,
 	createClassChangeStore,
 	createCourseStore,
 	createHolidayStore,
@@ -10,7 +9,7 @@ import {
 } from '@funmary/db';
 import { describe, expect, it } from 'vitest';
 import { buildUserTimetable } from './user-timetable.ts';
-import { useTestDatabase } from '@funmary/db/testing';
+import { addTestSubject, addTestUser, useTestDatabase } from '@funmary/db/testing';
 
 let database;
 useTestDatabase('funmary-user-timetable-', (db) => (database = db));
@@ -30,18 +29,12 @@ function sources(estimate = () => []) {
 }
 
 function createUser() {
-	return createAuthStore(database).createUser(
-		{ googleSub: 'a', email: 'a@fun.ac.jp', name: null, role: 'user' },
-		NOW,
-	);
+	return addTestUser(database, 'a', NOW);
 }
 
 /** 科目を足して履修登録し、曜日と時限の枠を付ける */
 function register(userId, subject, slots) {
-	const subjectId = createSubjectStore(database).upsert(
-		{ ...subject, teacher: null, credits: 2, attributes: {}, syllabus: {}, syllabusUrl: null },
-		NOW,
-	);
+	const subjectId = addTestSubject(database, subject, NOW);
 	const courses = createCourseStore(database);
 	courses.register(userId, subjectId, NOW);
 	courses.addSharedSlots(

@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { createAuthStore } from './auth-store.ts';
 import { createDiscordLinkStore, kindSetting } from './discord-link-store.ts';
 import { createSecretBox, generateEncryptionKey } from './secrets.ts';
-import { useTestDatabase } from './testing.ts';
+import { addTestUser, useTestDatabase } from './testing.ts';
 
 let database;
 useTestDatabase('funmary-discord-links-', (db) => (database = db));
@@ -22,10 +21,7 @@ const input = {
 function setup() {
 	const secretBox = createSecretBox(generateEncryptionKey());
 	const store = createDiscordLinkStore(database, secretBox);
-	const userId = createAuthStore(database).createUser(
-		{ googleSub: 'u', email: 'u@fun.ac.jp', name: null, role: 'user' },
-		at('2026-01-01T00:00:00Z'),
-	);
+	const userId = addTestUser(database, 'u', at('2026-01-01T00:00:00Z'));
 	return { store, userId };
 }
 
@@ -71,10 +67,7 @@ describe('createDiscordLinkStore', () => {
 
 	it('別の利用者が同じ Discord アカウントに紐付いていれば true を返す', () => {
 		const { store, userId } = setup();
-		const other = createAuthStore(database).createUser(
-			{ googleSub: 'o', email: 'o@fun.ac.jp', name: null, role: 'user' },
-			at('2026-01-01T00:00:00Z'),
-		);
+		const other = addTestUser(database, 'o', at('2026-01-01T00:00:00Z'));
 		store.save(userId, input, at('2026-01-01T00:00:00Z'));
 
 		expect(store.isDiscordUserLinkedToOther('discord-1', other)).toBe(true);

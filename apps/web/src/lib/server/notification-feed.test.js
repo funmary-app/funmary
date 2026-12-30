@@ -1,7 +1,7 @@
 import { createAuthStore, createFeedTokenStore, createNotificationStore } from '@funmary/db';
 import { describe, expect, it } from 'vitest';
 import { loadNotificationFeed, notificationFeedLinks } from './notification-feed.ts';
-import { useTestDatabase } from '@funmary/db/testing';
+import { addTestUser, useTestDatabase } from '@funmary/db/testing';
 
 /** 同意済みの利用者の購読として読む。同意待ちの印が返ったら、テストの組み立てが違う */
 function loadAccepted(src, token, now) {
@@ -29,10 +29,7 @@ function sources() {
 
 function newUser(sub, accepted = true) {
 	const auth = createAuthStore(database);
-	const id = auth.createUser(
-		{ googleSub: sub, email: `${sub}@fun.ac.jp`, name: null, role: 'user' },
-		NOW,
-	);
+	const id = addTestUser(database, sub, NOW);
 	if (accepted) auth.acceptTerms(id, TERMS_VERSION, NOW);
 	return id;
 }

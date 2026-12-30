@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { createAuthStore } from './auth-store.ts';
 import { createPersonalSlotStore } from './personal-slot-store.ts';
 import { createSubjectStore } from './subject-store.ts';
-import { useTestDatabase } from './testing.ts';
+import { addTestUser, useTestDatabase } from './testing.ts';
 
 let database;
 useTestDatabase('funmary-personal-slots-', (db) => (database = db));
@@ -10,10 +9,7 @@ useTestDatabase('funmary-personal-slots-', (db) => (database = db));
 const at = (iso) => new Date(iso);
 
 function setup() {
-	const userId = createAuthStore(database).createUser(
-		{ googleSub: 'u', email: 'u@fun.ac.jp', name: null, role: 'user' },
-		at('2026-01-01T00:00:00Z'),
-	);
+	const userId = addTestUser(database, 'u', at('2026-01-01T00:00:00Z'));
 	const subjectId = createSubjectStore(database).createUserSubject(
 		{ academicYear: 2026, name: 'キャリアガイダンス', term: 'fall', teacher: null },
 		userId,

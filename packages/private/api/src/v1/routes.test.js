@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createV1Routes } from './routes.ts';
-import { useTestDatabase } from '@funmary/db/testing';
+import { addTestSubject, addTestUser, useTestDatabase } from '@funmary/db/testing';
 import { createTestApiDeps } from '../testing.ts';
 
 let database;
@@ -13,10 +13,7 @@ function deps() {
 }
 
 function newUser(src, sub) {
-	return src.users.createUser(
-		{ googleSub: sub, email: `${sub}@fun.ac.jp`, name: null, role: 'user' },
-		NOW,
-	);
+	return addTestUser(database, sub, NOW);
 }
 
 describe('createV1Routes', () => {
@@ -171,19 +168,10 @@ describe('createV1Routes', () => {
 		});
 
 		it('GET /api/v1/subjects は、科目を探す。GET .../sessions は、見つからなければ 404', async () => {
-			const { src, get } = lessonsApp();
-			src.subjects.upsert(
-				{
-					academicYear: 2026,
-					syllabusId: '100001',
-					name: '架空の代数',
-					teacher: null,
-					credits: 2,
-					term: 'fall',
-					attributes: {},
-					syllabus: {},
-					syllabusUrl: null,
-				},
+			const { get } = lessonsApp();
+			addTestSubject(
+				database,
+				{ academicYear: 2026, syllabusId: '100001', name: '架空の代数', term: 'fall' },
 				NOW,
 			);
 
@@ -205,18 +193,9 @@ describe('createV1Routes', () => {
 
 		it('GET /api/v1/rooms は、その日と時限で、授業のある教室とない教室を分けて返す。日付と時限が正しくなければ 400', async () => {
 			const { src, get } = lessonsApp();
-			const subjectId = src.subjects.upsert(
-				{
-					academicYear: 2026,
-					syllabusId: '100001',
-					name: '架空の代数',
-					teacher: null,
-					credits: 2,
-					term: 'fall',
-					attributes: {},
-					syllabus: {},
-					syllabusUrl: null,
-				},
+			const subjectId = addTestSubject(
+				database,
+				{ academicYear: 2026, syllabusId: '100001', name: '架空の代数', term: 'fall' },
 				NOW,
 			);
 			// 2026-10-13 は火曜
@@ -290,18 +269,9 @@ describe('createV1Routes', () => {
 	it('GET /api/v1/subjects/:year/:syllabusId は、公開の科目を返す', async () => {
 		const src = deps();
 		const userId = newUser(src, 'a');
-		src.subjects.upsert(
-			{
-				academicYear: 2026,
-				syllabusId: '100201',
-				name: '情報処理演習',
-				teacher: null,
-				credits: 2,
-				term: 'spring',
-				attributes: {},
-				syllabus: {},
-				syllabusUrl: null,
-			},
+		addTestSubject(
+			database,
+			{ academicYear: 2026, syllabusId: '100201', name: '情報処理演習', term: 'spring' },
 			NOW,
 		);
 		const token = src.accessTokens.issue(

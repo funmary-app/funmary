@@ -1,7 +1,6 @@
 import {
 	createAcademicCalendarStore,
 	createAccessGrantStore,
-	createAuthStore,
 	createClassChangeStore,
 	createCourseStore,
 	createHolidayStore,
@@ -10,7 +9,7 @@ import {
 } from '@funmary/db';
 import { describe, expect, it } from 'vitest';
 import { getSubjectSessions, searchSubjects, SUBJECT_SEARCH_LIMIT } from './public-subjects.ts';
-import { useTestDatabase } from '@funmary/db/testing';
+import { addTestSubject, addTestUser, useTestDatabase } from '@funmary/db/testing';
 
 let database;
 useTestDatabase('funmary-public-subjects-', (db) => (database = db));
@@ -31,19 +30,7 @@ function sources() {
 }
 
 function addSubject(overrides) {
-	return createSubjectStore(database).upsert(
-		{
-			academicYear: 2026,
-			teacher: null,
-			credits: 2,
-			term: 'fall',
-			attributes: {},
-			syllabus: {},
-			syllabusUrl: null,
-			...overrides,
-		},
-		NOW,
-	);
+	return addTestSubject(database, overrides, NOW);
 }
 
 const viewerOf = (id) => ({ id, email: `${id}@fun.ac.jp`, role: 'user' });
@@ -81,10 +68,7 @@ describe('searchSubjects', () => {
 
 	it('公開でない、利用者が足した科目は含めない', () => {
 		const store = createSubjectStore(database);
-		const owner = createAuthStore(database).createUser(
-			{ googleSub: 'a', email: 'a@fun.ac.jp', name: null, role: 'user' },
-			NOW,
-		);
+		const owner = addTestUser(database, 'a', NOW);
 		const id = store.createUserSubject(
 			{ academicYear: 2026, name: '足した科目', term: 'fall', teacher: null },
 			owner,
@@ -175,10 +159,7 @@ describe('getSubjectSessions', () => {
 
 	it('見られない非公開の科目は null (存在を漏らさない)', () => {
 		const store = createSubjectStore(database);
-		const owner = createAuthStore(database).createUser(
-			{ googleSub: 'a', email: 'a@fun.ac.jp', name: null, role: 'user' },
-			NOW,
-		);
+		const owner = addTestUser(database, 'a', NOW);
 		const id = store.createUserSubject(
 			{ academicYear: 2026, name: '内緒の科目', term: 'fall', teacher: null },
 			owner,

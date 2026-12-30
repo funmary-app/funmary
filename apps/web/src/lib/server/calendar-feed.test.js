@@ -11,7 +11,7 @@ import {
 } from '@funmary/db';
 import { describe, expect, it } from 'vitest';
 import { loadCalendarFeed } from './calendar-feed.ts';
-import { useTestDatabase } from '@funmary/db/testing';
+import { addTestSubject, addTestUser, useTestDatabase } from '@funmary/db/testing';
 
 const TERMS_VERSION = '2026-10-03';
 
@@ -48,21 +48,16 @@ function sources() {
 /** 後期の月曜 1 限の科目を履修した利用者を作り、カレンダーのトークンを発行する */
 function setup() {
 	const auth = createAuthStore(database);
-	const userId = auth.createUser(
-		{ googleSub: 'a', email: 'a@fun.ac.jp', name: null, role: 'user' },
-		NOW,
-	);
+	const userId = addTestUser(database, 'a', NOW);
 	auth.acceptTerms(userId, TERMS_VERSION, NOW);
-	const subjectId = createSubjectStore(database).upsert(
+	const subjectId = addTestSubject(
+		database,
 		{
 			academicYear: 2026,
 			syllabusId: '100001',
 			name: '代数学',
 			term: 'fall',
 			teacher: '未来 花子',
-			credits: 2,
-			attributes: {},
-			syllabus: {},
 			syllabusUrl: 'https://portal.example.com/Lesson/Syllabus?lesson_id=1&year=2026',
 		},
 		NOW,
@@ -154,10 +149,7 @@ describe('loadCalendarFeed', () => {
 
 		it('持ち主の予定を、繰り返しのまま、時刻や時限を時刻にして返す。ほかの人の予定は含めない', () => {
 			const { userId, token } = setup();
-			const other = createAuthStore(database).createUser(
-				{ googleSub: 'b', email: 'b@fun.ac.jp', name: null, role: 'user' },
-				NOW,
-			);
+			const other = addTestUser(database, 'b', NOW);
 			const events = createUserEventStore(database);
 			const weekly = events.create(
 				userId,
@@ -197,10 +189,7 @@ describe('loadCalendarFeed', () => {
 
 		it('ほかの人の予定を加えていれば、それも含める。持ち主が非公開にしたものは、含めない', () => {
 			const { userId, token } = setup();
-			const other = createAuthStore(database).createUser(
-				{ googleSub: 'c', email: 'c@fun.ac.jp', name: null, role: 'user' },
-				NOW,
-			);
+			const other = addTestUser(database, 'c', NOW);
 			const events = createUserEventStore(database);
 			const shared = events.create(
 				other,

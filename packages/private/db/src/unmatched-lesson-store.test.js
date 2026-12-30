@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { createSubjectStore } from './subject-store.ts';
 import { createUnmatchedLessonStore } from './unmatched-lesson-store.ts';
-import { useTestDatabase } from './testing.ts';
+import { addTestSubject, useTestDatabase } from './testing.ts';
 
 let database;
 useTestDatabase('funmary-unmatched-', (db) => (database = db));
@@ -45,18 +44,9 @@ describe('UnmatchedLessonStore', () => {
 
 describe('resolvedNames', () => {
 	it('管理者が科目に紐付けた名前と科目の ID を、年度ごとに返す', () => {
-		const subjectId = createSubjectStore(database).upsert(
-			{
-				academicYear: 2026,
-				syllabusId: '100001',
-				name: '架空の科目',
-				teacher: null,
-				credits: 2,
-				term: 'fall',
-				attributes: {},
-				syllabus: {},
-				syllabusUrl: null,
-			},
+		const subjectId = addTestSubject(
+			database,
+			{ academicYear: 2026, syllabusId: '100001', name: '架空の科目', term: 'fall' },
 			new Date(0),
 		);
 		const store = createUnmatchedLessonStore(database);
@@ -74,18 +64,9 @@ describe('resolvedNames', () => {
 
 describe('resolve', () => {
 	it('授業名を科目に紐付け、未解決の一覧から外す。記録のない名前なら false を返す', () => {
-		const subjectId = createSubjectStore(database).upsert(
-			{
-				academicYear: 2026,
-				syllabusId: '100001',
-				name: '架空の科目',
-				teacher: null,
-				credits: 2,
-				term: 'fall',
-				attributes: {},
-				syllabus: {},
-				syllabusUrl: null,
-			},
+		const subjectId = addTestSubject(
+			database,
+			{ academicYear: 2026, syllabusId: '100001', name: '架空の科目', term: 'fall' },
 			T0,
 		);
 		const store = createUnmatchedLessonStore(database);
@@ -164,18 +145,9 @@ describe('listResolved と unresolve', () => {
 });
 
 function insertSubject() {
-	return createSubjectStore(database).upsert(
-		{
-			academicYear: 2026,
-			syllabusId: '100001',
-			name: '架空の科目',
-			teacher: null,
-			credits: 2,
-			term: 'fall',
-			attributes: {},
-			syllabus: {},
-			syllabusUrl: null,
-		},
+	return addTestSubject(
+		database,
+		{ academicYear: 2026, syllabusId: '100001', name: '架空の科目', term: 'fall' },
 		T0,
 	);
 }

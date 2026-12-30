@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_DAILY_DIGEST_SETTINGS } from '@funmary/core';
-import { createAuthStore } from './auth-store.ts';
 import { createDailyDigestStore } from './daily-digest-store.ts';
 import { createDiscordLinkStore } from './discord-link-store.ts';
 import { createSecretBox, generateEncryptionKey } from './secrets.ts';
-import { useTestDatabase } from './testing.ts';
+import { addTestUser, useTestDatabase } from './testing.ts';
 
 let database;
 useTestDatabase('funmary-daily-digest-', (db) => (database = db));
@@ -12,13 +11,8 @@ useTestDatabase('funmary-daily-digest-', (db) => (database = db));
 const at = (iso) => new Date(iso);
 
 function setup() {
-	const auth = createAuthStore(database);
 	const links = createDiscordLinkStore(database, createSecretBox(generateEncryptionKey()));
-	const createUser = (name) =>
-		auth.createUser(
-			{ googleSub: name, email: `${name}@fun.ac.jp`, name: null, role: 'user' },
-			at('2026-01-01T00:00:00Z'),
-		);
+	const createUser = (name) => addTestUser(database, name, at('2026-01-01T00:00:00Z'));
 	const link = (userId, channelId) =>
 		links.save(
 			userId,

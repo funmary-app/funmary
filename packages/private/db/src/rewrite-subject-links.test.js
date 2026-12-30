@@ -1,9 +1,7 @@
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { createAuthStore } from './auth-store.ts';
-import { createSubjectStore } from './subject-store.ts';
 import { readFileSync } from 'node:fs';
-import { useTestDatabase } from './testing.ts';
+import { addTestSubject, addTestUser, useTestDatabase } from './testing.ts';
 
 let database;
 useTestDatabase('funmary-links-', (db) => (database = db));
@@ -11,22 +9,10 @@ useTestDatabase('funmary-links-', (db) => (database = db));
 describe('マイグレーション 0004: 授業の URL の書き換え', () => {
 	it('DB の ID の形の URL を、年度とシラバスの番号の形にする。新しい形と、ほかの URL は変えない', () => {
 		const now = new Date('2026-09-28T00:00:00Z');
-		const userId = createAuthStore(database).createUser(
-			{ googleSub: 'u', email: 'u@fun.ac.jp', name: null, role: 'user' },
-			now,
-		);
-		const id = createSubjectStore(database).upsert(
-			{
-				academicYear: 2026,
-				syllabusId: '100201',
-				name: '授業',
-				teacher: null,
-				credits: 2,
-				term: 'fall',
-				attributes: {},
-				syllabus: {},
-				syllabusUrl: null,
-			},
+		const userId = addTestUser(database, 'u', now);
+		const id = addTestSubject(
+			database,
+			{ academicYear: 2026, syllabusId: '100201', name: '授業', term: 'fall' },
 			now,
 		);
 		const links = [

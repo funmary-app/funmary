@@ -1,7 +1,6 @@
-import { useTestDatabase } from '@funmary/db/testing';
+import { addTestSubject, addTestUser, useTestDatabase } from '@funmary/db/testing';
 import { describe, expect, it } from 'vitest';
-import { createTestApiDeps } from '../testing.ts';
-import { createV1Routes } from './routes.ts';
+import { createTestApiDeps, createTestV1Client } from '../testing.ts';
 
 let database;
 useTestDatabase('funmary-v1-course-write-', (db) => (database = db));
@@ -10,35 +9,11 @@ const NOW = new Date();
 
 function setup() {
 	const src = createTestApiDeps(database);
-	const app = createV1Routes(src);
-	const user = (sub) =>
-		src.users.createUser(
-			{ googleSub: sub, email: `${sub}@fun.ac.jp`, name: null, role: 'user' },
-			NOW,
-		);
-	const tokenFor = (userId, scopes, name = '手元のスクリプト') =>
-		src.accessTokens.issue(userId, { name, scopes }, new Date(NOW.getTime() + 86_400_000), NOW);
-	const call = (token, method, path, body) =>
-		app.request(path, {
-			method,
-			headers: {
-				Authorization: `Bearer ${token}`,
-				...(body === undefined ? {} : { 'content-type': 'application/json' }),
-			},
-			...(body === undefined ? {} : { body: JSON.stringify(body) }),
-		});
-	const base = {
-		academicYear: 2026,
-		credits: 2,
-		teacher: null,
-		term: 'fall',
-		attributes: {},
-		syllabus: {},
-		syllabusUrl: null,
-	};
-	src.subjects.upsert({ ...base, syllabusId: '100', name: '線形代数' }, NOW);
-	src.subjects.upsert({ ...base, syllabusId: '200', name: '情報アーキテクチャ' }, NOW);
-	src.subjects.upsert({ ...base, syllabusId: '201', name: '情報アーキテクチャ' }, NOW);
+	const user = (sub) => addTestUser(database, sub, NOW);
+	const { tokenFor, call } = createTestV1Client(src, NOW);
+	addTestSubject(database, { syllabusId: '100', name: '線形代数' }, NOW);
+	addTestSubject(database, { syllabusId: '200', name: '情報アーキテクチャ' }, NOW);
+	addTestSubject(database, { syllabusId: '201', name: '情報アーキテクチャ' }, NOW);
 	const a = user('a');
 	return { src, user, tokenFor, call, a, token: tokenFor(a, ['write:courses'], '手元の Claude') };
 }

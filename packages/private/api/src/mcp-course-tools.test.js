@@ -1,9 +1,7 @@
-import { Client } from '@modelcontextprotocol/sdk/client/index.js';
-import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import { useTestDatabase } from '@funmary/db/testing';
+import { addTestSubject, addTestUser, useTestDatabase } from '@funmary/db/testing';
 import { describe, expect, it } from 'vitest';
 import { buildMcpServer } from './mcp-routes.ts';
-import { createTestApiDeps } from './testing.ts';
+import { connectTestMcpClient, createTestApiDeps } from './testing.ts';
 
 let database;
 useTestDatabase('funmary-mcp-course-', (db) => (database = db));
@@ -12,26 +10,12 @@ const NOW = new Date('2026-10-07T00:00:00Z');
 
 async function setup(scopes) {
 	const src = createTestApiDeps(database);
-	const userId = src.users.createUser(
-		{ googleSub: 'a', email: 'a@fun.ac.jp', name: null, role: 'user' },
-		NOW,
-	);
-	const base = {
-		academicYear: 2026,
-		credits: 2,
-		teacher: null,
-		term: 'fall',
-		attributes: {},
-		syllabus: {},
-		syllabusUrl: null,
-	};
-	src.subjects.upsert({ ...base, syllabusId: '100', name: '線形代数' }, NOW);
-	src.subjects.upsert({ ...base, syllabusId: '200', name: '情報アーキテクチャ' }, NOW);
-	src.subjects.upsert({ ...base, syllabusId: '201', name: '情報アーキテクチャ' }, NOW);
+	const userId = addTestUser(database, 'a', NOW);
+	addTestSubject(database, { syllabusId: '100', name: '線形代数' }, NOW);
+	addTestSubject(database, { syllabusId: '200', name: '情報アーキテクチャ' }, NOW);
+	addTestSubject(database, { syllabusId: '201', name: '情報アーキテクチャ' }, NOW);
 	const server = buildMcpServer(src, { userId, scopes, tokenId: 5, tokenName: '手元の Claude' });
-	const client = new Client({ name: 'test', version: '1' });
-	const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
-	await Promise.all([client.connect(clientTransport), server.connect(serverTransport)]);
+	const client = await connectTestMcpClient(server);
 	const call = (name, args = {}) => client.callTool({ name, arguments: args });
 	return { src, userId, client, call };
 }

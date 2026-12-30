@@ -6,7 +6,7 @@ import { createAuthStore } from './auth-store.ts';
 import { createCourseStore } from './course-store.ts';
 import { createSubjectStore } from './subject-store.ts';
 import { createUserEventStore } from './user-event-store.ts';
-import { useTestDatabase } from './testing.ts';
+import { addTestSubject, addTestUser, useTestDatabase } from './testing.ts';
 
 let database;
 useTestDatabase('funmary-account-', (db) => (database = db));
@@ -21,18 +21,9 @@ function setup() {
 	);
 	auth.acceptTerms(userId, '2026-10-03', T0);
 	const subjects = createSubjectStore(database);
-	const subjectId = subjects.upsert(
-		{
-			academicYear: 2026,
-			syllabusId: '100001',
-			name: '架空の代数',
-			teacher: null,
-			credits: 2,
-			term: 'fall',
-			attributes: {},
-			syllabus: {},
-			syllabusUrl: null,
-		},
+	const subjectId = addTestSubject(
+		database,
+		{ academicYear: 2026, syllabusId: '100001', name: '架空の代数', term: 'fall' },
 		T0,
 	);
 	createCourseStore(database).register(userId, subjectId, T0);
@@ -92,10 +83,7 @@ describe('exportData', () => {
 describe('deleteAccount', () => {
 	it('利用者と、持ち物をすべて消す。科目そのものと、他人のデータは残す', () => {
 		const { userId, subjectId, token } = setup();
-		const other = createAuthStore(database).createUser(
-			{ googleSub: 'b', email: 'b@fun.ac.jp', name: null, role: 'user' },
-			T0,
-		);
+		const other = addTestUser(database, 'b', T0);
 		createCourseStore(database).register(other, subjectId, T0);
 
 		expect(createAccountStore(database).deleteAccount(userId)).toBe(true);

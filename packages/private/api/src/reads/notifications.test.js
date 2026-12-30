@@ -1,7 +1,7 @@
-import { createAuthStore, createNotificationStore } from '@funmary/db';
+import { createNotificationStore } from '@funmary/db';
 import { describe, expect, it } from 'vitest';
 import { listUserNotifications } from './notifications.ts';
-import { useTestDatabase } from '@funmary/db/testing';
+import { addTestUser, useTestDatabase } from '@funmary/db/testing';
 
 let database;
 useTestDatabase('funmary-notifications-', (db) => (database = db));
@@ -10,10 +10,7 @@ const NOW = new Date('2026-10-07T00:00:00Z');
 const DAY = 24 * 60 * 60 * 1000;
 
 function newUser(sub) {
-	return createAuthStore(database).createUser(
-		{ googleSub: sub, email: `${sub}@fun.ac.jp`, name: null, role: 'user' },
-		NOW,
-	);
+	return addTestUser(database, sub, NOW);
 }
 
 const entry = (overrides) => ({

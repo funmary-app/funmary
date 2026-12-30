@@ -1,8 +1,7 @@
 import { detectChanges } from '@funmary/core';
 import { describe, expect, it } from 'vitest';
 import { createClassChangeStore } from './class-change-store.ts';
-import { createSubjectStore } from './subject-store.ts';
-import { useTestDatabase } from './testing.ts';
+import { addTestSubject, useTestDatabase } from './testing.ts';
 
 let database;
 useTestDatabase('funmary-changes-', (db) => (database = db));
@@ -93,18 +92,9 @@ describe('createClassChangeStore', () => {
 
 describe('listBySubject', () => {
 	it('科目と照合できた休講などを、日付の新しい順に返す。取り消されたものには印を付ける', () => {
-		const subjectId = createSubjectStore(database).upsert(
-			{
-				academicYear: 2026,
-				syllabusId: '100001',
-				name: '線形代数 I',
-				teacher: null,
-				credits: 2,
-				term: 'fall',
-				attributes: {},
-				syllabus: {},
-				syllabusUrl: null,
-			},
+		const subjectId = addTestSubject(
+			database,
+			{ academicYear: 2026, syllabusId: '100001', name: '線形代数 I', term: 'fall' },
 			t1,
 		);
 		const store = createClassChangeStore(database);
@@ -153,18 +143,8 @@ describe('listBySubject', () => {
 
 describe('unassignedLessonNames と assignSubject', () => {
 	it('科目が決まっていない授業名を返し、授業名ごとに科目を割り当てる。割り当て済みは変えない', () => {
-		const subjects = createSubjectStore(database);
-		const base = {
-			academicYear: 2026,
-			teacher: null,
-			credits: 2,
-			term: 'fall',
-			attributes: {},
-			syllabus: {},
-			syllabusUrl: null,
-		};
-		const first = subjects.upsert({ ...base, syllabusId: '100001', name: '線形代数 I' }, t1);
-		const second = subjects.upsert({ ...base, syllabusId: '100002', name: '別の科目' }, t1);
+		const first = addTestSubject(database, { syllabusId: '100001', name: '線形代数 I' }, t1);
+		const second = addTestSubject(database, { syllabusId: '100002', name: '別の科目' }, t1);
 		const store = createClassChangeStore(database);
 		const result = detectChanges({
 			previous: [],
@@ -184,18 +164,9 @@ describe('unassignedLessonNames と assignSubject', () => {
 
 describe('unassignSubject', () => {
 	it('その授業名の行から科目を外し、外した行の数を返す。ほかの授業名は変えない', () => {
-		const subjectId = createSubjectStore(database).upsert(
-			{
-				academicYear: 2026,
-				syllabusId: '100001',
-				name: '線形代数 I',
-				teacher: null,
-				credits: 2,
-				term: 'fall',
-				attributes: {},
-				syllabus: {},
-				syllabusUrl: null,
-			},
+		const subjectId = addTestSubject(
+			database,
+			{ academicYear: 2026, syllabusId: '100001', name: '線形代数 I', term: 'fall' },
 			t1,
 		);
 		const store = createClassChangeStore(database);
@@ -217,18 +188,9 @@ describe('unassignSubject', () => {
 
 describe('listAssignedBetween', () => {
 	it('期間内の、科目と照合できた休講などを返す。取り消されたものと、科目が決まっていないものは除く', () => {
-		const subjectId = createSubjectStore(database).upsert(
-			{
-				academicYear: 2026,
-				syllabusId: '100001',
-				name: '線形代数 I',
-				teacher: null,
-				credits: 2,
-				term: 'fall',
-				attributes: {},
-				syllabus: {},
-				syllabusUrl: null,
-			},
+		const subjectId = addTestSubject(
+			database,
+			{ academicYear: 2026, syllabusId: '100001', name: '線形代数 I', term: 'fall' },
 			t1,
 		);
 		const store = createClassChangeStore(database);
@@ -261,18 +223,9 @@ describe('listAssignedBetween', () => {
 
 describe('listBetween', () => {
 	it('期間内の休講などを、科目が決まっていないものも含めて、日付と時限の順に返す。取り消されたものは除く', () => {
-		const subjectId = createSubjectStore(database).upsert(
-			{
-				academicYear: 2026,
-				syllabusId: '100001',
-				name: '線形代数 I',
-				teacher: null,
-				credits: 2,
-				term: 'fall',
-				attributes: {},
-				syllabus: {},
-				syllabusUrl: null,
-			},
+		const subjectId = addTestSubject(
+			database,
+			{ academicYear: 2026, syllabusId: '100001', name: '線形代数 I', term: 'fall' },
 			t1,
 		);
 		const store = createClassChangeStore(database);

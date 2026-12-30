@@ -1,12 +1,7 @@
-import {
-	createAccessGrantStore,
-	createAuthStore,
-	createClassChangeStore,
-	createSubjectStore,
-} from '@funmary/db';
+import { createAccessGrantStore, createClassChangeStore, createSubjectStore } from '@funmary/db';
 import { describe, expect, it } from 'vitest';
 import { getSubjectDetail } from './subject-detail.ts';
-import { useTestDatabase } from '@funmary/db/testing';
+import { addTestSubject, addTestUser, useTestDatabase } from '@funmary/db/testing';
 
 let database;
 useTestDatabase('funmary-subject-detail-', (db) => (database = db));
@@ -22,10 +17,7 @@ function sources() {
 }
 
 function newUser(sub) {
-	const id = createAuthStore(database).createUser(
-		{ googleSub: sub, email: `${sub}@fun.ac.jp`, name: null, role: 'user' },
-		NOW,
-	);
+	const id = addTestUser(database, sub, NOW);
 	return { id, email: `${sub}@fun.ac.jp`, role: 'user' };
 }
 
@@ -35,18 +27,9 @@ const admin = { id: 'a1', email: 'a1@fun.ac.jp', role: 'admin' };
 describe('getSubjectDetail', () => {
 	it('シラバスの科目は、誰でも見られる', () => {
 		const src = sources();
-		src.subjects.upsert(
-			{
-				academicYear: 2026,
-				syllabusId: '100201',
-				name: '情報処理演習',
-				teacher: null,
-				credits: 2,
-				term: 'spring',
-				attributes: {},
-				syllabus: {},
-				syllabusUrl: null,
-			},
+		addTestSubject(
+			database,
+			{ academicYear: 2026, syllabusId: '100201', name: '情報処理演習', term: 'spring' },
 			NOW,
 		);
 		const detail = getSubjectDetail(
@@ -107,18 +90,9 @@ describe('getSubjectDetail', () => {
 
 	it('休講などの履歴を一緒に返す', () => {
 		const src = sources();
-		const id = src.subjects.upsert(
-			{
-				academicYear: 2026,
-				syllabusId: '100201',
-				name: '情報処理演習',
-				teacher: null,
-				credits: 2,
-				term: 'spring',
-				attributes: {},
-				syllabus: {},
-				syllabusUrl: null,
-			},
+		const id = addTestSubject(
+			database,
+			{ academicYear: 2026, syllabusId: '100201', name: '情報処理演習', term: 'spring' },
 			NOW,
 		);
 		src.classChanges.apply(
