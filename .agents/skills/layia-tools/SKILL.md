@@ -54,7 +54,7 @@ const drawings = draw(source, files)
 ```
 
 - The functions never open files. `listFiles` says which ones belong to a building, and the others take their texts as a `Map`. Leave the `Map` out only if the building is in one file.
-- A mistake throws a `LayiaError` with `line`, and with `file` if it is in another file. Warnings are returned: `{ file, line, code, message }`.
+- A mistake throws a `LayiaError` with `line`, and with `file` if it is in another file. Its `reason` is the message without them. Warnings are returned: `{ file, line, code, message }`.
 - `draw` returns `{ label, name, svg }` for each floor.
 - `format` works on one file, also on the file of a floor.
 - `building.floors[].rooms[]` have `name`, `id`, `kinds`, `alt`, `at`, and their own `rooms`, `doors`, and `windows`. Rooms are nested, so walk them recursively. Translations are in the `Map`s `names` and `alts`. The types describe the rest.
