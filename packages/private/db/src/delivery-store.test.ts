@@ -1,16 +1,13 @@
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { createAuthStore } from './auth-store.ts';
 import { createChannelStore, type ChannelStore } from './channel-store.ts';
-import { openDatabase, type Database } from './database.ts';
+import type { Database } from './database.ts';
 import { createDeliveryStore, type DeliveryStore } from './delivery-store.ts';
 import { createDiscordLinkStore } from './discord-link-store.ts';
 import { createNotificationStore, type NotificationStore } from './notification-store.ts';
 import { createSecretBox, generateEncryptionKey } from './secrets.ts';
+import { useTestDatabase } from './testing.ts';
 
-let dir: string;
 let database: Database;
 let channels: ChannelStore;
 let deliveries: DeliveryStore;
@@ -20,17 +17,11 @@ const secretBox = createSecretBox(generateEncryptionKey());
 const at = (iso: string) => new Date(iso);
 const URL_A = 'https://discord.com/api/webhooks/123/abc-DEF_1';
 
-beforeEach(() => {
-	dir = mkdtempSync(join(tmpdir(), 'funmary-deliveries-'));
-	database = openDatabase(join(dir, 'funmary.db'), { backupDir: join(dir, 'backups') });
+useTestDatabase('funmary-deliveries-', (db) => {
+	database = db;
 	channels = createChannelStore(database, secretBox);
 	deliveries = createDeliveryStore(database, secretBox);
 	notifications = createNotificationStore(database);
-});
-
-afterEach(() => {
-	database.close();
-	rmSync(dir, { recursive: true, force: true });
 });
 
 function newUser(sub: string) {

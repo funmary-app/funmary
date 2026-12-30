@@ -1,7 +1,4 @@
 import { randomBytes } from 'node:crypto';
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import {
 	createAuthService,
 	openFlow,
@@ -10,26 +7,20 @@ import {
 	type LoginFlow,
 	type OidcClient,
 } from '@funmary/auth';
-import { createAuthStore, openDatabase, type AuthStore, type Database } from '@funmary/db';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createAuthStore, type AuthStore, type Database } from '@funmary/db';
+import { useTestDatabase } from '@funmary/db/testing';
+import { describe, expect, it, vi } from 'vitest';
 import { createApi } from './app.ts';
 
 const ORIGIN = 'https://funmary.example.com';
 const KEY = randomBytes(32);
 
-let dir: string;
 let database: Database;
 let store: AuthStore;
 
-beforeEach(() => {
-	dir = mkdtempSync(join(tmpdir(), 'funmary-auth-routes-'));
-	database = openDatabase(join(dir, 'funmary.db'), { backupDir: join(dir, 'backups') });
+useTestDatabase('funmary-auth-routes-', (db) => {
+	database = db;
 	store = createAuthStore(database);
-});
-
-afterEach(() => {
-	database.close();
-	rmSync(dir, { recursive: true, force: true });
 });
 
 const CLAIMS: GoogleClaims = {

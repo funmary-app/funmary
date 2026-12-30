@@ -1,23 +1,12 @@
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { createAcademicCalendarStore } from './academic-calendar-store.ts';
-import { openDatabase, type Database } from './database.ts';
+import type { Database } from './database.ts';
+import { useTestDatabase } from './testing.ts';
 
-let dir: string;
 let database: Database;
 const now = new Date('2026-09-26T00:00:00Z');
 
-beforeEach(() => {
-	dir = mkdtempSync(join(tmpdir(), 'funmary-calendar-'));
-	database = openDatabase(join(dir, 'funmary.db'), { backupDir: join(dir, 'backups') });
-});
-
-afterEach(() => {
-	database.close();
-	rmSync(dir, { recursive: true, force: true });
-});
+useTestDatabase('funmary-calendar-', (db) => (database = db));
 
 describe('学期の期間', () => {
 	it('年度ごとに保存し、読み戻せる', () => {
