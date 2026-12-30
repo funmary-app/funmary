@@ -42,7 +42,7 @@
 		"@layia/prettier-plugin": "catalog:",
 		"@mizchi/mutator": "^0.5.15",
 		"@types/node": "catalog:",
-		"@typescript/native": "npm:typescript@^7.0.2",
+		"@typescript/native": "npm:typescript@^7.1.2",
 		"es-module-lexer": "^3.0.6",
 		"eslint": "catalog:",
 		"eslint-config-prettier": "catalog:",

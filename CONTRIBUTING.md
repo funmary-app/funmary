@@ -42,12 +42,12 @@ pnpm dev
 
 ### TypeScript は 2 つの版を併用する
 
-型の検査には TypeScript 7 (`tsc`) を使います。ただし typescript-eslint と svelte-check は、JavaScript の API を `typescript` という名前で読み込み、まだ 7 系に対応していません。これらには、Microsoft が橋渡しとして出している `@typescript/typescript6` (6 系) を渡します。`package.json` では次のように入れています。
+型の検査には TypeScript 7 (`tsc`) を使います。ただし typescript-eslint は、JavaScript の API を `typescript` という名前で読み込み、この名前では 6 系までしか受け付けません (8.79 の時点)。svelte-check は 7.1 から対応していますが、同じ名前で読み込みます。そのため、これらには、Microsoft が橋渡しとして出している `@typescript/typescript6` (6 系) を渡します。`package.json` では次のように入れています。
 
 - `typescript` は `npm:@typescript/typescript6@^6.0.2` の別名。ツールが読み込む 6 系。コマンドは `tsc6`
-- `@typescript/native` は `npm:typescript@^7.0.2` の別名。型検査に使う 7 系。コマンドは `tsc`
+- `@typescript/native` は `npm:typescript@^7.1.2` の別名。型検査に使う 7 系。コマンドは `tsc`
 
-`typescript` を 7 系に更新するだけだと、`tsc` は速くなっても lint と svelte-check が動かなくなります。この 2 つを分けて持つのが、7 系が出た時点での正規の使い方です。役割は次のとおりです。
+`typescript` を 7 系に更新するだけだと、`tsc` は速くなっても lint が動かなくなります。この 2 つを分けて持つのが、7 系が出た時点での正規の使い方です。役割は次のとおりです。
 
 | 使うもの                        | 用途                                                                   |
 | ------------------------------- | ---------------------------------------------------------------------- |
@@ -55,7 +55,7 @@ pnpm dev
 | `tsc6` (6 系)                   | 7 系と判定が食い違わないかの確認 (`pnpm typecheck:ts6`。CI でも動かす) |
 | typescript-eslint、svelte-check | 6 系の API を使う                                                      |
 
-TypeScript を更新するときは、6 系と 7 系で型検査の結果が一致するかを確認する PR と、処理速度を測る PR を分けます。差分を分けると、不具合の原因を追いやすくなります。両ツールが 7 系に対応したら、別名をやめて 7 系だけにします (Issue #43)。
+TypeScript を更新するときは、6 系と 7 系で型検査の結果が一致するかを確認する PR と、処理速度を測る PR を分けます。差分を分けると、不具合の原因を追いやすくなります。typescript-eslint が `typescript` という名前の 7 系に対応したら、別名をやめて 7 系だけにします (Issue #43)。
 
 ## 作業の流れ
 
