@@ -1,19 +1,12 @@
-import type { BusCatalog, BusStopTimetable } from '@funmary/core';
-import { createBusStore, createHolidayStore, type Database } from '@funmary/db';
+import { createBusStore, createHolidayStore } from '@funmary/db';
 import { useTestDatabase } from '@funmary/db/testing';
 import { describe, expect, it } from 'vitest';
-import {
-	busDayTypeOn,
-	getBusStopTimetable,
-	getNextBuses,
-	listBusStops,
-	type BusSources,
-} from './bus.ts';
+import { busDayTypeOn, getBusStopTimetable, getNextBuses, listBusStops } from './bus.ts';
 
-let database: Database;
+let database;
 useTestDatabase('funmary-bus-reads-', (db) => (database = db));
 
-const catalog: BusCatalog = {
+const catalog = {
 	generatedAt: '2026-10-09T20:00:00.000Z',
 	generations: [
 		{ code: 20261001, name: '令和8年10月1日', current: true },
@@ -26,17 +19,13 @@ const catalog: BusCatalog = {
 	],
 };
 
-function timetableOf(
-	stopId: string,
-	generationCode: number,
-	times: { weekday: string[]; holiday: string[] },
-): BusStopTimetable {
+function timetableOf(stopId, generationCode, times) {
 	return {
 		generatedAt: '2026-10-09T20:00:00.000Z',
 		fetchedAt: '2026-10-09T18:00:00.000Z',
-		generation: catalog.generations.find((g) => g.code === generationCode)!,
-		stop: catalog.stops.find((s) => s.id === stopId)!,
-		timetables: (['weekday', 'holiday'] as const).map((day) => ({
+		generation: catalog.generations.find((g) => g.code === generationCode),
+		stop: catalog.stops.find((s) => s.id === stopId),
+		timetables: ['weekday', 'holiday'].map((day) => ({
 			platformNo: 1,
 			platformName: '1 番のりば',
 			day,
@@ -54,7 +43,7 @@ function timetableOf(
 
 const CHECKED = new Date('2026-10-10T01:00:00Z');
 
-function seeded(): BusSources {
+function seeded() {
 	const bus = createBusStore(database);
 	bus.saveCatalog(catalog, '"c"', CHECKED);
 	bus.saveTimetable(
@@ -79,7 +68,7 @@ function seeded(): BusSources {
 const MONDAY_8AM = new Date('2026-10-04T23:00:00Z');
 
 describe('バスの機能を使わないとき', () => {
-	const disabled: BusSources = {
+	const disabled = {
 		bus: null,
 		holidays: { list: () => [] },
 		estimateHolidays: () => [],
@@ -94,7 +83,7 @@ describe('バスの機能を使わないとき', () => {
 
 describe('listBusStops', () => {
 	it('同期の前は、停留所を空にして返す', () => {
-		const sources: BusSources = {
+		const sources = {
 			bus: createBusStore(database),
 			holidays: createHolidayStore(database),
 			estimateHolidays: () => [],

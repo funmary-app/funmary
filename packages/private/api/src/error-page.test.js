@@ -23,7 +23,7 @@ describe('Hono のエラー', () => {
 	});
 
 	it('処理の途中の例外は 500 にし、内部の情報を出さない', async () => {
-		const errors: string[] = [];
+		const errors = [];
 		const api = createApi({
 			checkHealth: () => {
 				throw new Error('ignored');

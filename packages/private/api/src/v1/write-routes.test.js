@@ -1,10 +1,9 @@
-import { type AccessTokenScope, type Database } from '@funmary/db';
 import { useTestDatabase } from '@funmary/db/testing';
 import { describe, expect, it } from 'vitest';
 import { createTestApiDeps } from '../testing.ts';
 import { createV1Routes } from './routes.ts';
 
-let database: Database;
+let database;
 useTestDatabase('funmary-v1-write-routes-', (db) => (database = db));
 
 const NOW = new Date();
@@ -17,14 +16,14 @@ const BODY = {
 function setup() {
 	const src = createTestApiDeps(database);
 	const app = createV1Routes(src);
-	const user = (sub: string) =>
+	const user = (sub) =>
 		src.users.createUser(
 			{ googleSub: sub, email: `${sub}@fun.ac.jp`, name: null, role: 'user' },
 			NOW,
 		);
-	const tokenFor = (userId: string, scopes: AccessTokenScope[], name = '手元のスクリプト') =>
+	const tokenFor = (userId, scopes, name = '手元のスクリプト') =>
 		src.accessTokens.issue(userId, { name, scopes }, new Date(NOW.getTime() + 86_400_000), NOW);
-	const call = (token: string, method: string, path: string, body?: unknown) =>
+	const call = (token, method, path, body) =>
 		app.request(path, {
 			method,
 			headers: {
@@ -46,7 +45,7 @@ describe('予定の書き込み (REST)', () => {
 
 		expect(res.status).toBe(201);
 		expect(await res.json()).toMatchObject({
-			id: expect.any(Number) as number,
+			id: expect.any(Number),
 			title: '歯医者',
 			repeat: null,
 		});
@@ -92,9 +91,7 @@ describe('予定の書き込み (REST)', () => {
 		const b = user('b');
 		const tokenA = tokenFor(a, ['write:events']);
 		const tokenB = tokenFor(b, ['write:events']);
-		const created = (await (await call(tokenA, 'POST', '/api/v1/events', BODY)).json()) as {
-			id: number;
-		};
+		const created = await (await call(tokenA, 'POST', '/api/v1/events', BODY)).json();
 
 		const updated = await call(tokenA, 'PUT', `/api/v1/events/${created.id}`, {
 			...BODY,
@@ -108,9 +105,7 @@ describe('予定の書き込み (REST)', () => {
 	it('消せる。消した予定は、もう一度消すと 404', async () => {
 		const { user, tokenFor, call } = setup();
 		const token = tokenFor(user('a'), ['write:events']);
-		const created = (await (await call(token, 'POST', '/api/v1/events', BODY)).json()) as {
-			id: number;
-		};
+		const created = await (await call(token, 'POST', '/api/v1/events', BODY)).json();
 
 		expect((await call(token, 'DELETE', `/api/v1/events/${created.id}`)).status).toBe(204);
 		expect((await call(token, 'DELETE', `/api/v1/events/${created.id}`)).status).toBe(404);
@@ -121,9 +116,7 @@ describe('予定の書き込み (REST)', () => {
 		const a = user('a');
 		const writer = tokenFor(a, ['write:events']);
 		const reader = tokenFor(a, ['read:lessons']);
-		const created = (await (await call(writer, 'POST', '/api/v1/events', BODY)).json()) as {
-			id: number;
-		};
+		const created = await (await call(writer, 'POST', '/api/v1/events', BODY)).json();
 
 		const res = await call(reader, 'GET', `/api/v1/events/${created.id}`);
 
@@ -161,7 +154,7 @@ describe('通知の既読 (REST)', () => {
 			],
 			NOW,
 		);
-		return { ...ctx, a, id: id as number };
+		return { ...ctx, a, id: id };
 	}
 
 	it('1 件を既読にできる。read:notifications だけでは、できない', async () => {
@@ -178,7 +171,7 @@ describe('通知の既読 (REST)', () => {
 		);
 
 		expect(res.status).toBe(200);
-		expect(await res.json()).toMatchObject({ id, readAt: expect.any(String) as string });
+		expect(await res.json()).toMatchObject({ id, readAt: expect.any(String) });
 	});
 
 	it('すべてを既読にでき、件数を返す', async () => {

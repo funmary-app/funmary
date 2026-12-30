@@ -17,8 +17,7 @@ const NOW = new Date('2026-10-04T00:00:00Z');
 const timestamp = String(Math.floor(NOW.getTime() / 1000));
 const body = '{"type":1}';
 
-const signed = (message: string) =>
-	sign(null, Buffer.from(message, 'utf8'), privateKey).toString('hex');
+const signed = (message) => sign(null, Buffer.from(message, 'utf8'), privateKey).toString('hex');
 
 describe('verifyDiscordRequest', () => {
 	it('Discord の鍵で署名された本文を通す', () => {

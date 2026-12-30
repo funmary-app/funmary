@@ -1,14 +1,13 @@
-import type { BusCatalog, BusStopTimetable } from '@funmary/core';
-import { createBusStore, createHolidayStore, type Database } from '@funmary/db';
+import { createBusStore, createHolidayStore } from '@funmary/db';
 import { useTestDatabase } from '@funmary/db/testing';
 import { describe, expect, it } from 'vitest';
-import { getBusLeg, getBusLegsByDay, type BusSources } from './bus.ts';
+import { getBusLeg, getBusLegsByDay } from './bus.ts';
 
-let database: Database;
+let database;
 useTestDatabase('funmary-bus-leg-', (db) => (database = db));
 
 const generation = { code: 20261001, name: '令和8年10月1日', current: true };
-const catalog: BusCatalog = {
+const catalog = {
 	generatedAt: '2026-10-09T20:00:00.000Z',
 	generations: [generation],
 	stops: [
@@ -19,12 +18,8 @@ const catalog: BusCatalog = {
 };
 const CHECKED = new Date('2026-10-10T01:00:00Z');
 
-function timetable(
-	stop: { id: string; name: string },
-	weekday: { time: string; destination: string; via?: string }[],
-	holiday: { time: string; destination: string; via?: string }[] = [],
-): BusStopTimetable {
-	const platform = (day: 'weekday' | 'holiday', rows: typeof weekday) => ({
+function timetable(stop, weekday, holiday = []) {
+	const platform = (day, rows) => ({
 		platformNo: 1,
 		platformName: '1 番のりば',
 		day,
@@ -45,13 +40,13 @@ function timetable(
 	};
 }
 
-function seeded(): BusSources {
+function seeded() {
 	const bus = createBusStore(database);
 	bus.saveCatalog(catalog, null, CHECKED);
 	// 亀田支所前: 赤川行は未来大を通る。函館駅前行は、未来大とは反対へ向かう
 	bus.saveTimetable(
 		timetable(
-			catalog.stops[0]!,
+			catalog.stops[0],
 			[
 				{ time: '08:05', destination: '赤川', via: '赤川通・はこだて未来大学' },
 				{ time: '08:20', destination: '函館駅前', via: '五稜郭' },
@@ -64,7 +59,7 @@ function seeded(): BusSources {
 	);
 	bus.saveTimetable(
 		timetable(
-			catalog.stops[1]!,
+			catalog.stops[1],
 			[
 				{ time: '08:15', destination: '函館駅前', via: '亀田支所前・五稜郭' },
 				{ time: '08:30', destination: '赤川' },
@@ -167,7 +162,7 @@ describe('getBusLeg', () => {
 	});
 
 	it('バスの機能を使わない設定では null', () => {
-		const disabled: BusSources = {
+		const disabled = {
 			bus: null,
 			holidays: { list: () => [] },
 			estimateHolidays: () => [],
@@ -182,8 +177,7 @@ describe('getBusLeg: 亀田支所前から路線が分かれるとき', () => {
 	const ishikai = { id: '14011', name: '医師会病院前' };
 	const stopsWithBranch = [...catalog.stops, ishikai];
 
-	type Row = { time: string; destination: string; routes: string[]; via?: string };
-	const table = (stop: { id: string; name: string }, rows: Row[]): BusStopTimetable => ({
+	const table = (stop, rows) => ({
 		generatedAt: CHECKED.toISOString(),
 		generation,
 		stop,
@@ -204,7 +198,7 @@ describe('getBusLeg: 亀田支所前から路線が分かれるとき', () => {
 		],
 	});
 
-	function branched(): BusSources {
+	function branched() {
 		const bus = createBusStore(database);
 		bus.saveCatalog({ ...catalog, stops: stopsWithBranch }, null, CHECKED);
 		// 医師会病院前は、五稜郭の側 (55A) にある。昭和の側の便 (55G) は、亀田支所前から先で合流する
@@ -222,7 +216,7 @@ describe('getBusLeg: 亀田支所前から路線が分かれるとき', () => {
 			CHECKED,
 		);
 		bus.saveTimetable(
-			table(catalog.stops[0]!, [
+			table(catalog.stops[0], [
 				{ time: '08:10', destination: '赤川', routes: ['55A'], via: '赤川通・はこだて未来大学' },
 				{ time: '08:40', destination: '赤川', routes: ['55G'], via: '赤川通・はこだて未来大学' },
 				{ time: '08:25', destination: '函館駅前', routes: ['55A'], via: '五稜郭' },
@@ -232,7 +226,7 @@ describe('getBusLeg: 亀田支所前から路線が分かれるとき', () => {
 			CHECKED,
 		);
 		bus.saveTimetable(
-			table(catalog.stops[1]!, [
+			table(catalog.stops[1], [
 				{ time: '08:15', destination: '函館駅前', routes: ['55A'], via: '亀田支所前・五稜郭' },
 				{ time: '08:30', destination: '赤川', routes: ['55A'] },
 				{ time: '08:45', destination: '昭和ターミナル', routes: ['55G'], via: '亀田支所前' },
@@ -301,7 +295,7 @@ describe('getBusLeg: 向きごとにバス停コードが違う停留所', () =>
 	const towardStop = { id: '21001', name: '昭和営業所前' };
 	const awayStop = { id: '21002', name: '昭和営業所前' };
 
-	function seededSplitStop(): BusSources {
+	function seededSplitStop() {
 		const bus = createBusStore(database);
 		bus.saveCatalog({ ...catalog, stops: [...catalog.stops, towardStop, awayStop] }, null, CHECKED);
 		bus.saveTimetable(
@@ -315,7 +309,7 @@ describe('getBusLeg: 向きごとにバス停コードが違う停留所', () =>
 			CHECKED,
 		);
 		bus.saveTimetable(
-			timetable(catalog.stops[1]!, [
+			timetable(catalog.stops[1], [
 				{ time: '08:00', destination: '赤川' },
 				{ time: '08:25', destination: '昭和ターミナル' },
 			]),

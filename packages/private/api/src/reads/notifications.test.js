@@ -1,26 +1,28 @@
-import { createAuthStore, createNotificationStore, type Database } from '@funmary/db';
+import { createAuthStore, createNotificationStore } from '@funmary/db';
 import { describe, expect, it } from 'vitest';
 import { listUserNotifications } from './notifications.ts';
 import { useTestDatabase } from '@funmary/db/testing';
 
-let database: Database;
+let database;
 useTestDatabase('funmary-notifications-', (db) => (database = db));
 
 const NOW = new Date('2026-10-07T00:00:00Z');
 const DAY = 24 * 60 * 60 * 1000;
 
-function newUser(sub: string) {
+function newUser(sub) {
 	return createAuthStore(database).createUser(
 		{ googleSub: sub, email: `${sub}@fun.ac.jp`, name: null, role: 'user' },
 		NOW,
 	);
 }
 
-const entry = (overrides: {
-	userId: string;
-	kind: 'cancellation' | 'makeup' | 'roomChange' | 'integration' | 'notice';
-	title: string;
-}) => ({ ...overrides, body: null, link: null, subjectId: null, dedupeKey: null });
+const entry = (overrides) => ({
+	...overrides,
+	body: null,
+	link: null,
+	subjectId: null,
+	dedupeKey: null,
+});
 
 describe('listUserNotifications', () => {
 	it('新しい順に、その人の通知だけを返す', () => {
@@ -91,7 +93,7 @@ describe('afterId', () => {
 			{ id: 2, kind: 'notice', createdAt: new Date('2026-10-02T00:00:00Z') },
 			{ id: 1, kind: 'notice', createdAt: new Date('2026-10-01T00:00:00Z') },
 		];
-		const sources = { notifications: { list: () => rows as never } };
+		const sources = { notifications: { list: () => rows } };
 
 		const result = listUserNotifications(sources, 'u1', { afterId: 1 });
 

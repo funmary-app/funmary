@@ -1,10 +1,9 @@
-import { type AccessTokenScope, type Database } from '@funmary/db';
 import { useTestDatabase } from '@funmary/db/testing';
 import { describe, expect, it } from 'vitest';
 import { createTestApiDeps } from '../testing.ts';
 import { createV1Routes } from './routes.ts';
 
-let database: Database;
+let database;
 useTestDatabase('funmary-v1-course-write-', (db) => (database = db));
 
 const NOW = new Date();
@@ -12,14 +11,14 @@ const NOW = new Date();
 function setup() {
 	const src = createTestApiDeps(database);
 	const app = createV1Routes(src);
-	const user = (sub: string) =>
+	const user = (sub) =>
 		src.users.createUser(
 			{ googleSub: sub, email: `${sub}@fun.ac.jp`, name: null, role: 'user' },
 			NOW,
 		);
-	const tokenFor = (userId: string, scopes: AccessTokenScope[], name = '手元のスクリプト') =>
+	const tokenFor = (userId, scopes, name = '手元のスクリプト') =>
 		src.accessTokens.issue(userId, { name, scopes }, new Date(NOW.getTime() + 86_400_000), NOW);
-	const call = (token: string, method: string, path: string, body?: unknown) =>
+	const call = (token, method, path, body) =>
 		app.request(path, {
 			method,
 			headers: {
@@ -32,7 +31,7 @@ function setup() {
 		academicYear: 2026,
 		credits: 2,
 		teacher: null,
-		term: 'fall' as const,
+		term: 'fall',
 		attributes: {},
 		syllabus: {},
 		syllabusUrl: null,

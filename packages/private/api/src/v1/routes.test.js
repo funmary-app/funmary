@@ -1,10 +1,9 @@
-import { type Database } from '@funmary/db';
 import { describe, expect, it } from 'vitest';
 import { createV1Routes } from './routes.ts';
 import { useTestDatabase } from '@funmary/db/testing';
 import { createTestApiDeps } from '../testing.ts';
 
-let database: Database;
+let database;
 useTestDatabase('funmary-v1-routes-', (db) => (database = db));
 
 const NOW = new Date('2026-10-07T00:00:00Z');
@@ -13,7 +12,7 @@ function deps() {
 	return createTestApiDeps(database);
 }
 
-function newUser(src: ReturnType<typeof deps>, sub: string) {
+function newUser(src, sub) {
 	return src.users.createUser(
 		{ googleSub: sub, email: `${sub}@fun.ac.jp`, name: null, role: 'user' },
 		NOW,
@@ -71,8 +70,7 @@ describe('createV1Routes', () => {
 				NOW,
 			);
 			const app = createV1Routes(src);
-			const get = (path: string) =>
-				app.request(path, { headers: { Authorization: `Bearer ${token}` } });
+			const get = (path) => app.request(path, { headers: { Authorization: `Bearer ${token}` } });
 			return { src, userId, get };
 		};
 
@@ -95,7 +93,7 @@ describe('createV1Routes', () => {
 			const res = await get('/api/v1/timetable/week?date=2026-10-07');
 
 			expect(res.status).toBe(200);
-			const grid = (await res.json()) as { weekStart: string; days: unknown[] };
+			const grid = await res.json();
 			expect(grid.weekStart).toBe('2026-10-05');
 			expect(grid.days).toHaveLength(7);
 			expect((await get('/api/v1/timetable/week?date=abc')).status).toBe(400);
@@ -107,7 +105,7 @@ describe('createV1Routes', () => {
 			const res = await get('/api/v1/periods');
 
 			expect(res.status).toBe(200);
-			const periods = (await res.json()) as { number: number; start: string }[];
+			const periods = await res.json();
 			expect(periods[0]).toEqual({ number: 1, start: '09:00', end: '10:30' });
 		});
 
@@ -317,7 +315,7 @@ describe('createV1Routes', () => {
 			headers: { Authorization: `Bearer ${token}` },
 		});
 		expect(res.status).toBe(200);
-		const body = (await res.json()) as { subject: { name: string } };
+		const body = await res.json();
 		expect(body.subject.name).toBe('情報処理演習');
 	});
 
@@ -374,7 +372,7 @@ describe('createV1Routes', () => {
 			headers: { Authorization: `Bearer ${token}` },
 		});
 		expect(res.status).toBe(200);
-		const body = (await res.json()) as { kind: string }[];
+		const body = await res.json();
 		expect(body.map((n) => n.kind)).toEqual(['cancellation']);
 	});
 });
@@ -385,9 +383,7 @@ describe('バスの時刻表', () => {
 	// 2026-10-07 は水曜。日本時間 09:00 は UTC の 00:00
 	const checkedAt = new Date('2026-10-06T20:00:00Z');
 
-	function busApp(
-		options: { scopes?: ('read:transit' | 'read:lessons')[]; disabled?: boolean } = {},
-	) {
+	function busApp(options = {}) {
 		const src = deps();
 		const userId = newUser(src, 'a');
 		const token = src.accessTokens.issue(
@@ -419,8 +415,7 @@ describe('バスの時刻表', () => {
 			checkedAt,
 		);
 		const app = createV1Routes(options.disabled ? { ...src, bus: null } : src);
-		const get = (path: string) =>
-			app.request(path, { headers: { Authorization: `Bearer ${token}` } });
+		const get = (path) => app.request(path, { headers: { Authorization: `Bearer ${token}` } });
 		return { get };
 	}
 
@@ -455,7 +450,7 @@ describe('バスの時刻表', () => {
 		const { get } = busApp();
 		const res = await get('/api/v1/bus/next?stopId=14023&limit=1');
 		expect(res.status).toBe(200);
-		const body = (await res.json()) as { stops: { upcoming: unknown[] }[] };
+		const body = await res.json();
 		expect(body.stops).toHaveLength(1);
 		expect(body.stops[0]?.upcoming.length).toBeLessThanOrEqual(1);
 		expect((await get('/api/v1/bus/next?limit=0')).status).toBe(400);

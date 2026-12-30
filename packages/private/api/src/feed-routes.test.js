@@ -1,11 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createApi } from './app.ts';
-import type { FeedRoutesDeps } from './feed-routes.ts';
 
 const TOKEN = 'a'.repeat(43);
 
-function setup(overrides: Partial<FeedRoutesDeps> = {}) {
-	const loadFeed = vi.fn<FeedRoutesDeps['loadFeed']>((token) =>
+function setup(overrides = {}) {
+	const loadFeed = vi.fn((token) =>
 		token === TOKEN
 			? {
 					options: {
@@ -53,7 +52,7 @@ describe('GET /feed/<トークン>/{rss.xml,atom.xml,feed.json}', () => {
 		const json = await api.request(`/feed/${TOKEN}/feed.json`);
 		expect(json.status).toBe(200);
 		expect(json.headers.get('Content-Type')).toContain('json');
-		const body = (await json.json()) as { items: { title: string }[] };
+		const body = await json.json();
 		expect(body.items[0]?.title).toBe('[休講] 情報処理演習 (10/3 2 限)');
 	});
 
@@ -77,7 +76,7 @@ describe('GET /feed/<トークン>/{rss.xml,atom.xml,feed.json}', () => {
 
 	it('同じトークンで短い間に取りに来すぎたら、429 を返す', async () => {
 		const { api } = setup();
-		const statuses: number[] = [];
+		const statuses = [];
 		for (let i = 0; i < 61; i++) {
 			statuses.push((await api.request(`/feed/${TOKEN}/rss.xml`)).status);
 		}

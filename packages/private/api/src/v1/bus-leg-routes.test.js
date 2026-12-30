@@ -1,10 +1,9 @@
-import { type Database } from '@funmary/db';
 import { useTestDatabase } from '@funmary/db/testing';
 import { describe, expect, it } from 'vitest';
 import { createTestApiDeps } from '../testing.ts';
 import { createV1Routes } from './routes.ts';
 
-let database: Database;
+let database;
 useTestDatabase('funmary-v1-bus-leg-', (db) => (database = db));
 
 const NOW = new Date();
@@ -16,7 +15,7 @@ const stops = [
 
 let sequence = 0;
 
-function setup(options: { disabled?: boolean; scopes?: ('read:transit' | 'read:lessons')[] } = {}) {
+function setup(options = {}) {
 	const src = createTestApiDeps(database);
 	const userId = src.users.createUser(
 		{ googleSub: `a${(sequence += 1)}`, email: `a${sequence}@fun.ac.jp`, name: null, role: 'user' },
@@ -33,11 +32,11 @@ function setup(options: { disabled?: boolean; scopes?: ('read:transit' | 'read:l
 		null,
 		NOW,
 	);
-	const table = (stop: (typeof stops)[number], destination: string, via?: string) => ({
+	const table = (stop, destination, via) => ({
 		generatedAt: NOW.toISOString(),
 		generation,
 		stop,
-		timetables: (['weekday', 'holiday'] as const).map((day) => ({
+		timetables: ['weekday', 'holiday'].map((day) => ({
 			platformNo: 1,
 			day,
 			notes: [],
@@ -50,11 +49,10 @@ function setup(options: { disabled?: boolean; scopes?: ('read:transit' | 'read:l
 			})),
 		})),
 	});
-	src.bus.saveTimetable(table(stops[0]!, '赤川', '赤川通・はこだて未来大学'), null, NOW);
-	src.bus.saveTimetable(table(stops[1]!, '函館駅前'), null, NOW);
+	src.bus.saveTimetable(table(stops[0], '赤川', '赤川通・はこだて未来大学'), null, NOW);
+	src.bus.saveTimetable(table(stops[1], '函館駅前'), null, NOW);
 	const app = createV1Routes(options.disabled ? { ...src, bus: null } : src);
-	const get = (path: string) =>
-		app.request(path, { headers: { Authorization: `Bearer ${token}` } });
+	const get = (path) => app.request(path, { headers: { Authorization: `Bearer ${token}` } });
 	return { get };
 }
 
@@ -63,12 +61,7 @@ describe('GET /api/v1/bus/legs', () => {
 		const { get } = setup();
 		const res = await get('/api/v1/bus/legs?stopId=14013&direction=toUniversity');
 		expect(res.status).toBe(200);
-		const body = (await res.json()) as {
-			from: { id: string };
-			to: { id: string };
-			departures: { time: string }[];
-			upcoming: unknown[];
-		};
+		const body = await res.json();
 		expect(body.from.id).toBe('14013');
 		expect(body.to.id).toBe('14023');
 		expect(body.departures.map((d) => d.time)).toEqual(['08:00', '12:00', '18:00']);
@@ -79,10 +72,7 @@ describe('GET /api/v1/bus/legs', () => {
 		const { get } = setup();
 		const weekday = await get('/api/v1/bus/legs?stopId=14013&direction=toUniversity&day=weekday');
 		const holiday = await get('/api/v1/bus/legs?stopId=14013&direction=toUniversity&day=holiday');
-		const [a, b] = [
-			(await weekday.json()) as { todayDay: string; upcoming: unknown[] },
-			(await holiday.json()) as { todayDay: string; upcoming: unknown[] },
-		];
+		const [a, b] = [await weekday.json(), await holiday.json()];
 		const other = a.todayDay === 'weekday' ? b : a;
 		expect(other.upcoming).toEqual([]);
 	});

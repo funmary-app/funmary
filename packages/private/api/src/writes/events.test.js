@@ -3,27 +3,26 @@ import {
 	createApiActivityStore,
 	createAuthStore,
 	createUserEventStore,
-	type Database,
 } from '@funmary/db';
 import { useTestDatabase } from '@funmary/db/testing';
 import { describe, expect, it } from 'vitest';
-import { createEvent, deleteEvent, getEvent, replaceEvent, type WriteActor } from './events.ts';
+import { createEvent, deleteEvent, getEvent, replaceEvent } from './events.ts';
 
-let database: Database;
+let database;
 useTestDatabase('funmary-write-events-', (db) => (database = db));
 
 const NOW = new Date('2026-10-07T00:00:00Z');
 
 function setup() {
 	const auth = createAuthStore(database);
-	const user = (sub: string) =>
+	const user = (sub) =>
 		auth.createUser({ googleSub: sub, email: `${sub}@fun.ac.jp`, name: null, role: 'user' }, NOW);
 	const sources = {
 		userEvents: createUserEventStore(database),
 		accessGrants: createAccessGrantStore(database),
 		activity: createApiActivityStore(database),
 	};
-	const actorOf = (userId: string): WriteActor => ({
+	const actorOf = (userId) => ({
 		userId,
 		tokenId: 3,
 		tokenName: '手元の Claude Desktop',
@@ -34,7 +33,7 @@ function setup() {
 const BODY = {
 	title: '歯医者',
 	startDate: '2026-10-20',
-	time: { kind: 'time' as const, start: '10:00', end: '11:00' },
+	time: { kind: 'time', start: '10:00', end: '11:00' },
 };
 
 describe('予定を、トークンから足す、直す、消す', () => {

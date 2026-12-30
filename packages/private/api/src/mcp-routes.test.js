@@ -1,13 +1,12 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import { type Database } from '@funmary/db';
 import { describe, expect, it } from 'vitest';
 import { createApi } from './app.ts';
 import { buildMcpServer, buildTermsRequiredMcpServer, createMcpRoutes } from './mcp-routes.ts';
 import { useTestDatabase } from '@funmary/db/testing';
 import { createTestApiDeps } from './testing.ts';
 
-let database: Database;
+let database;
 useTestDatabase('funmary-mcp-routes-', (db) => (database = db));
 
 const NOW = new Date('2026-10-07T00:00:00Z');
@@ -16,7 +15,7 @@ function deps() {
 	return createTestApiDeps(database);
 }
 
-async function connectedClient(server: ReturnType<typeof buildMcpServer>) {
+async function connectedClient(server) {
 	const client = new Client({ name: 'test', version: '1' });
 	const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
 	await Promise.all([client.connect(clientTransport), server.connect(serverTransport)]);
@@ -97,7 +96,7 @@ describe('buildMcpServer', () => {
 		const periods = await client.callTool({ name: 'get_periods', arguments: {} });
 		const next = await client.callTool({ name: 'get_next_lesson', arguments: {} });
 
-		const list = (periods.structuredContent as { periods: { number: number }[] }).periods;
+		const list = periods.structuredContent.periods;
 		expect(list[0]).toEqual({ number: 1, start: '09:00', end: '10:30' });
 		expect(list).toHaveLength(6);
 		expect(next.structuredContent).toEqual({ next: null });
@@ -192,7 +191,7 @@ describe('利用規約への同意を待っている利用者', () => {
 			...src,
 			termsGate: { version: '2026-10-03', consentUrl: 'https://funmary.example.com/consent' },
 		});
-		const call = (method: string) =>
+		const call = (method) =>
 			app.request('/mcp', {
 				method: 'POST',
 				headers: {
@@ -237,7 +236,7 @@ describe('対応していないプロトコルの版を名乗るクライアン�
 			new Date(Date.now() + 24 * 60 * 60 * 1000),
 			NOW,
 		);
-		const errors: unknown[] = [];
+		const errors = [];
 		const api = createApi({
 			checkHealth: () => true,
 			mcp: src,
@@ -274,7 +273,7 @@ describe('トランスポートが投げるクライアントの誤り', () => {
 			new Date(Date.now() + 24 * 60 * 60 * 1000),
 			NOW,
 		);
-		const errors: unknown[] = [];
+		const errors = [];
 		const api = createApi({
 			checkHealth: () => true,
 			mcp: src,

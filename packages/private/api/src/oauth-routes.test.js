@@ -1,22 +1,17 @@
 import { createHash } from 'node:crypto';
-import {
-	createAccessTokenStore,
-	createAuthStore,
-	createOAuthStore,
-	type Database,
-} from '@funmary/db';
+import { createAccessTokenStore, createAuthStore, createOAuthStore } from '@funmary/db';
 import { describe, expect, it } from 'vitest';
 import { buildRedirect, parseAuthorizeRequest } from './oauth-authorize.ts';
 import { createOAuthRoutes, isAllowedRedirectUri, verifyPkce } from './oauth-routes.ts';
 import { useTestDatabase } from '@funmary/db/testing';
 
-let database: Database;
+let database;
 useTestDatabase('funmary-oauth-routes-', (db) => (database = db));
 
 const ORIGIN = 'https://funmary.example.com';
 const REDIRECT = 'https://claude.ai/api/mcp/auth_callback';
 const VERIFIER = 'a'.repeat(43);
-const challengeOf = (verifier: string) => createHash('sha256').update(verifier).digest('base64url');
+const challengeOf = (verifier) => createHash('sha256').update(verifier).digest('base64url');
 
 function setup() {
 	const accessTokens = createAccessTokenStore(database);
@@ -30,14 +25,14 @@ function setup() {
 	return { app, oauth, accessTokens, userId };
 }
 
-const post = (app: ReturnType<typeof setup>['app'], path: string, body: Record<string, string>) =>
+const post = (app, path, body) =>
 	app.request(path, {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
 		body: new URLSearchParams(body),
 	});
 
-const register = (app: ReturnType<typeof setup>['app'], body: unknown) =>
+const register = (app, body) =>
 	app.request('/oauth/register', {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json' },
@@ -84,7 +79,7 @@ describe('クライアントの登録', () => {
 		const res = await register(app, { client_name: 'Claude', redirect_uris: [REDIRECT] });
 
 		expect(res.status).toBe(201);
-		const body = (await res.json()) as { client_id: string };
+		const body = await res.json();
 		expect(body).toMatchObject({
 			client_name: 'Claude',
 			redirect_uris: [REDIRECT],
@@ -125,7 +120,7 @@ describe('クライアントの登録', () => {
 		const long = await register(app, { client_name: 'あ'.repeat(300), redirect_uris: [REDIRECT] });
 
 		expect(await plain.json()).toMatchObject({ client_name: 'MCP クライアント' });
-		const body = (await long.json()) as { client_name: string };
+		const body = await long.json();
 		expect(body.client_name).toHaveLength(100);
 	});
 
@@ -144,9 +139,9 @@ describe('PKCE', () => {
 	});
 });
 
-async function authorize(s: ReturnType<typeof setup>) {
+async function authorize(s) {
 	const res = await register(s.app, { client_name: 'Claude', redirect_uris: [REDIRECT] });
-	const { client_id: clientId } = (await res.json()) as { client_id: string };
+	const { client_id: clientId } = await res.json();
 	const code = s.oauth.createCode(
 		{
 			clientId,
@@ -175,13 +170,7 @@ describe('トークンの発行', () => {
 
 		expect(res.status).toBe(200);
 		expect(res.headers.get('Cache-Control')).toBe('no-store');
-		const body = (await res.json()) as {
-			access_token: string;
-			refresh_token: string;
-			token_type: string;
-			expires_in: number;
-			scope: string;
-		};
+		const body = await res.json();
 		expect(body).toMatchObject({ token_type: 'Bearer', expires_in: 3600, scope: 'read:lessons' });
 		expect(s.accessTokens.findOwner(body.access_token, new Date())).toMatchObject({
 			userId: s.userId,
@@ -233,9 +222,9 @@ describe('トークンの発行', () => {
 	it('別のクライアントのコードは引き換えられない', async () => {
 		const s = setup();
 		const { code } = await authorize(s);
-		const other = (await (
+		const other = await (
 			await register(s.app, { redirect_uris: ['https://other.example/cb'] })
-		).json()) as { client_id: string };
+		).json();
 
 		const res = await post(s.app, '/oauth/token', {
 			grant_type: 'authorization_code',
@@ -272,7 +261,7 @@ describe('トークンの発行', () => {
 	it('リフレッシュトークンで、新しいトークンに替わる', async () => {
 		const s = setup();
 		const { clientId, code } = await authorize(s);
-		const first = (await (
+		const first = await (
 			await post(s.app, '/oauth/token', {
 				grant_type: 'authorization_code',
 				client_id: clientId,
@@ -280,7 +269,7 @@ describe('トークンの発行', () => {
 				redirect_uri: REDIRECT,
 				code_verifier: VERIFIER,
 			})
-		).json()) as { refresh_token: string; access_token: string };
+		).json();
 
 		const res = await post(s.app, '/oauth/token', {
 			grant_type: 'refresh_token',
@@ -289,7 +278,7 @@ describe('トークンの発行', () => {
 		});
 
 		expect(res.status).toBe(200);
-		const next = (await res.json()) as { refresh_token: string; access_token: string };
+		const next = await res.json();
 		expect(next.refresh_token).not.toBe(first.refresh_token);
 		expect(s.accessTokens.findOwner(next.access_token, new Date())).not.toBeNull();
 		expect(s.accessTokens.findOwner(first.access_token, new Date())).toBeNull();
@@ -311,7 +300,7 @@ describe('同意画面への依頼の検査', () => {
 		if (!client) throw new Error('登録できませんでした');
 		return { oauth, client };
 	};
-	const query = (client: { id: string }, override: Record<string, string> = {}) =>
+	const query = (client, override = {}) =>
 		new URLSearchParams({
 			client_id: client.id,
 			redirect_uri: REDIRECT,

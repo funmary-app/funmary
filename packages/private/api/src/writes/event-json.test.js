@@ -3,7 +3,7 @@ import * as v from 'valibot';
 import { describe, expect, it } from 'vitest';
 import { EventBodySchema, eventBodyToFields, eventToBody } from './event-json.ts';
 
-const parse = (input: unknown) => {
+const parse = (input) => {
 	const body = v.parse(EventBodySchema, input);
 	return parseEventFields(eventBodyToFields(body));
 };
@@ -74,12 +74,12 @@ describe('予定の JSON', () => {
 			notes: null,
 			startDate: '2026-10-21',
 			endDate: '2026-10-21',
-			time: { kind: 'period' as const, from: 3, to: 4 },
+			time: { kind: 'period', from: 3, to: 4 },
 			repeat: {
-				freq: 'weekly' as const,
+				freq: 'weekly',
 				interval: 1,
 				weekdays: [3],
-				end: { kind: 'count' as const, count: 5 },
+				end: { kind: 'count', count: 5 },
 			},
 			excludedDates: ['2026-10-28'],
 		};
@@ -89,7 +89,7 @@ describe('予定の JSON', () => {
 		const returned = eventToBody({ id: 9, ...parsed.value });
 
 		expect(returned).toEqual({ id: 9, ...body });
-		const sent: Record<string, unknown> = { ...returned };
+		const sent = { ...returned };
 		delete sent['id'];
 		expect(parse(sent)).toEqual(parsed);
 	});

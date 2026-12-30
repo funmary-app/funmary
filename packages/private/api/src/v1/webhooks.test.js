@@ -11,7 +11,7 @@ describe('WEBHOOK_EVENT_TYPES', () => {
 		const sent = [...source.matchAll(/:\s*'([a-z_.]+)',\n/g)]
 			.map((m) => m[1])
 			.filter((name) => name !== undefined);
-		const names = sent.filter((name) => (WEBHOOK_EVENT_TYPES as readonly string[]).includes(name));
+		const names = sent.filter((name) => WEBHOOK_EVENT_TYPES.includes(name));
 		expect(new Set(names)).toEqual(new Set(WEBHOOK_EVENT_TYPES));
 		const table = /TYPE_NAMES[\s\S]*?\{([\s\S]*?)\};/.exec(source)?.[1] ?? '';
 		const inTable = [...table.matchAll(/:\s*'([a-z_.]+)'/g)].map((m) => m[1]);

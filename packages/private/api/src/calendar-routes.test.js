@@ -1,11 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createApi } from './app.ts';
-import type { CalendarRoutesDeps } from './calendar-routes.ts';
 
 const TOKEN = 'a'.repeat(43);
 
-function setup(overrides: Partial<CalendarRoutesDeps> = {}) {
-	const loadFeed = vi.fn<CalendarRoutesDeps['loadFeed']>((token) =>
+function setup(overrides = {}) {
+	const loadFeed = vi.fn((token) =>
 		token === TOKEN
 			? {
 					feed: {
@@ -60,7 +59,7 @@ describe('GET /cal/<トークン>.ics', () => {
 
 	it('同じトークンで短い間に取りに来すぎたら、429 を返す', async () => {
 		const { api } = setup();
-		const statuses: number[] = [];
+		const statuses = [];
 		for (let i = 0; i < 61; i++) {
 			statuses.push((await api.request(`/cal/${TOKEN}.ics`)).status);
 		}

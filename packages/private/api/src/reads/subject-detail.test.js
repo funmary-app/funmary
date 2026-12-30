@@ -3,13 +3,12 @@ import {
 	createAuthStore,
 	createClassChangeStore,
 	createSubjectStore,
-	type Database,
 } from '@funmary/db';
 import { describe, expect, it } from 'vitest';
 import { getSubjectDetail } from './subject-detail.ts';
 import { useTestDatabase } from '@funmary/db/testing';
 
-let database: Database;
+let database;
 useTestDatabase('funmary-subject-detail-', (db) => (database = db));
 
 const NOW = new Date('2026-10-07T00:00:00Z');
@@ -22,16 +21,16 @@ function sources() {
 	};
 }
 
-function newUser(sub: string) {
+function newUser(sub) {
 	const id = createAuthStore(database).createUser(
 		{ googleSub: sub, email: `${sub}@fun.ac.jp`, name: null, role: 'user' },
 		NOW,
 	);
-	return { id, email: `${sub}@fun.ac.jp`, role: 'user' as const };
+	return { id, email: `${sub}@fun.ac.jp`, role: 'user' };
 }
 
-const user = (id: string, email: string) => ({ id, email, role: 'user' as const });
-const admin = { id: 'a1', email: 'a1@fun.ac.jp', role: 'admin' as const };
+const user = (id, email) => ({ id, email, role: 'user' });
+const admin = { id: 'a1', email: 'a1@fun.ac.jp', role: 'admin' };
 
 describe('getSubjectDetail', () => {
 	it('シラバスの科目は、誰でも見られる', () => {

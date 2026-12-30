@@ -7,7 +7,6 @@ import {
 	createHolidayStore,
 	createPersonalSlotStore,
 	createSubjectStore,
-	type Database,
 } from '@funmary/db';
 import { describe, expect, it } from 'vitest';
 import {
@@ -19,15 +18,14 @@ import {
 	listPeriods,
 	listUserCourses,
 } from './public-data.ts';
-import type { TimetableSources } from './user-timetable.ts';
 import { useTestDatabase } from '@funmary/db/testing';
 
-let database: Database;
+let database;
 useTestDatabase('funmary-public-data-', (db) => (database = db));
 
 const NOW = new Date('2026-09-27T00:00:00Z');
 
-function sources(): TimetableSources {
+function sources() {
 	return {
 		courses: createCourseStore(database),
 		personalSlots: createPersonalSlotStore(database),
@@ -255,11 +253,11 @@ describe('getWeekGrid', () => {
 		expect(grid.weekStart).toBe('2026-10-05');
 		expect(grid.days.map((day) => day.weekday)).toEqual([1, 2, 3, 4, 5, 6, 7]);
 		expect(grid.days.every((day) => day.cells.length === grid.periods.length)).toBe(true);
-		const monday = grid.days[0]!;
+		const monday = grid.days[0];
 		expect(monday.cells.find((cell) => cell.period === 3)?.lessons).toHaveLength(1);
 		expect(monday.cells.find((cell) => cell.period === 1)?.lessons).toEqual([]);
 		// 水曜は、月曜の授業を行う日 (3 限に授業が入る)
-		const wednesday = grid.days[2]!;
+		const wednesday = grid.days[2];
 		expect(wednesday.note).toEqual({ date: '2026-10-07', kind: 'substitute', weekday: 1 });
 		expect(wednesday.cells.find((cell) => cell.period === 3)?.lessons).toHaveLength(1);
 	});

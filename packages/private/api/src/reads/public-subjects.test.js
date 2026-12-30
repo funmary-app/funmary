@@ -7,23 +7,17 @@ import {
 	createHolidayStore,
 	createPersonalSlotStore,
 	createSubjectStore,
-	type Database,
 } from '@funmary/db';
 import { describe, expect, it } from 'vitest';
-import {
-	getSubjectSessions,
-	searchSubjects,
-	SUBJECT_SEARCH_LIMIT,
-	type SubjectSessionSources,
-} from './public-subjects.ts';
+import { getSubjectSessions, searchSubjects, SUBJECT_SEARCH_LIMIT } from './public-subjects.ts';
 import { useTestDatabase } from '@funmary/db/testing';
 
-let database: Database;
+let database;
 useTestDatabase('funmary-public-subjects-', (db) => (database = db));
 
 const NOW = new Date('2026-09-27T00:00:00Z');
 
-function sources(): SubjectSessionSources {
+function sources() {
 	return {
 		courses: createCourseStore(database),
 		personalSlots: createPersonalSlotStore(database),
@@ -36,12 +30,7 @@ function sources(): SubjectSessionSources {
 	};
 }
 
-function addSubject(overrides: {
-	syllabusId: string;
-	name: string;
-	teacher?: string | null;
-	term?: string;
-}) {
+function addSubject(overrides) {
 	return createSubjectStore(database).upsert(
 		{
 			academicYear: 2026,
@@ -57,7 +46,7 @@ function addSubject(overrides: {
 	);
 }
 
-const viewerOf = (id: string) => ({ id, email: `${id}@fun.ac.jp`, role: 'user' as const });
+const viewerOf = (id) => ({ id, email: `${id}@fun.ac.jp`, role: 'user' });
 
 describe('searchSubjects', () => {
 	it('名前、教員、授業コードで探す。大文字と小文字、前後の空白は区別しない', () => {
@@ -65,7 +54,7 @@ describe('searchSubjects', () => {
 		addSubject({ syllabusId: '100002', name: 'Fictional English', teacher: '架空 花子' });
 		addSubject({ syllabusId: '200003', name: '架空の物理' });
 
-		const find = (q: string) =>
+		const find = (q) =>
 			searchSubjects(
 				{ subjects: createSubjectStore(database) },
 				{ academicYear: 2026, q },

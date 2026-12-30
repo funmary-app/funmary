@@ -1,17 +1,16 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import { type AccessTokenScope, type Database } from '@funmary/db';
 import { useTestDatabase } from '@funmary/db/testing';
 import { describe, expect, it } from 'vitest';
 import { buildMcpServer } from './mcp-routes.ts';
 import { createTestApiDeps } from './testing.ts';
 
-let database: Database;
+let database;
 useTestDatabase('funmary-mcp-write-', (db) => (database = db));
 
 const NOW = new Date('2026-10-07T00:00:00Z');
 
-async function setup(scopes: AccessTokenScope[]) {
+async function setup(scopes) {
 	const src = createTestApiDeps(database);
 	const userId = src.users.createUser(
 		{ googleSub: 'a', email: 'a@fun.ac.jp', name: null, role: 'user' },
@@ -26,12 +25,7 @@ async function setup(scopes: AccessTokenScope[]) {
 	const client = new Client({ name: 'test', version: '1' });
 	const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
 	await Promise.all([client.connect(clientTransport), server.connect(serverTransport)]);
-	const call = (name: string, args: Record<string, unknown> = {}) =>
-		client.callTool({ name, arguments: args }) as Promise<{
-			isError?: boolean;
-			structuredContent?: Record<string, unknown>;
-			content: { type: string; text: string }[];
-		}>;
+	const call = (name, args = {}) => client.callTool({ name, arguments: args });
 	return { src, userId, client, call };
 }
 
@@ -92,7 +86,7 @@ describe('MCP の書き込みのツール', () => {
 
 		const created = await call('create_event', EVENT);
 		expect(created.isError).toBeFalsy();
-		const id = (created.structuredContent as { id: number }).id;
+		const id = created.structuredContent.id;
 		expect(created.structuredContent).toMatchObject({ title: '歯医者', repeat: null });
 
 		expect((await call('get_event', { id })).structuredContent).toMatchObject({
@@ -132,7 +126,7 @@ describe('MCP の書き込みのツール', () => {
 		const ids = src.notifications.insertMany(
 			['1 つ目', '2 つ目'].map((title) => ({
 				userId,
-				kind: 'notice' as const,
+				kind: 'notice',
 				title,
 				body: null,
 				link: null,

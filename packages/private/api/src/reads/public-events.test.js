@@ -1,20 +1,14 @@
-import {
-	createAuthStore,
-	createSourceHealthStore,
-	createUserEventStore,
-	type Database,
-	type UserEventInput,
-} from '@funmary/db';
+import { createAuthStore, createSourceHealthStore, createUserEventStore } from '@funmary/db';
 import { describe, expect, it } from 'vitest';
 import { getDataStatus, listUserEventOccurrences } from './public-events.ts';
 import { useTestDatabase } from '@funmary/db/testing';
 
-let database: Database;
+let database;
 useTestDatabase('funmary-public-events-', (db) => (database = db));
 
 const T0 = new Date('2026-10-01T00:00:00Z');
 
-const input = (overrides: Partial<UserEventInput> = {}): UserEventInput => ({
+const input = (overrides = {}) => ({
 	title: '架空のサークル',
 	location: '架空の部室',
 	notes: '持ち主だけのメモ',

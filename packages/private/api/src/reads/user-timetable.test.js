@@ -7,18 +7,17 @@ import {
 	createHolidayStore,
 	createPersonalSlotStore,
 	createSubjectStore,
-	type Database,
 } from '@funmary/db';
 import { describe, expect, it } from 'vitest';
-import { buildUserTimetable, type TimetableSources } from './user-timetable.ts';
+import { buildUserTimetable } from './user-timetable.ts';
 import { useTestDatabase } from '@funmary/db/testing';
 
-let database: Database;
+let database;
 useTestDatabase('funmary-user-timetable-', (db) => (database = db));
 
 const NOW = new Date('2026-09-27T00:00:00Z');
 
-function sources(estimate: TimetableSources['estimateHolidays'] = () => []): TimetableSources {
+function sources(estimate = () => []) {
 	return {
 		courses: createCourseStore(database),
 		personalSlots: createPersonalSlotStore(database),
@@ -30,7 +29,7 @@ function sources(estimate: TimetableSources['estimateHolidays'] = () => []): Tim
 	};
 }
 
-function createUser(): string {
+function createUser() {
 	return createAuthStore(database).createUser(
 		{ googleSub: 'a', email: 'a@fun.ac.jp', name: null, role: 'user' },
 		NOW,
@@ -38,11 +37,7 @@ function createUser(): string {
 }
 
 /** 科目を足して履修登録し、曜日と時限の枠を付ける */
-function register(
-	userId: string,
-	subject: { academicYear: number; syllabusId: string; name: string; term: string },
-	slots: { weekday: number; period: number; room: string | null }[],
-): number {
+function register(userId, subject, slots) {
 	const subjectId = createSubjectStore(database).upsert(
 		{ ...subject, teacher: null, credits: 2, attributes: {}, syllabus: {}, syllabusUrl: null },
 		NOW,

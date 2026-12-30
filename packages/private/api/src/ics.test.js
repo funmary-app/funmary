@@ -1,8 +1,8 @@
 import ICAL from 'ical.js';
 import { describe, expect, it } from 'vitest';
-import { buildIcs, type CalendarFeed, type CalendarLesson, type CalendarUserEvent } from './ics.ts';
+import { buildIcs } from './ics.ts';
 
-const lesson = (overrides: Partial<CalendarLesson> = {}): CalendarLesson => ({
+const lesson = (overrides = {}) => ({
 	date: '2026-10-05',
 	period: 1,
 	start: '09:00',
@@ -20,8 +20,8 @@ const lesson = (overrides: Partial<CalendarLesson> = {}): CalendarLesson => ({
 
 const options = { uidDomain: 'funmary.example.com', stamp: new Date('2026-10-01T00:00:00Z') };
 
-function events(feed: CalendarFeed) {
-	const calendar = new ICAL.Component(ICAL.parse(buildIcs(feed, options)) as unknown[]);
+function events(feed) {
+	const calendar = new ICAL.Component(ICAL.parse(buildIcs(feed, options)));
 	return calendar.getAllSubcomponents('vevent').map((vevent) => ({
 		vevent,
 		event: new ICAL.Event(vevent),
@@ -124,7 +124,7 @@ describe('buildIcs', () => {
 });
 
 describe('buildIcs: 利用者の予定', () => {
-	const userEvent = (overrides: Partial<CalendarUserEvent> = {}): CalendarUserEvent => ({
+	const userEvent = (overrides = {}) => ({
 		id: 7,
 		title: '架空のサークル練習',
 		location: '架空の部室',
@@ -139,8 +139,7 @@ describe('buildIcs: 利用者の予定', () => {
 		detailUrl: 'https://funmary.example.com/app/events/7',
 		...overrides,
 	});
-	const build = (event: CalendarUserEvent) =>
-		buildIcs({ lessons: [], days: [], events: [event] }, options);
+	const build = (event) => buildIcs({ lessons: [], days: [], events: [event] }, options);
 
 	it('時刻の予定は、日本時間 (TZID) で書き、VTIMEZONE を付ける。UID は予定の ID から決める', () => {
 		const text = build(userEvent());
@@ -201,8 +200,8 @@ describe('buildIcs: 利用者の予定', () => {
 			events: [userEvent({ rrule: 'FREQ=WEEKLY;COUNT=3', excludedDates: ['2026-11-09'] })],
 		});
 		expect(first?.event.isRecurring()).toBe(true);
-		const days: string[] = [];
-		const iterator = first!.event.iterator();
+		const days = [];
+		const iterator = first.event.iterator();
 		for (let next = iterator.next(); next && days.length < 5; next = iterator.next()) {
 			days.push(next.toString().slice(0, 10));
 		}

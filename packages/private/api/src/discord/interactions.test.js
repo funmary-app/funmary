@@ -8,7 +8,7 @@ const publicKeyHex = publicKey
 	.subarray(-32)
 	.toString('hex');
 
-function signedRequest(body: string, now = new Date()) {
+function signedRequest(body, now = new Date()) {
 	const timestamp = String(Math.floor(now.getTime() / 1000));
 	const signature = sign(null, Buffer.from(timestamp + body, 'utf8'), privateKey).toString('hex');
 	return {

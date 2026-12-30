@@ -1,22 +1,21 @@
-import { detectChanges, type ClassChange } from '@funmary/core';
+import { detectChanges } from '@funmary/core';
 import {
 	createAcademicCalendarStore,
 	createClassChangeStore,
 	createCourseStore,
 	createHolidayStore,
 	createSubjectStore,
-	type Database,
 } from '@funmary/db';
 import { useTestDatabase } from '@funmary/db/testing';
 import { describe, expect, it } from 'vitest';
-import { buildRoomUsage, getPublicRoomUsage, type RoomUsageSources } from './room-usage.ts';
+import { buildRoomUsage, getPublicRoomUsage } from './room-usage.ts';
 
-let database: Database;
+let database;
 useTestDatabase('funmary-room-usage-', (db) => (database = db));
 
 const NOW = new Date('2026-09-27T00:00:00Z');
 
-function sources(): RoomUsageSources {
+function sources() {
 	return {
 		courses: createCourseStore(database),
 		subjects: createSubjectStore(database),
@@ -28,10 +27,7 @@ function sources(): RoomUsageSources {
 }
 
 /** 履修登録はせずに、科目と共有の枠だけを足す */
-function addSubject(
-	subject: { syllabusId: string; name: string },
-	slots: { weekday: number; period: number; room: string | null }[],
-): number {
+function addSubject(subject, slots) {
 	const subjectId = createSubjectStore(database).upsert(
 		{
 			academicYear: 2026,
@@ -53,10 +49,7 @@ function addSubject(
 	return subjectId;
 }
 
-function applyChanges(
-	changes: { kind: ClassChange['kind']; period: number; lessonName: string; room: string | null }[],
-	subjectIds: Map<string, number>,
-) {
+function applyChanges(changes, subjectIds) {
 	const detected = detectChanges({
 		previous: [],
 		scraped: changes.map((change) => ({
@@ -76,7 +69,7 @@ function applyChanges(
 	for (const [name, id] of subjectIds) store.assignSubject(name, id);
 }
 
-const roomsWithLessons = (usage: ReturnType<typeof buildRoomUsage>) =>
+const roomsWithLessons = (usage) =>
 	usage.rooms.map(({ room, lessons }) => [
 		room,
 		lessons.map((lesson) => `${lesson.period}:${lesson.subjectName}:${lesson.status}`),
@@ -130,7 +123,7 @@ describe('buildRoomUsage', () => {
 			['公開のゼミ', 'public'],
 			['限定公開のゼミ', 'link'],
 			['非公開のゼミ', 'private'],
-		] as const) {
+		]) {
 			const id = subjects.createUserSubject(
 				{ academicYear: 2026, name, term: 'fall', teacher: null },
 				null,

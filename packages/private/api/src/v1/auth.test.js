@@ -1,11 +1,9 @@
-import type { AccessTokenOwner } from '@funmary/db';
 import { Hono } from 'hono';
 import { describe, expect, it } from 'vitest';
-import type { TermsGate } from '../terms-gate.ts';
-import { requireScope, v1Auth, type V1AuthVariables } from './auth.ts';
+import { requireScope, v1Auth } from './auth.ts';
 
-function appWith(owner: AccessTokenOwner | null, termsGate?: TermsGate) {
-	const app = new Hono<{ Variables: V1AuthVariables }>();
+function appWith(owner, termsGate) {
+	const app = new Hono();
 	app.use(
 		'/*',
 		v1Auth({ accessTokens: { findOwner: () => owner, markUsed: () => undefined }, termsGate }),
@@ -67,19 +65,18 @@ describe('requireScope', () => {
 });
 
 describe('利用規約への再同意', () => {
-	const gate: TermsGate = {
+	const gate = {
 		version: '2026-10-03',
 		consentUrl: 'https://funmary.example.com/consent',
 	};
-	const owner = (termsAcceptedVersion: string | null): AccessTokenOwner => ({
+	const owner = (termsAcceptedVersion) => ({
 		id: 1,
 		userId: 'u1',
 		name: 'test',
 		scopes: ['read:lessons'],
 		termsAcceptedVersion,
 	});
-	const call = (app: ReturnType<typeof appWith>) =>
-		app.request('/lessons', { headers: { Authorization: 'Bearer fmy_x' } });
+	const call = (app) => app.request('/lessons', { headers: { Authorization: 'Bearer fmy_x' } });
 
 	it('いまの版に同意していれば、通す', async () => {
 		const res = await call(appWith(owner('2026-10-03'), gate));
@@ -96,7 +93,7 @@ describe('利用規約への再同意', () => {
 			expect(await res.json()).toMatchObject({
 				error: 'terms_not_accepted',
 				consentUrl: 'https://funmary.example.com/consent',
-				message: expect.stringContaining('https://funmary.example.com/consent') as string,
+				message: expect.stringContaining('https://funmary.example.com/consent'),
 			});
 		}
 	});

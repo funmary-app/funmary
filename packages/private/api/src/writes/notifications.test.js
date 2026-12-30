@@ -1,29 +1,23 @@
-import {
-	createApiActivityStore,
-	createAuthStore,
-	createNotificationStore,
-	type Database,
-} from '@funmary/db';
+import { createApiActivityStore, createAuthStore, createNotificationStore } from '@funmary/db';
 import { useTestDatabase } from '@funmary/db/testing';
 import { describe, expect, it } from 'vitest';
-import type { WriteActor } from './events.ts';
 import { markAllNotificationsRead, markNotificationRead } from './notifications.ts';
 
-let database: Database;
+let database;
 useTestDatabase('funmary-write-notifications-', (db) => (database = db));
 
 const NOW = new Date('2026-10-07T00:00:00Z');
 
 function setup() {
 	const auth = createAuthStore(database);
-	const user = (sub: string) =>
+	const user = (sub) =>
 		auth.createUser({ googleSub: sub, email: `${sub}@fun.ac.jp`, name: null, role: 'user' }, NOW);
 	const sources = {
 		notifications: createNotificationStore(database),
 		activity: createApiActivityStore(database),
 	};
-	const actorOf = (userId: string): WriteActor => ({ userId, tokenId: 3, tokenName: 'スクリプト' });
-	const notify = (userId: string, title: string) => {
+	const actorOf = (userId) => ({ userId, tokenId: 3, tokenName: 'スクリプト' });
+	const notify = (userId, title) => {
 		const [id] = sources.notifications.insertMany(
 			[
 				{

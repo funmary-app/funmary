@@ -6,7 +6,6 @@ import {
 	createPersonalSlotStore,
 	createSubjectAbbreviationStore,
 	createSubjectStore,
-	type Database,
 } from '@funmary/db';
 import { useTestDatabase } from '@funmary/db/testing';
 import { describe, expect, it } from 'vitest';
@@ -17,9 +16,8 @@ import {
 	setPersonalSlot,
 	unregisterCourse,
 } from './courses.ts';
-import type { WriteActor } from './events.ts';
 
-let database: Database;
+let database;
 useTestDatabase('funmary-write-courses-', (db) => (database = db));
 
 // 2026-10-07 は 2026 年度
@@ -27,14 +25,14 @@ const NOW = new Date('2026-10-07T00:00:00Z');
 
 function setup() {
 	const auth = createAuthStore(database);
-	const user = (sub: string) =>
+	const user = (sub) =>
 		auth.createUser({ googleSub: sub, email: `${sub}@fun.ac.jp`, name: null, role: 'user' }, NOW);
 	const subjectStore = createSubjectStore(database);
 	const base = {
 		academicYear: 2026,
 		credits: 2,
 		teacher: null,
-		term: 'fall' as const,
+		term: 'fall',
 		attributes: {},
 		syllabus: {},
 		syllabusUrl: null,
@@ -52,7 +50,7 @@ function setup() {
 		subjectAbbreviations: createSubjectAbbreviationStore(database),
 		activity: createApiActivityStore(database),
 	};
-	const actorOf = (userId: string): WriteActor => ({
+	const actorOf = (userId) => ({
 		userId,
 		tokenId: 3,
 		tokenName: '手元の Claude Desktop',
@@ -157,7 +155,7 @@ describe('履修登録', () => {
 			NOW,
 		);
 		sources.subjects.setVisibility(id, 'private');
-		const subject = sources.subjects.findById(id)!;
+		const subject = sources.subjects.findById(id);
 		const ref = { academicYear: 2026, syllabusId: subject.syllabusId };
 
 		expect(registerCourse(sources, actorOf(other), ref, NOW)).toMatchObject({
