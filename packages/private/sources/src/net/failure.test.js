@@ -4,9 +4,8 @@ import { describeResponseFailure, describeThrownFailure } from './failure.ts';
 const NOW = new Date('2026-12-01T00:00:00Z');
 
 /** Node.js の fetch (undici) が投げる形。外側は TypeError('fetch failed') で、原因は cause に入る */
-const fetchFailed = (cause: Error) => new TypeError('fetch failed', { cause });
-const codedError = (name: string, code: string, message: string) =>
-	Object.assign(new Error(message), { name, code });
+const fetchFailed = (cause) => new TypeError('fetch failed', { cause });
+const codedError = (name, code, message) => Object.assign(new Error(message), { name, code });
 
 describe('describeThrownFailure', () => {
 	it('接続のタイムアウトを見分け、原因の連鎖を code と接続先ごと残す', () => {
@@ -29,7 +28,7 @@ describe('describeThrownFailure', () => {
 	});
 
 	it('名前解決の失敗、接続の拒否、接続の切断を見分ける', () => {
-		const kindOf = (code: string) =>
+		const kindOf = (code) =>
 			describeThrownFailure(fetchFailed(codedError('Error', code, `x ${code}`))).kind;
 		expect(kindOf('ENOTFOUND')).toBe('dns');
 		expect(kindOf('EAI_AGAIN')).toBe('dns');
@@ -105,7 +104,7 @@ describe('describeResponseFailure', () => {
 	});
 
 	it('Retry-After が読めない、過去、24 時間より先のときは、読めない値と 24 時間後に丸める', () => {
-		const retryAfterOf = (value: string) =>
+		const retryAfterOf = (value) =>
 			describeResponseFailure(
 				new Response(null, { status: 503, headers: { 'Retry-After': value } }),
 				NOW,

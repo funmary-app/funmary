@@ -2,13 +2,11 @@ import { describe, expect, it, vi } from 'vitest';
 import { fetchHolidays, HOLIDAY_CSV_URL } from './fetch.ts';
 
 /** Shift_JIS ではなく ASCII だけで書いたテスト用の CSV (ASCII は Shift_JIS でも同じバイト列) */
-function csvBytes(rows: string[]): Uint8Array {
+function csvBytes(rows) {
 	return new TextEncoder().encode(['date,name', ...rows].join('\n'));
 }
 
-type Body = ConstructorParameters<typeof Response>[0];
-
-function response(body: Body, init: ResponseInit = {}) {
+function response(body, init = {}) {
 	return Promise.resolve(new Response(body, init));
 }
 
@@ -28,7 +26,7 @@ describe('fetchHolidays', () => {
 	});
 
 	it('前回の ETag を If-None-Match で送り、304 なら変わっていないと返す', async () => {
-		const fetchMock = vi.fn((_url: string, init?: RequestInit) => {
+		const fetchMock = vi.fn((_url, init) => {
 			expect(new Headers(init?.headers).get('if-none-match')).toBe('"v1"');
 			return response(null, { status: 304 });
 		});
@@ -38,7 +36,7 @@ describe('fetchHolidays', () => {
 	});
 
 	it('前回の ETag がなければ If-None-Match を付けない', async () => {
-		const fetchMock = vi.fn((_url: string, init?: RequestInit) => {
+		const fetchMock = vi.fn((_url, init) => {
 			expect(new Headers(init?.headers).has('if-none-match')).toBe(false);
 			return response(csvBytes(['2026/1/1,x']));
 		});
@@ -50,7 +48,7 @@ describe('fetchHolidays', () => {
 		for (const status of [404, 500, 503]) {
 			const result = await fetchHolidays({ fetch: () => response('x', { status }) });
 			expect(result).toMatchObject({ kind: 'failed' });
-			expect((result as { message: string }).message).toContain(String(status));
+			expect(result.message).toContain(String(status));
 		}
 	});
 
@@ -59,7 +57,7 @@ describe('fetchHolidays', () => {
 			fetch: () => Promise.reject(new TypeError('fetch failed')),
 		});
 		expect(result.kind).toBe('failed');
-		expect((result as { message: string }).message).toContain('fetch failed');
+		expect(result.message).toContain('fetch failed');
 	});
 
 	it('祝日として読めない内容 (エラーの HTML など) は、取り込まずに失敗として返す', async () => {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ACADEMIC_INFO_URL, fetchAcademicCalendarPdf, findAcademicCalendarLinks } from './fetch.ts';
 
-const page = (links: string) =>
+const page = (links) =>
 	`<!doctype html><html><body><main><h2>教育課程</h2><ul>${links}</ul></main></body></html>`;
 
 const LINKS = [
@@ -27,11 +27,11 @@ describe('findAcademicCalendarLinks', () => {
 
 const PDF = new TextEncoder().encode('%PDF-1.7\n...');
 
-function fakeFetch(routes: Record<string, () => Response>) {
-	const calls: string[] = [];
+function fakeFetch(routes) {
+	const calls = [];
 	return {
 		calls,
-		fetch: (url: string) => {
+		fetch: (url) => {
 			calls.push(url);
 			const route = routes[url];
 			return Promise.resolve(route ? route() : new Response('not found', { status: 404 }));
@@ -39,7 +39,7 @@ function fakeFetch(routes: Record<string, () => Response>) {
 	};
 }
 
-const html = (body: string) =>
+const html = (body) =>
 	new Response(body, { headers: { 'Content-Type': 'text/html; charset=UTF-8' } });
 const pdf = () => new Response(PDF, { headers: { 'Content-Type': 'application/pdf' } });
 
@@ -60,7 +60,7 @@ describe('fetchAcademicCalendarPdf', () => {
 	});
 
 	it('リンクがない、PDF でない、HTTP のエラーは、失敗として返す (例外にしない)', async () => {
-		const failure = async (deps: Parameters<typeof fetchAcademicCalendarPdf>[0]) => {
+		const failure = async (deps) => {
 			const result = await fetchAcademicCalendarPdf(deps);
 			return result.kind === 'failed' ? result.message : null;
 		};

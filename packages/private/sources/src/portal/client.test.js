@@ -2,7 +2,6 @@ import { readFileSync } from 'node:fs';
 import desktopUserAgents from 'top-user-agents/desktop';
 import { describe, expect, it } from 'vitest';
 import { fetchPortalPage } from './client.ts';
-import type { PortalFetch } from './http.ts';
 
 const loginHtml = readFileSync(new URL('./fixtures/login.html', import.meta.url), 'utf8');
 const lectureHtml = readFileSync(new URL('./fixtures/all-kinds.html', import.meta.url), 'utf8');
@@ -10,30 +9,18 @@ const lectureHtml = readFileSync(new URL('./fixtures/all-kinds.html', import.met
 const NOW = new Date('2026-10-01T00:00:00Z');
 const CREDENTIALS = { userId: 'u1', password: 'secret-pw' };
 
-interface Call {
-	readonly method: string;
-	readonly url: string;
-	readonly cookie: string | null;
-	readonly body: string | null;
-	readonly userAgent: string | null;
-	readonly redirect: string | undefined;
-	readonly headers: Headers;
-}
-
-const html = (body: string, init: ResponseInit = {}) =>
+const html = (body, init = {}) =>
 	new Response(body, {
 		...init,
 		headers: { 'Content-Type': 'text/html; charset=utf-8', ...init.headers },
 	});
 
 /** ポータルの代わり。ログインの POST が正しければ、Cookie を渡して 302 で返し、その Cookie があれば一覧を返す */
-function fakePortal(
-	options: { loginOk?: boolean; lecture?: (cookie: string | null) => Response } = {},
-) {
-	const calls: Call[] = [];
-	const fetch: PortalFetch = (url, init) => {
+function fakePortal(options = {}) {
+	const calls = [];
+	const fetch = (url, init) => {
 		const headers = new Headers(init?.headers);
-		const call: Call = {
+		const call = {
 			method: init?.method ?? 'GET',
 			url,
 			cookie: headers.get('Cookie'),
@@ -89,9 +76,9 @@ describe('ポータルの一覧の取得', () => {
 			'GET /Pt/CSLecture',
 		]);
 		// ログインの POST には、最初の応答の Cookie を付け、一覧には、ログイン後の Cookie を付ける
-		expect(portal.calls[1]!.cookie).toContain('ASP.NET_SessionId=anon');
-		expect(portal.calls[2]!.cookie).toContain('.ASPXAUTH=authed');
-		const body = new URLSearchParams(portal.calls[1]!.body!);
+		expect(portal.calls[1].cookie).toContain('ASP.NET_SessionId=anon');
+		expect(portal.calls[2].cookie).toContain('.ASPXAUTH=authed');
+		const body = new URLSearchParams(portal.calls[1].body);
 		expect(body.get('ctl00$MainContent$LoginId')).toBe('u1');
 		expect(body.get('ctl00$MainContent$TargetYearList')).toBe('2026');
 		expect(body.get('__VIEWSTATE')).toBe('dummy-viewstate+/=');
@@ -117,8 +104,8 @@ describe('ポータルの一覧の取得', () => {
 			lastAttemptAt: null,
 			now: NOW,
 		});
-		expect(portal.calls[0]!.userAgent).toBe(desktopUserAgents[0]);
-		expect(portal.calls[0]!.userAgent).toMatch(/^Mozilla\/5\.0 .*Chrome\//);
+		expect(portal.calls[0].userAgent).toBe(desktopUserAgents[0]);
+		expect(portal.calls[0].userAgent).toMatch(/^Mozilla\/5\.0 .*Chrome\//);
 	});
 
 	it('ブラウザが画面を開くときと同じ組のヘッダーを送り、ログインの送信には Origin と Referer を付ける', async () => {
@@ -130,20 +117,20 @@ describe('ポータルの一覧の取得', () => {
 			now: NOW,
 		});
 		const [first, login, lecture] = portal.calls.map((c) => c.headers);
-		expect(first!.get('Accept')).toMatch(/^text\/html,application\/xhtml\+xml,/);
-		expect(first!.get('Accept-Language')).toMatch(/^ja\b/);
-		expect(first!.get('Sec-Fetch-Mode')).toBe('navigate');
-		expect(first!.get('Sec-Fetch-Site')).toBe('none');
-		expect(first!.get('Referer')).toBeNull();
-		expect(login!.get('Origin')).toBe('https://students.fun.ac.jp');
-		expect(login!.get('Referer')).toBe('https://students.fun.ac.jp/Login');
-		expect(login!.get('Sec-Fetch-Site')).toBe('same-origin');
-		expect(lecture!.get('Origin')).toBeNull();
+		expect(first.get('Accept')).toMatch(/^text\/html,application\/xhtml\+xml,/);
+		expect(first.get('Accept-Language')).toMatch(/^ja\b/);
+		expect(first.get('Sec-Fetch-Mode')).toBe('navigate');
+		expect(first.get('Sec-Fetch-Site')).toBe('none');
+		expect(first.get('Referer')).toBeNull();
+		expect(login.get('Origin')).toBe('https://students.fun.ac.jp');
+		expect(login.get('Referer')).toBe('https://students.fun.ac.jp/Login');
+		expect(login.get('Sec-Fetch-Site')).toBe('same-origin');
+		expect(lecture.get('Origin')).toBeNull();
 	});
 
 	it('各段階の HTTP の状態とかかった時間を、trace に 1 行ずつ渡す', async () => {
 		const portal = fakePortal();
-		const trace: string[] = [];
+		const trace = [];
 		await fetchPortalPage({
 			fetch: portal.fetch,
 			credentials: CREDENTIALS,
@@ -163,7 +150,7 @@ describe('ポータルの一覧の取得', () => {
 			new Error('Connect Timeout Error (attempted addresses: 192.0.2.1:443, timeout: 10000ms)'),
 			{ name: 'ConnectTimeoutError', code: 'UND_ERR_CONNECT_TIMEOUT' },
 		);
-		const trace: string[] = [];
+		const trace = [];
 		const result = await fetchPortalPage({
 			fetch: () => Promise.reject(new TypeError('fetch failed', { cause })),
 			credentials: CREDENTIALS,
@@ -251,7 +238,7 @@ describe('ポータルの一覧の取得', () => {
 	});
 
 	it('ログイン画面の構造が変わっていたら、ログインを試みずに知らせる', async () => {
-		const calls: string[] = [];
+		const calls = [];
 		const result = await fetchPortalPage({
 			fetch: (url, init) => {
 				calls.push(`${init?.method ?? 'GET'} ${url}`);

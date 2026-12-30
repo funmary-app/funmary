@@ -29,7 +29,7 @@ const timetable = {
 	],
 };
 
-function json(body: unknown, init: ResponseInit = {}) {
+function json(body, init = {}) {
 	return Promise.resolve(
 		new Response(JSON.stringify(body), {
 			...init,
@@ -57,7 +57,7 @@ describe('fetchBusStopList', () => {
 	});
 
 	it('前回の ETag を送り、304 なら変わっていないと返す', async () => {
-		const fetchMock = vi.fn((_url: string, init?: RequestInit) => {
+		const fetchMock = vi.fn((_url, init) => {
 			expect(new Headers(init?.headers).get('if-none-match')).toBe('"a"');
 			return Promise.resolve(new Response(null, { status: 304 }));
 		});
@@ -125,10 +125,10 @@ describe('fetchBusStopTimetable', () => {
 	});
 
 	it('発車の時刻が HH:MM でなければ、失敗として返す', async () => {
-		const platform = timetable.timetables[0]!;
+		const platform = timetable.timetables[0];
 		const broken = {
 			...timetable,
-			timetables: [{ ...platform, departures: [{ ...platform.departures[0]!, time: '8:5' }] }],
+			timetables: [{ ...platform, departures: [{ ...platform.departures[0], time: '8:5' }] }],
 		};
 		const result = await fetchBusStopTimetable({
 			fetch: () => json(broken),

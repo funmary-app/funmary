@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { extractPdfTextItems, parseTimetablePdf } from './extract.ts';
 
 /** 1 ページに、Helvetica の文字を、指定した位置に置いた、最小の PDF を作る */
-function minimalPdf(texts: { text: string; x: number; y: number }[]): Uint8Array {
+function minimalPdf(texts) {
 	const stream = texts.map((t) => `BT /F1 10 Tf ${t.x} ${t.y} Td (${t.text}) Tj ET`).join('\n');
 	const objects = [
 		'<< /Type /Catalog /Pages 2 0 R >>',
@@ -12,7 +12,7 @@ function minimalPdf(texts: { text: string; x: number; y: number }[]): Uint8Array
 		'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
 	];
 	let body = '%PDF-1.4\n';
-	const offsets: number[] = [];
+	const offsets = [];
 	objects.forEach((object, i) => {
 		offsets.push(body.length);
 		body += `${i + 1} 0 obj\n${object}\nendobj\n`;

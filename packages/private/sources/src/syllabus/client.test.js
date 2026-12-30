@@ -1,17 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import type { PortalFetch } from '../portal/http.ts';
 import { fetchSyllabusCatalog } from './client.ts';
-import type { SyllabusListRow } from './list.ts';
 
 const listHtml = readFileSync(new URL('./fixtures/list.html', import.meta.url), 'utf8');
 const detailHtml = readFileSync(new URL('./fixtures/detail.html', import.meta.url), 'utf8');
 
-const html = (body: string) =>
+const html = (body) =>
 	new Response(body, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
 
 /** 検索結果のページ。total 件のうち、ids の行を載せる */
-function resultPage(total: number, ids: string[]): string {
+function resultPage(total, ids) {
 	const rows = ids
 		.map(
 			(id) =>
@@ -31,19 +29,10 @@ function resultPage(total: number, ids: string[]): string {
 	);
 }
 
-interface Call {
-	method: string;
-	url: string;
-	body: URLSearchParams | null;
-}
-
-function fakeSyllabus(
-	pages: Record<number, string>,
-	options: { detailFails?: string[]; detailStatus?: Record<string, number> } = {},
-) {
-	const calls: Call[] = [];
-	const fetch: PortalFetch = (url, init) => {
-		const call: Call = {
+function fakeSyllabus(pages, options = {}) {
+	const calls = [];
+	const fetch = (url, init) => {
+		const call = {
 			method: init?.method ?? 'GET',
 			url,
 			body: typeof init?.body === 'string' ? new URLSearchParams(init.body) : null,
@@ -72,7 +61,7 @@ function fakeSyllabus(
 }
 
 const noSleep = () => Promise.resolve();
-const selectAll = (rows: readonly SyllabusListRow[]) => new Set(rows.map((r) => r.lessonId));
+const selectAll = (rows) => new Set(rows.map((r) => r.lessonId));
 
 describe('公開シラバスの取得', () => {
 	it('検索し、ページ送りですべての科目を集め、詳細を取る', async () => {
@@ -100,13 +89,13 @@ describe('公開シラバスの取得', () => {
 		});
 		const posts = portal.calls.filter((c) => c.method === 'POST');
 		expect(posts).toHaveLength(2);
-		expect(posts[0]!.body!.get('ctl00$MainContent$param_Syllabus_year_eq')).toBe('2026');
-		expect(posts[0]!.body!.get('ctl00$MainContent$SearchButton')).toBe('検索の実行');
+		expect(posts[0].body.get('ctl00$MainContent$param_Syllabus_year_eq')).toBe('2026');
+		expect(posts[0].body.get('ctl00$MainContent$SearchButton')).toBe('検索の実行');
 		// ページにある空の値と重ねて送ると、ASP.NET がページ送りと読めないので、1 つだけ送る
-		expect(posts[1]!.body!.getAll('__EVENTTARGET')).toEqual(['ctl00$MainContent$GridView']);
-		expect(posts[1]!.body!.getAll('__EVENTARGUMENT')).toEqual(['Page$2']);
-		expect(posts[1]!.body!.get('__VIEWSTATE')).toBe('vs-12');
-		expect(posts[1]!.body!.get('ctl00$MainContent$param_Syllabus_year_eq')).toBe('2026');
+		expect(posts[1].body.getAll('__EVENTTARGET')).toEqual(['ctl00$MainContent$GridView']);
+		expect(posts[1].body.getAll('__EVENTARGUMENT')).toEqual(['Page$2']);
+		expect(posts[1].body.get('__VIEWSTATE')).toBe('vs-12');
+		expect(posts[1].body.get('ctl00$MainContent$param_Syllabus_year_eq')).toBe('2026');
 	});
 
 	it('選ばれた科目だけ、詳細を取りに行く', async () => {
@@ -135,14 +124,14 @@ describe('公開シラバスの取得', () => {
 		expect(result.failedEntries).toEqual([
 			{ lessonId: '1', name: '科目 1', reason: '授業名がありません' },
 		]);
-		expect(result.entries[0]!.detail).toBeNull();
-		expect(result.entries[1]!.detail).not.toBeNull();
+		expect(result.entries[0].detail).toBeNull();
+		expect(result.entries[1].detail).not.toBeNull();
 	});
 
 	it('詳細で 403 が返ったら、残りの科目を取りに行かず、遮断の疑いとして返す', async () => {
 		const portal = fakeSyllabus(
 			{ 1: resultPage(3, ['1', '2', '3']) },
-			{ detailStatus: { '1': 403 } },
+			{ detailStatus: { 1: 403 } },
 		);
 		const result = await fetchSyllabusCatalog({
 			fetch: portal.fetch,
@@ -159,7 +148,7 @@ describe('公開シラバスの取得', () => {
 	});
 
 	it('詳細で 404 が返った科目は、数えてほかの科目を続ける', async () => {
-		const portal = fakeSyllabus({ 1: resultPage(2, ['1', '2']) }, { detailStatus: { '1': 404 } });
+		const portal = fakeSyllabus({ 1: resultPage(2, ['1', '2']) }, { detailStatus: { 1: 404 } });
 		const result = await fetchSyllabusCatalog({
 			fetch: portal.fetch,
 			academicYear: 2026,
@@ -174,7 +163,7 @@ describe('公開シラバスの取得', () => {
 
 	it('リクエストの間に、待ちを入れる', async () => {
 		const portal = fakeSyllabus({ 1: resultPage(2, ['1', '2']) });
-		const waits: number[] = [];
+		const waits = [];
 		await fetchSyllabusCatalog({
 			fetch: portal.fetch,
 			academicYear: 2026,

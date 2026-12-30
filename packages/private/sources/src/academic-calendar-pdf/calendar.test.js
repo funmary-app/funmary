@@ -1,50 +1,33 @@
-import { addDays, isoWeekday, type CalendarDate } from '@funmary/core';
+import { addDays, isoWeekday } from '@funmary/core';
 import { describe, expect, it } from 'vitest';
-import type { PdfTextItem } from '../timetable-pdf/grid.ts';
-import { parseAcademicCalendarPages, type PdfFillRect, type PdfPageContent } from './calendar.ts';
+import { parseAcademicCalendarPages } from './calendar.ts';
 
 const DARK = '#bfbfbf';
 const LIGHT = 'pattern:dots';
 const GREEN = '#c6e0b4';
-
-type CellFill = typeof DARK | typeof LIGHT | typeof GREEN;
-
-interface CellSpec {
-	readonly fill?: CellFill;
-	readonly labels?: readonly string[];
-	readonly count?: number;
-}
-
-interface PageOptions {
-	readonly academicYear: number;
-	readonly cells: ReadonlyMap<CalendarDate, CellSpec>;
-	/** 表題 (省くと日本語の表題) */
-	readonly title?: string;
-	/** 凡例の塗り (省くと DARK と LIGHT) */
-	readonly legend?: { readonly odd: string; readonly even: string } | null;
-	/** 日付の数字を書き換える (読み違いの確かめ) */
-	readonly dateText?: (date: CalendarDate) => string;
-	/** 同じ週の同じ色の平日を、実物のように 1 つの横長の矩形で塗る */
-	readonly mergeRows?: boolean;
-}
 
 const COLUMN_LEFT = 47;
 const COLUMN_WIDTH = 70;
 const FIRST_ROW_Y = 776;
 const ROW_HEIGHT = 14;
 
-function text(value: string, x: number, y: number): PdfTextItem {
+function text(value, x, y) {
 	return { text: value, x, y, height: 5.6, width: value.length * 5 };
 }
 
-/** 実物の学年暦と同じ配置で、1 ページ分の文字と塗りを組み立てる */
-function buildPage(options: PageOptions): PdfPageContent {
+/**
+ * 実物の学年暦と同じ配置で、1 ページ分の文字と塗りを組み立てる。
+ * title は表題 (省くと日本語の表題)、legend は凡例の塗り (省くと DARK と LIGHT)。
+ * dateText は日付の数字を書き換える (読み違いの確かめ)。
+ * mergeRows は、同じ週の同じ色の平日を、実物のように 1 つの横長の矩形で塗る
+ */
+function buildPage(options) {
 	const { academicYear, cells } = options;
-	const texts: PdfTextItem[] = [
+	const texts = [
 		text(options.title ?? `令和${academicYear - 2018}年(${academicYear}年)度 学年暦`, 236, 826),
 		text('通常授業日：', 33, 806),
 	];
-	const fills: PdfFillRect[] = [];
+	const fills = [];
 	const legend = options.legend === undefined ? { odd: DARK, even: LIGHT } : options.legend;
 	if (legend) {
 		texts.push(text('1Q,3Q', 65, 806), text('2Q, 4Q', 87.5, 806));
@@ -62,7 +45,7 @@ function buildPage(options: PageOptions): PdfPageContent {
 	const lastDate = `${academicYear + 1}-03-31`;
 	for (let row = 0; addDays(firstSunday, row * 7) <= lastDate; row++) {
 		const y = FIRST_ROW_Y - row * ROW_HEIGHT;
-		const rowFills: PdfFillRect[] = [];
+		const rowFills = [];
 		for (let column = 0; column < 7; column++) {
 			const date = addDays(firstSunday, row * 7 + column);
 			if (date > lastDate) break;
@@ -102,20 +85,15 @@ function buildPage(options: PageOptions): PdfPageContent {
 }
 
 /** start から end まで (両端を含む) の平日に、同じセルの指定を入れる */
-function weekdays(
-	cells: Map<CalendarDate, CellSpec>,
-	start: CalendarDate,
-	end: CalendarDate,
-	spec: CellSpec,
-): void {
+function weekdays(cells, start, end, spec) {
 	for (let date = start; date <= end; date = addDays(date, 1)) {
 		if (isoWeekday(date) <= 5) cells.set(date, { ...cells.get(date), ...spec });
 	}
 }
 
 /** 2030 年度の、架空の学年暦 */
-function sampleCells(): Map<CalendarDate, CellSpec> {
-	const cells = new Map<CalendarDate, CellSpec>();
+function sampleCells() {
+	const cells = new Map();
 	weekdays(cells, '2030-04-08', '2030-06-06', { fill: DARK });
 	weekdays(cells, '2030-06-07', '2030-07-26', { fill: LIGHT });
 	weekdays(cells, '2030-07-29', '2030-08-02', { fill: LIGHT, labels: ['定期試験'] });
@@ -146,7 +124,7 @@ function sampleCells(): Map<CalendarDate, CellSpec> {
 	return cells;
 }
 
-function parseSample(options: Partial<PageOptions> = {}) {
+function parseSample(options = {}) {
 	return parseAcademicCalendarPages([
 		buildPage({ academicYear: 2030, cells: sampleCells(), ...options }),
 	]);
@@ -201,7 +179,7 @@ describe('学年暦の PDF の読み取り', () => {
 
 	it('色の値は決め打ちせず、凡例の色で判定する', () => {
 		const cells = new Map(
-			[...sampleCells()].map(([date, spec]): [CalendarDate, CellSpec] => [
+			[...sampleCells()].map(([date, spec]) => [
 				date,
 				{
 					...spec,

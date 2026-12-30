@@ -46,7 +46,7 @@ describe('シラバスの詳細の解析', () => {
 	});
 
 	it('開講期の表記を、Term にする', () => {
-		const termOf = (label: string) => {
+		const termOf = (label) => {
 			const html = fixture.replace('>後期<', `>${label}<`);
 			const result = parseSyllabusDetail(html);
 			return result.kind === 'ok' ? result.detail.term : result.kind;
@@ -66,7 +66,7 @@ describe('シラバスの詳細の解析', () => {
 	});
 
 	it('夏期集中と冬期集中は、開講期の表記か授業名から見分ける', () => {
-		const termOf = (html: string) => {
+		const termOf = (html) => {
 			const result = parseSyllabusDetail(html);
 			return result.kind === 'ok' ? result.detail.term : result.kind;
 		};
@@ -83,7 +83,7 @@ describe('シラバスの詳細の解析', () => {
 	it('後期集中は冬期集中に、前期集中は夏期集中にまとめる。夏季、冬季の表記も同じに扱う', () => {
 		// 授業名と「後期集中」などの間は、全角の空白
 		const wideSpace = String.fromCharCode(0x3000);
-		const termOf = (label: string, suffix: string) => {
+		const termOf = (label, suffix) => {
 			const result = parseSyllabusDetail(
 				fixture
 					.replace('>後期<', `>${label}<`)
@@ -114,7 +114,7 @@ describe('シラバスの詳細の解析', () => {
 		const long = 'あ'.repeat(20_000);
 		const result = parseSyllabusDetail(fixture.replace('概要の 1 行目です。', long));
 		if (result.kind !== 'ok') throw new Error('読めるはず');
-		expect(result.detail.sections.get('授業の概要')!.length).toBeLessThanOrEqual(10_000);
+		expect(result.detail.sections.get('授業の概要').length).toBeLessThanOrEqual(10_000);
 	});
 
 	it('制御文字は除く', () => {

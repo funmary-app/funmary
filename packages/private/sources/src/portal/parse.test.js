@@ -3,7 +3,7 @@ import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { parseClassChangePage } from './parse.ts';
 
-function fixture(name: string): string {
+function fixture(name) {
 	return readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
 }
 
@@ -82,10 +82,7 @@ describe('parseClassChangePage', () => {
 });
 
 /** 休講の表だけを持つ画面を作る。rows は [日付, 時限, 授業名] の組 */
-function cancellationPage(
-	rows: readonly (readonly [string, string, string])[],
-	headers = ['日付', '時限', '授業名'],
-): string {
+function cancellationPage(rows, headers = ['日付', '時限', '授業名']) {
 	const cells = rows
 		.map(
 			(row) =>
@@ -130,7 +127,7 @@ describe('parseClassChangePage の失敗の扱い', () => {
 	});
 
 	it('形の合わない行は捨てて数える。存在しない日付と、範囲の外の時限も捨てる', () => {
-		const rows: [string, string, string][] = [
+		const rows = [
 			['09/25', '5時限', '線形代数学'],
 			['09/26', '1時限', '英語 I'],
 			['09/28', '2時限', '物理学'],
@@ -146,7 +143,7 @@ describe('parseClassChangePage の失敗の扱い', () => {
 	});
 
 	it('捨てた行が 2 割を超えたら、結果全体を信用しない', () => {
-		const rows: [string, string, string][] = [
+		const rows = [
 			['09/25', '5時限', '線形代数学'],
 			['9月25日', '5時限', '日付の形が違う'],
 			['09/25', '7時限', '時限が範囲の外'],

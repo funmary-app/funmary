@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { extractPdfPages, parseAcademicCalendarPdf } from './extract.ts';
 
 /** ページごとの内容のストリームから、最小の PDF を作る。模様 (網点) の塗りを /P1 で使える */
-function minimalPdf(streams: string[]): Uint8Array {
+function minimalPdf(streams) {
 	const pattern =
 		'<< /Type /Pattern /PatternType 1 /PaintType 1 /TilingType 1 /BBox [0 0 4 4] /XStep 4 /YStep 4 /Resources << >> /Length 21 >>\nstream\n0 0 0 rg 0 0 1 1 re f\nendstream';
 	const pageIds = streams.map((_, i) => 5 + i * 2);
@@ -14,12 +14,12 @@ function minimalPdf(streams: string[]): Uint8Array {
 	];
 	for (const [i, stream] of streams.entries()) {
 		objects.push(
-			`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 600 800] /Contents ${pageIds[i]! + 1} 0 R /Resources << /Font << /F1 3 0 R >> /Pattern << /P1 4 0 R >> >> >>`,
+			`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 600 800] /Contents ${pageIds[i] + 1} 0 R /Resources << /Font << /F1 3 0 R >> /Pattern << /P1 4 0 R >> >> >>`,
 			`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`,
 		);
 	}
 	let body = '%PDF-1.4\n';
-	const offsets: number[] = [];
+	const offsets = [];
 	objects.forEach((object, i) => {
 		offsets.push(body.length);
 		body += `${i + 1} 0 obj\n${object}\nendobj\n`;

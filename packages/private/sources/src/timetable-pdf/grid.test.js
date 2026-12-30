@@ -1,6 +1,6 @@
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { parseTimetableItems, type PdfTextItem } from './grid.ts';
+import { parseTimetableItems } from './grid.ts';
 
 // 実物の PDF (令和 8 年度 後期 時間割) と同じ配置の、架空の内容の文字の配列を作る。
 // 曜日ごとに、科目、クラス、部屋の 3 つの列があり、それぞれの左端の x は決まっている。
@@ -10,31 +10,21 @@ const ANCHORS = [
 	[346, 448, 474],
 	[500, 602, 628],
 	[654, 756, 782],
-] as const;
+];
 /** 時限の行の先頭の y (1 限から 6 限) */
-const ROW_Y = [523, 450, 367, 271, 185, 113] as const;
+const ROW_Y = [523, 450, 367, 271, 185, 113];
 const PITCH = 7.5;
 
-const item = (text: string, x: number, y: number, height = 4): PdfTextItem => ({
+const item = (text, x, y, height = 4) => ({
 	text,
 	x,
 	y,
 	height,
 });
 
-interface CellEntry {
-	day: number;
-	period: number;
-	/** その時限の中で、上から何番目の科目か (0 から) */
-	row: number;
-	subject: string;
-	classes?: string;
-	room?: string;
-}
-
-/** 表の枠 (時限の見出し、列の見出し、表題) と、指定した科目を並べた文字の配列 */
-function layout(entries: CellEntry[], extra: PdfTextItem[] = []): PdfTextItem[] {
-	const items: PdfTextItem[] = [
+/** 表の枠 (時限の見出し、列の見出し、表題) と、指定した科目を並べた文字の配列。entries の row は、その時限の中で上から何番目の科目か (0 から) */
+function layout(entries, extra = []) {
+	const items = [
 		item('令和８年度 後期 時間割', 388, 550, 5),
 		item('2026/9/9', 788, 543),
 		...ROW_Y.map((y, i) => item(`${'１２３４５６'[i]}時限`, 7, y)),
@@ -49,8 +39,8 @@ function layout(entries: CellEntry[], extra: PdfTextItem[] = []): PdfTextItem[] 
 		);
 	}
 	for (const e of entries) {
-		const a = ANCHORS[e.day - 1]!;
-		const y = ROW_Y[e.period - 1]! - e.row * PITCH;
+		const a = ANCHORS[e.day - 1];
+		const y = ROW_Y[e.period - 1] - e.row * PITCH;
 		items.push(item(e.subject, a[0], y));
 		if (e.classes !== undefined) items.push(item(e.classes, a[1], y));
 		if (e.room !== undefined) items.push(item(e.room, a[2], y));
@@ -59,8 +49,8 @@ function layout(entries: CellEntry[], extra: PdfTextItem[] = []): PdfTextItem[] 
 }
 
 /** 列の位置を見つけるためには、各列に十分な数の文字が要る。全曜日に、目印になる科目を並べる */
-function filler(): CellEntry[] {
-	const rows: CellEntry[] = [];
+function filler() {
+	const rows = [];
 	for (let day = 1; day <= 5; day++) {
 		for (let period = 1; period <= 5; period++) {
 			for (let row = 0; row < 2; row++) {
@@ -78,8 +68,8 @@ function filler(): CellEntry[] {
 void filler;
 
 /** 各列に 8 個以上の文字を置いて、列の位置を確実に見つけられるようにした、基本の表 */
-function baseEntries(): CellEntry[] {
-	const rows: CellEntry[] = [];
+function baseEntries() {
+	const rows = [];
 	for (let day = 1; day <= 5; day++) {
 		for (let period = 1; period <= 4; period++) {
 			rows.push({
@@ -95,10 +85,10 @@ function baseEntries(): CellEntry[] {
 	return rows;
 }
 
-const parse = (entries: CellEntry[], extra: PdfTextItem[] = []) =>
+const parse = (entries, extra = []) =>
 	parseTimetableItems(layout([...baseEntries(), ...entries], extra));
 
-function find(result: ReturnType<typeof parse>, subject: string) {
+function find(result, subject) {
 	if (result.kind !== 'ok') throw new Error(`読めるはず: ${JSON.stringify(result)}`);
 	return result.entries.find((e) => e.subject === subject);
 }

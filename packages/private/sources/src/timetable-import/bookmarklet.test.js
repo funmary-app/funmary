@@ -6,27 +6,20 @@ import {
 	buildImportScript,
 	collectTimetableCells,
 	IMPORT_PATH,
-	type DomDocument,
 } from './bookmarklet.ts';
 import { decodeImportFragment } from './payload.ts';
 
 const html = readFileSync(new URL('./fixtures/timetable-page.html', import.meta.url), 'utf8');
 /** linkedom の型は、DOM の型がないと解決できないので、使う部分の型 (DomDocument) にしてから使う */
-const pageDocument = () => (parseHTML(html) as unknown as { document: DomDocument }).document;
+const pageDocument = () => parseHTML(html).document;
 
 /**
  * ブックマークレットの中身を、ブラウザと同じ形で (グローバルの document、location などを渡して) 動かす。
  * ブックマークレットは文字列のコードなので、動かして確かめるには、文字列から関数を作るしかない
  */
-function runBookmarklet(
-	source: string,
-	globals: { document: unknown; location: unknown; alert: (message: string) => void },
-): void {
-	// eslint-disable-next-line @typescript-eslint/no-implied-eval -- 文字列のコード (ブックマークレット) を動かすテストのため
-	const run = new Function('document', 'location', 'alert', 'TextEncoder', 'btoa', source) as (
-		...args: unknown[]
-	) => void;
-	run(globals.document, globals.location, globals.alert, TextEncoder, (s: string) =>
+function runBookmarklet(source, globals) {
+	const run = new Function('document', 'location', 'alert', 'TextEncoder', 'btoa', source);
+	run(globals.document, globals.location, globals.alert, TextEncoder, (s) =>
 		Buffer.from(s, 'binary').toString('base64'),
 	);
 }
@@ -109,25 +102,25 @@ describe('buildBookmarklet', () => {
 		const location = {
 			hostname: 'students.fun.ac.jp',
 			pathname: '/Pt/TimeTable',
-			assign: (url: string) => {
+			assign: (url) => {
 				assigned = url;
 			},
 		};
 		const source = decodeURIComponent(bookmarklet.slice('javascript:'.length));
 		runBookmarklet(source, { document, location, alert: () => undefined });
 		expect(assigned.startsWith(`https://funmary.example.com${IMPORT_PATH}#`)).toBe(true);
-		const result = decodeImportFragment(assigned.split('#')[1]!);
+		const result = decodeImportFragment(assigned.split('#')[1]);
 		expect(result.kind).toBe('ok');
 	});
 
 	it('ポータル以外のページでは、移らない', () => {
 		const document = pageDocument();
 		let assigned = '';
-		const alerts: string[] = [];
+		const alerts = [];
 		const source = decodeURIComponent(bookmarklet.slice('javascript:'.length));
 		runBookmarklet(source, {
 			document,
-			location: { hostname: 'evil.example', pathname: '/', assign: (u: string) => (assigned = u) },
+			location: { hostname: 'evil.example', pathname: '/', assign: (u) => (assigned = u) },
 			alert: (m) => alerts.push(m),
 		});
 		expect(assigned).toBe('');

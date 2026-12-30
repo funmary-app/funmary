@@ -7,7 +7,7 @@ import {
 	roomFromLabel,
 } from './payload.ts';
 
-const cell = (over: Record<string, unknown> = {}) => ({
+const cell = (over = {}) => ({
 	l: '100002',
 	y: 2026,
 	t: '20',
@@ -21,7 +21,7 @@ const cell = (over: Record<string, unknown> = {}) => ({
 	...over,
 });
 
-const payload = (cells: unknown[]) => ({ v: 1, c: cells });
+const payload = (cells) => ({ v: 1, c: cells });
 
 describe('parseImportPayload', () => {
 	it('コマの内容を、名前のついた形にそろえる', () => {
@@ -43,7 +43,7 @@ describe('parseImportPayload', () => {
 	});
 
 	it('開講期の記号 (10 前期、20 後期、11 から 22 の各クォーター、00 通年) を Term にする', () => {
-		const termOf = (t: string) => {
+		const termOf = (t) => {
 			const result = parseImportPayload(payload([cell({ t })]));
 			return result.kind === 'ok' ? (result.cells[0]?.term ?? 'rejected') : 'invalid';
 		};
@@ -117,9 +117,9 @@ describe('parseImportPayload', () => {
 			payload([cell({ n: `あ${'\u0000'}${'い'.repeat(500)}`, r: 'x'.repeat(500) })]),
 		);
 		if (result.kind !== 'ok') throw new Error('読めるはず');
-		expect(result.cells[0]!.name.length).toBeLessThanOrEqual(200);
-		expect(result.cells[0]!.name).not.toContain('\u0000');
-		expect(result.cells[0]!.room!.length).toBeLessThanOrEqual(100);
+		expect(result.cells[0].name.length).toBeLessThanOrEqual(200);
+		expect(result.cells[0].name).not.toContain('\u0000');
+		expect(result.cells[0].room.length).toBeLessThanOrEqual(100);
 	});
 
 	it('コマが多すぎる入力は、受け付けない', () => {
@@ -137,10 +137,10 @@ describe('parseImportPayload', () => {
 	it('__proto__ などをキーにしたオブジェクトが来ても、結果を汚さない', () => {
 		const evil = JSON.parse(
 			'{"v":1,"c":[{"l":"1","y":2026,"t":"20","w":1,"p":1,"r":"","s":"","n":"a","h":"","x":"","__proto__":{"admin":true}}]}',
-		) as unknown;
+		);
 		const result = parseImportPayload(evil);
 		expect(result.kind).toBe('ok');
-		expect(({} as Record<string, unknown>)['admin']).toBeUndefined();
+		expect({}['admin']).toBeUndefined();
 	});
 
 	it('でたらめな入力でも、例外にならない', async () => {
