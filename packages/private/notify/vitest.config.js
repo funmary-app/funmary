@@ -5,7 +5,7 @@ export default defineProject({
 	test: {
 		...sharedTestOptions,
 		name: 'notify',
-		include: ['src/**/*.test.ts'],
+		include: ['src/**/*.test.{js,ts}'],
 		environment: 'node',
 	},
 });

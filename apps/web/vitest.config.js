@@ -11,7 +11,7 @@ export default defineProject({
 	test: {
 		...sharedTestOptions,
 		name: 'web',
-		include: ['src/**/*.test.ts', 'scripts/**/*.test.js'],
+		include: ['src/**/*.test.{js,ts}', 'scripts/**/*.test.js'],
 		environment: 'node',
 	},
 });

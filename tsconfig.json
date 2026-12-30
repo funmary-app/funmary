@@ -27,5 +27,6 @@
 		"*.ts",
 		"*.js"
 	],
-	"exclude": ["**/node_modules", "apps"]
+	// パッケージのテストは、型を書かずに済むように JavaScript で書くので、型の検査から外す
+	"exclude": ["**/node_modules", "apps", "packages/**/*.test.js"]
 }

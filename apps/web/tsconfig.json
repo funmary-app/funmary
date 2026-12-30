@@ -8,7 +8,7 @@
 		"sourceMap": true,
 		"module": "preserve"
 	},
-	// E2E テスト、ビルドの補助のスクリプト、Playwright の設定も型の検査に含める
+	// E2E テストの共通の部品、ビルドの補助のスクリプト、Playwright の設定も型の検査に含める
 	"include": [
 		"src",
 		"e2e/**/*.ts",
@@ -16,5 +16,7 @@
 		"vite.config.js",
 		"playwright.config.js",
 		"tsdown.config.js"
-	]
+	],
+	// 単体テストは、型を書かずに済むように JavaScript で書くので、型の検査から外す
+	"exclude": ["**/node_modules", "src/**/*.test.js"]
 }
