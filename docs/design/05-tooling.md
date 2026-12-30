@@ -47,6 +47,8 @@ TypeScript 7 は Go で書き直された版で、型検査が大幅に速くな
 | `.svelte` の型検査 | svelte-check (内部で 6 系の API を使う)                                                          |
 | 型情報を使う lint  | typescript-eslint (6 系の API を使う)                                                            |
 
+単体テストと E2E テスト (`*.test.js`) は、型を書かずに済むように JavaScript で書き、型の検査から外しています。`scripts/` と `apps/web/scripts/` のテストだけは、対象のスクリプトと一緒に検査します。
+
 `.svelte` のファイルだけは 6 系で検査することになりますが、6 系は 7 系へ移るまでのつなぎとして出た版なので、型の判定はほぼ一致します。念のため、`pnpm typecheck:ts6` で 6 系の `tsc6` でも同じ検査を回し、7 系との結果を比べられるようにしています。
 
 ESLint と Svelte の検査ツールは `typescript` という名前で 6 系の API を読み込みます。`@typescript/typescript6` をそのまま入れても、この名前では解決されません。pnpm の `overrides` や `packageExtensions` は peer dependency に適用できない場合や設定が複雑になる場合があるため、パッケージの別名を使います。typescript-eslint が `typescript` という名前の 7 系に対応したら、7 系に統一します。
