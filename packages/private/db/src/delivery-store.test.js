@@ -5,7 +5,7 @@ import { createDeliveryStore } from './delivery-store.ts';
 import { createDiscordLinkStore } from './discord-link-store.ts';
 import { createNotificationStore } from './notification-store.ts';
 import { createSecretBox, generateEncryptionKey } from './secrets.ts';
-import { useTestDatabase } from './testing.ts';
+import { addTestUser, useTestDatabase } from './testing.ts';
 
 let database;
 let channels;
@@ -24,10 +24,7 @@ useTestDatabase('funmary-deliveries-', (db) => {
 });
 
 function newUser(sub) {
-	return createAuthStore(database).createUser(
-		{ googleSub: sub, email: `${sub}@fun.ac.jp`, name: null, role: 'user' },
-		at('2026-09-01T00:00:00Z'),
-	);
+	return addTestUser(database, sub, at('2026-09-01T00:00:00Z'));
 }
 
 function notify(userId, key, kind = 'cancellation') {

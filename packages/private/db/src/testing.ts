@@ -1,10 +1,12 @@
-// テストが使う、一時的な DB。各テストの前に空の DB を作り、あとで閉じて、フォルダごと消す。
+// DB を使うテストが共有する部品。一時的な DB と、そこに入れる架空の利用者と科目。
 // どのテストも同じ数行を書いていたので、ここに 1 つだけ置く。
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach } from 'vitest';
+import { createAuthStore } from './auth-store.ts';
 import { openDatabase, type Database } from './database.ts';
+import { createSubjectStore } from './subject-store.ts';
 
 let migratedFile: Buffer | undefined;
 
@@ -48,4 +50,50 @@ export function useTestDatabase(prefix: string, use: (database: Database, dir: s
 		database?.close();
 		if (dir) rmSync(dir, { recursive: true, force: true });
 	});
+}
+
+type NewUser = Parameters<ReturnType<typeof createAuthStore>['createUser']>[0];
+type NewSubject = Parameters<ReturnType<typeof createSubjectStore>['upsert']>[0];
+
+/**
+ * 架空の利用者を 1 人作り、ID を返す。メールアドレスは <sub>@fun.ac.jp になる。利用規約には同意していない
+ *
+ *     const alice = addTestUser(database, 'alice', NOW);
+ *     const admin = addTestUser(database, 'admin', NOW, { role: 'admin' });
+ */
+export function addTestUser(
+	database: Database,
+	sub: string,
+	now: Date,
+	overrides: Partial<NewUser> = {},
+): string {
+	return createAuthStore(database).createUser(
+		{ googleSub: sub, email: `${sub}@fun.ac.jp`, name: null, role: 'user', ...overrides },
+		now,
+	);
+}
+
+/**
+ * シラバスにある架空の科目を 1 つ入れ、ID を返す。省いた項目は、2026 年度の後期、2 単位、担当者なしになる
+ *
+ *     const id = addTestSubject(database, { syllabusId: '100001', name: '架空の代数' }, NOW);
+ */
+export function addTestSubject(
+	database: Database,
+	subject: Pick<NewSubject, 'syllabusId' | 'name'> & Partial<NewSubject>,
+	now: Date,
+): number {
+	return createSubjectStore(database).upsert(
+		{
+			academicYear: 2026,
+			term: 'fall',
+			teacher: null,
+			credits: 2,
+			attributes: {},
+			syllabus: {},
+			syllabusUrl: null,
+			...subject,
+		},
+		now,
+	);
 }

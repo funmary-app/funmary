@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { createAuthStore } from './auth-store.ts';
 import { createAccessGrantStore } from './access-grant-store.ts';
 import { createUserEventStore } from './user-event-store.ts';
-import { useTestDatabase } from './testing.ts';
+import { addTestUser, useTestDatabase } from './testing.ts';
 
 let database;
 useTestDatabase('funmary-user-events-', (db) => (database = db));
@@ -11,15 +10,8 @@ const T0 = new Date('2026-10-01T00:00:00Z');
 const T1 = new Date('2026-10-02T00:00:00Z');
 
 function setup() {
-	const auth = createAuthStore(database);
-	const alice = auth.createUser(
-		{ googleSub: 'a', email: 'a@fun.ac.jp', name: null, role: 'user' },
-		T0,
-	);
-	const bob = auth.createUser(
-		{ googleSub: 'b', email: 'b@fun.ac.jp', name: null, role: 'user' },
-		T0,
-	);
+	const alice = addTestUser(database, 'a', T0);
+	const bob = addTestUser(database, 'b', T0);
 	return {
 		store: createUserEventStore(database),
 		alice,

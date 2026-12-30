@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { createAuthStore } from './auth-store.ts';
 import { createCourseStore } from './course-store.ts';
-import { createSubjectStore } from './subject-store.ts';
 import { createTestAccountStore, MAX_TEST_ACCOUNTS_PER_ADMIN } from './test-account-store.ts';
-import { useTestDatabase } from './testing.ts';
+import { addTestSubject, useTestDatabase } from './testing.ts';
 import { createUserEventStore } from './user-event-store.ts';
 
 let database;
@@ -77,18 +76,9 @@ describe('テストアカウント', () => {
 
 	it('管理者のデータを写すと、テストアカウントのデータが置き換わる。予定は非公開にする', () => {
 		const admin = newUser('admin@fun.ac.jp');
-		const subjectId = createSubjectStore(database).upsert(
-			{
-				academicYear: 2026,
-				syllabusId: '100001',
-				name: '架空の代数',
-				teacher: null,
-				credits: 2,
-				term: 'fall',
-				attributes: {},
-				syllabus: {},
-				syllabusUrl: null,
-			},
+		const subjectId = addTestSubject(
+			database,
+			{ academicYear: 2026, syllabusId: '100001', name: '架空の代数', term: 'fall' },
 			T0,
 		);
 		const courses = createCourseStore(database);

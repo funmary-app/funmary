@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createAuthStore } from './auth-store.ts';
 import { createCourseStore } from './course-store.ts';
-import { createSubjectStore } from './subject-store.ts';
-import { useTestDatabase } from './testing.ts';
+import { addTestSubject, addTestUser, useTestDatabase } from './testing.ts';
 
 let database;
 useTestDatabase('funmary-courses-', (db) => (database = db));
@@ -11,27 +10,11 @@ const T0 = new Date('2026-09-27T00:00:00Z');
 
 function setup() {
 	const auth = createAuthStore(database);
-	const alice = auth.createUser(
-		{ googleSub: 'a', email: 'a@fun.ac.jp', name: null, role: 'user' },
-		T0,
-	);
-	const bob = auth.createUser(
-		{ googleSub: 'b', email: 'b@fun.ac.jp', name: null, role: 'user' },
-		T0,
-	);
-	const subjects = createSubjectStore(database);
-	const subjectId = subjects.upsert(
-		{
-			academicYear: 2026,
-			syllabusId: '100002',
-			name: '架空の科目B',
-			teacher: null,
-			credits: 2,
-			term: 'fall',
-			attributes: {},
-			syllabus: {},
-			syllabusUrl: null,
-		},
+	const alice = addTestUser(database, 'a', T0);
+	const bob = addTestUser(database, 'b', T0);
+	const subjectId = addTestSubject(
+		database,
+		{ academicYear: 2026, syllabusId: '100002', name: '架空の科目B', term: 'fall' },
 		T0,
 	);
 	return { auth, alice, bob, subjectId, courses: createCourseStore(database) };
@@ -179,18 +162,9 @@ describe('CourseStore.addSharedSlots', () => {
 describe('CourseStore.subjectsAt', () => {
 	it('その曜日と時限に共有の枠を持つ科目を返す', () => {
 		const { subjectId, courses } = setup();
-		const otherId = createSubjectStore(database).upsert(
-			{
-				academicYear: 2026,
-				syllabusId: '100003',
-				name: '架空の科目C',
-				teacher: null,
-				credits: 2,
-				term: 'fall',
-				attributes: {},
-				syllabus: {},
-				syllabusUrl: null,
-			},
+		const otherId = addTestSubject(
+			database,
+			{ academicYear: 2026, syllabusId: '100003', name: '架空の科目C', term: 'fall' },
 			T0,
 		);
 		courses.addSharedSlots(
@@ -211,18 +185,9 @@ describe('CourseStore.subjectsAt', () => {
 describe('CourseStore.listSlotsIn', () => {
 	it('その年度の科目の共有の枠を、科目ごとに返す。ほかの年度の科目の枠は含めない', () => {
 		const { subjectId, courses } = setup();
-		const lastYearId = createSubjectStore(database).upsert(
-			{
-				academicYear: 2025,
-				syllabusId: '100002',
-				name: '架空の科目B',
-				teacher: null,
-				credits: 2,
-				term: 'fall',
-				attributes: {},
-				syllabus: {},
-				syllabusUrl: null,
-			},
+		const lastYearId = addTestSubject(
+			database,
+			{ academicYear: 2025, syllabusId: '100002', name: '架空の科目B', term: 'fall' },
 			T0,
 		);
 		courses.addSharedSlots(
@@ -281,27 +246,12 @@ describe('register と unregister', () => {
 
 describe('CourseStore.usersWithoutRegistrationIn', () => {
 	it('その年度の、その学期のどれかの科目を履修していない、利用中の利用者を返す', () => {
-		const { auth, alice, bob, subjectId, courses } = setup();
-		const carol = auth.createUser(
-			{ googleSub: 'c', email: 'c@fun.ac.jp', name: null, role: 'user' },
-			T0,
-		);
-		const dave = auth.createUser(
-			{ googleSub: 'd', email: 'd@fun.ac.jp', name: null, role: 'user' },
-			T0,
-		);
-		const springId = createSubjectStore(database).upsert(
-			{
-				academicYear: 2026,
-				syllabusId: '100009',
-				name: '架空の前期の科目',
-				teacher: null,
-				credits: 2,
-				term: 'spring',
-				attributes: {},
-				syllabus: {},
-				syllabusUrl: null,
-			},
+		const { alice, bob, subjectId, courses } = setup();
+		const carol = addTestUser(database, 'c', T0);
+		const dave = addTestUser(database, 'd', T0);
+		const springId = addTestSubject(
+			database,
+			{ academicYear: 2026, syllabusId: '100009', name: '架空の前期の科目', term: 'spring' },
 			T0,
 		);
 		// alice は後期の科目、bob は前期の科目だけ、carol は何も履修していない。dave は利用を止められている
