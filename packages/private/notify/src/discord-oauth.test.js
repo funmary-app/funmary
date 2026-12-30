@@ -7,7 +7,7 @@ const options = {
 	redirectUri: 'https://funmary.example.com/app/settings/discord',
 };
 
-let fetchMock: ReturnType<typeof vi.fn>;
+let fetchMock;
 
 beforeEach(() => {
 	fetchMock = vi.fn();
@@ -43,9 +43,9 @@ describe('createDiscordOAuthClient', () => {
 		expect(tokens.refreshToken).toBe('rt');
 		expect(tokens.expiresAt.getTime()).toBeGreaterThan(Date.now());
 
-		const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+		const [url, init] = fetchMock.mock.calls[0];
 		expect(url).toBe('https://discord.com/api/oauth2/token');
-		const body = (init.body as URLSearchParams).toString();
+		const body = init.body.toString();
 		expect(body).toContain('grant_type=authorization_code');
 		expect(body).toContain('code=code-1');
 		expect(body).toContain('client_secret=secret-1');
@@ -66,9 +66,9 @@ describe('createDiscordOAuthClient', () => {
 			id: '222',
 			username: 'someone',
 		});
-		const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+		const [url, init] = fetchMock.mock.calls[0];
 		expect(url).toBe('https://discord.com/api/users/@me');
-		expect((init.headers as Record<string, string>).Authorization).toBe('Bearer at');
+		expect(init.headers.Authorization).toBe('Bearer at');
 	});
 
 	it('取り消しが失敗しても、例外を投げない', async () => {

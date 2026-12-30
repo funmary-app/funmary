@@ -1,13 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
-import {
-	genericWebhookBody,
-	sendViaGenericWebhook,
-	type GenericWebhookMessage,
-} from './generic-webhook.ts';
+import { genericWebhookBody, sendViaGenericWebhook } from './generic-webhook.ts';
 import { generateSigningKey, verifyWebhookSignature } from './webhook-signature.ts';
 
 const KEY = generateSigningKey();
-const message: GenericWebhookMessage = {
+const message = {
 	id: 'ntf_1',
 	kind: 'cancellation',
 	title: '[休講] 情報処理演習 (10/3 2 限)',
@@ -16,7 +12,7 @@ const message: GenericWebhookMessage = {
 	createdAt: new Date('2026-10-01T00:00:00Z'),
 };
 
-const respond = (status: number, init: { headers?: Record<string, string>; body?: string } = {}) =>
+const respond = (status, init = {}) =>
 	vi
 		.fn()
 		.mockResolvedValue(
@@ -25,7 +21,7 @@ const respond = (status: number, init: { headers?: Record<string, string>; body?
 
 describe('genericWebhookBody', () => {
 	it('通知の種類を type にし、本文に title、body、url を入れる', () => {
-		const body = JSON.parse(genericWebhookBody(message)) as Record<string, unknown>;
+		const body = JSON.parse(genericWebhookBody(message));
 		expect(body).toMatchObject({
 			id: 'ntf_1',
 			type: 'class.cancelled',
@@ -35,9 +31,7 @@ describe('genericWebhookBody', () => {
 	});
 
 	it('知らない種類は、そのまま type にする', () => {
-		const body = JSON.parse(genericWebhookBody({ ...message, kind: 'something-new' })) as {
-			type: string;
-		};
+		const body = JSON.parse(genericWebhookBody({ ...message, kind: 'something-new' }));
 		expect(body.type).toBe('something-new');
 	});
 
@@ -45,11 +39,11 @@ describe('genericWebhookBody', () => {
 		const body = JSON.parse(
 			genericWebhookBody({
 				...message,
-				subject: { name: '情報処理演習', url: message.url! },
+				subject: { name: '情報処理演習', url: message.url },
 				date: '2026-10-03',
 				period: 2,
 			}),
-		) as Record<string, unknown>;
+		);
 		expect(body).toMatchObject({
 			data: {
 				subject: { name: '情報処理演習', url: message.url },
@@ -60,7 +54,7 @@ describe('genericWebhookBody', () => {
 	});
 
 	it('構造化データがなければ、data に入れない', () => {
-		const body = JSON.parse(genericWebhookBody(message)) as { data: Record<string, unknown> };
+		const body = JSON.parse(genericWebhookBody(message));
 		expect(body.data).not.toHaveProperty('subject');
 		expect(body.data).not.toHaveProperty('date');
 		expect(body.data).not.toHaveProperty('period');
@@ -81,22 +75,19 @@ describe('sendViaGenericWebhook', () => {
 		await expect(
 			sendViaGenericWebhook('https://example.com/hook', message, KEY, { fetch }),
 		).resolves.toEqual({ status: 'sent' });
-		const [url, init] = fetch.mock.calls[0] as [
-			string,
-			RequestInit & { headers: Record<string, string> },
-		];
+		const [url, init] = fetch.mock.calls[0];
 		expect(url).toBe('https://example.com/hook');
 		expect(init.method).toBe('POST');
-		const body = init.body as string;
+		const body = init.body;
 		expect(
 			verifyWebhookSignature(
 				{
-					id: init.headers['webhook-id']!,
+					id: init.headers['webhook-id'],
 					timestampSeconds: Number(init.headers['webhook-timestamp']),
 					body,
 					signingKey: KEY,
 				},
-				init.headers['webhook-signature']!,
+				init.headers['webhook-signature'],
 			),
 		).toBe(true);
 	});

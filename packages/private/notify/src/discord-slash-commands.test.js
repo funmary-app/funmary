@@ -35,10 +35,10 @@ describe('registerSlashCommands', () => {
 		});
 
 		expect(count).toBe(5);
-		const [url, init] = fetch.mock.calls[0] as [string, RequestInit];
+		const [url, init] = fetch.mock.calls[0];
 		expect(url).toBe('https://discord.com/api/v10/applications/42/commands');
 		expect(init.method).toBe('PUT');
-		expect((init.headers as Record<string, string>)['Authorization']).toBe('Bot secret-token');
+		expect(init.headers['Authorization']).toBe('Bot secret-token');
 	});
 
 	it('失敗したら状態だけを含む例外にし、トークンは含めない', async () => {
@@ -47,9 +47,9 @@ describe('registerSlashCommands', () => {
 			token: 'secret-token',
 			applicationId: '42',
 			fetch,
-		}).catch((caught: unknown) => caught);
+		}).catch((caught) => caught);
 		expect(error).toBeInstanceOf(Error);
-		expect((error as Error).message).toContain('401');
-		expect((error as Error).message).not.toContain('secret-token');
+		expect(error.message).toContain('401');
+		expect(error.message).not.toContain('secret-token');
 	});
 });

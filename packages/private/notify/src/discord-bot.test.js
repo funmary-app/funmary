@@ -1,14 +1,13 @@
-import type { API } from '@discordjs/core';
 import { DiscordAPIError } from '@discordjs/rest';
 import { describe, expect, it } from 'vitest';
 import { createDiscordBot, DiscordApiError } from './discord-bot.ts';
 
 /** 呼ばれた操作と引数を記録する、偽の API。返す値は、操作ごとに渡す */
-function setup(results: Record<string, unknown> = {}, fail?: () => never) {
-	const calls: [string, ...unknown[]][] = [];
+function setup(results = {}, fail) {
+	const calls = [];
 	const op =
-		(name: string) =>
-		(...args: unknown[]) => {
+		(name) =>
+		(...args) => {
 			calls.push([name, ...args]);
 			if (fail) fail();
 			return Promise.resolve(results[name]);
@@ -34,11 +33,11 @@ function setup(results: Record<string, unknown> = {}, fail?: () => never) {
 			removeRoleFromMember: op('guilds.removeRoleFromMember'),
 			addMember: op('guilds.addMember'),
 		},
-	} as unknown as API;
+	};
 	return { bot: createDiscordBot({ token: 'secret-token', guildId: '111', api }), calls };
 }
 
-const discordError = (status: number, message: string) =>
+const discordError = (status, message) =>
 	new DiscordAPIError({ message, code: 0 }, 0, status, 'GET', 'https://discord.com/api/v10/x', {
 		body: { content: 'secret-token' },
 		files: undefined,
@@ -196,13 +195,11 @@ describe('createDiscordBot', () => {
 		const { bot } = setup({}, () => {
 			throw discordError(403, 'Missing Permissions');
 		});
-		const error = await bot.listRoles().catch((e: unknown) => e);
+		const error = await bot.listRoles().catch((e) => e);
 		expect(error).toBeInstanceOf(DiscordApiError);
-		expect((error as DiscordApiError).status).toBe(403);
-		expect((error as DiscordApiError).message).toBe(
-			'Discord の API が 403 を返しました: Missing Permissions',
-		);
-		expect((error as DiscordApiError).message).not.toContain('secret-token');
+		expect(error.status).toBe(403);
+		expect(error.message).toBe('Discord の API が 403 を返しました: Missing Permissions');
+		expect(error.message).not.toContain('secret-token');
 	});
 
 	it('Discord の例外でないものは、そのまま投げる', async () => {

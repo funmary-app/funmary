@@ -1,16 +1,15 @@
 import { describe, expect, it, vi } from 'vitest';
-import { DiscordApiError, type DiscordBot } from './discord-bot.ts';
+import { DiscordApiError } from './discord-bot.ts';
 import {
 	discordEmbed,
 	isDiscordWebhookUrl,
 	maskWebhookUrl,
 	sendViaBot,
 	sendViaWebhook,
-	type DeliveryMessage,
 } from './user-delivery.ts';
 
 const URL_OK = 'https://discord.com/api/webhooks/123456/abc-DEF_1';
-const message: DeliveryMessage = {
+const message = {
 	kind: 'cancellation',
 	title: '[休講] 情報処理演習 (10/3 2 限)',
 	body: null,
@@ -65,13 +64,13 @@ describe('埋め込み', () => {
 			body: 'い'.repeat(5000),
 			url: null,
 		});
-		expect(embed.title!.length).toBeLessThanOrEqual(256);
-		expect(embed.description!.length).toBeLessThanOrEqual(4096);
+		expect(embed.title.length).toBeLessThanOrEqual(256);
+		expect(embed.description.length).toBeLessThanOrEqual(4096);
 		expect(embed).not.toHaveProperty('url');
 	});
 });
 
-const respond = (status: number, init: { headers?: Record<string, string>; body?: string } = {}) =>
+const respond = (status, init = {}) =>
 	vi
 		.fn()
 		.mockResolvedValue(
@@ -82,13 +81,10 @@ describe('sendViaWebhook', () => {
 	it('埋め込みを POST する。メンションは効かせない', async () => {
 		const fetch = respond(204);
 		await expect(sendViaWebhook(URL_OK, message, { fetch })).resolves.toEqual({ status: 'sent' });
-		const [url, init] = fetch.mock.calls[0] as [string, RequestInit];
+		const [url, init] = fetch.mock.calls[0];
 		expect(url).toBe(URL_OK);
 		expect(init.method).toBe('POST');
-		const body = JSON.parse(init.body as string) as {
-			allowed_mentions: unknown;
-			embeds: unknown[];
-		};
+		const body = JSON.parse(init.body);
 		expect(body.allowed_mentions).toEqual({ parse: [] });
 		expect(body.embeds).toHaveLength(1);
 	});
@@ -135,7 +131,7 @@ describe('sendViaWebhook', () => {
 });
 
 describe('sendViaBot', () => {
-	const botWith = (postEmbed: DiscordBot['postEmbed']) => ({ postEmbed }) as unknown as DiscordBot;
+	const botWith = (postEmbed) => ({ postEmbed });
 
 	it('送り先のチャンネルに埋め込みを送る', async () => {
 		const postEmbed = vi.fn().mockResolvedValue(undefined);

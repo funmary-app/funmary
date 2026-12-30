@@ -1,4 +1,4 @@
-import { createServer, type Server } from 'node:http';
+import { createServer } from 'node:http';
 import { BlockList } from 'node:net';
 import { Agent, fetch } from 'undici';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
@@ -126,14 +126,14 @@ describe('guardedLookup', () => {
 });
 
 describe('createSsrfSafeAgent (undici の Agent との結合)', () => {
-	let server: Server;
-	let port: number;
-	let dispatcher: Agent | undefined;
+	let server;
+	let port;
+	let dispatcher;
 
 	beforeAll(async () => {
 		server = createServer((_req, res) => res.end('ok'));
-		await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
-		port = (server.address() as { port: number }).port;
+		await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+		port = server.address().port;
 	});
 
 	afterAll(async () => {

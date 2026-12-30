@@ -1,11 +1,11 @@
 import { WebSocketShardEvents } from '@discordjs/ws';
 import { createLogger } from '@funmary/log';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { createDiscordPresence, type PresenceManager } from './discord-presence.ts';
+import { createDiscordPresence } from './discord-presence.ts';
 
 const TOKEN = 'dummy-bot-token-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx';
 
-const lines: string[] = [];
+const lines = [];
 const log = createLogger({
 	level: 'debug',
 	format: 'text',
@@ -14,26 +14,26 @@ const log = createLogger({
 });
 
 /** つなぐ、閉じる、イベントの登録を記録する、偽の WebSocketManager */
-function fakeManager(connect: () => Promise<void> = () => Promise.resolve()) {
+function fakeManager(connect = () => Promise.resolve()) {
 	const state = {
 		connects: 0,
-		destroyed: [] as unknown[],
-		handlers: new Map<string, (...args: never[]) => void>(),
+		destroyed: [],
+		handlers: new Map(),
 	};
 	const manager = {
 		connect: () => {
 			state.connects++;
 			return connect();
 		},
-		destroy: (options?: unknown) => {
+		destroy: (options) => {
 			state.destroyed.push(options);
 			return Promise.resolve();
 		},
-		on: (event: string, handler: (...args: never[]) => void) => {
+		on: (event, handler) => {
 			state.handlers.set(event, handler);
 			return manager;
 		},
-	} as unknown as PresenceManager;
+	};
 	return { manager, state };
 }
 
@@ -57,7 +57,7 @@ describe('createDiscordPresence', () => {
 		const presence = createDiscordPresence({
 			token: TOKEN,
 			log,
-			createManager: () => managers.shift() as PresenceManager,
+			createManager: () => managers.shift(),
 		});
 		presence.start();
 		presence.stop();
@@ -69,8 +69,8 @@ describe('createDiscordPresence', () => {
 	it('つながったこと、切れたことを、ログに残す', () => {
 		const { manager, state } = fakeManager();
 		createDiscordPresence({ token: TOKEN, log, createManager: () => manager }).start();
-		(state.handlers.get(WebSocketShardEvents.Ready) as () => void)();
-		(state.handlers.get(WebSocketShardEvents.Closed) as (code: number) => void)(1006);
+		state.handlers.get(WebSocketShardEvents.Ready)();
+		state.handlers.get(WebSocketShardEvents.Closed)(1006);
 		const text = lines.join('\n');
 		expect(text).toContain('オンライン表示');
 		expect(text).toContain('1006');
@@ -83,7 +83,7 @@ describe('createDiscordPresence', () => {
 		const presence = createDiscordPresence({
 			token: TOKEN,
 			log,
-			createManager: () => managers.shift() as PresenceManager,
+			createManager: () => managers.shift(),
 		});
 		presence.start();
 		await new Promise((resolve) => setTimeout(resolve, 0));

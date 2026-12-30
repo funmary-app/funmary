@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import type { DiscordBot, DiscordChannel, DiscordRole } from './discord-bot.ts';
 import {
 	ADMIN_CHANNELS,
 	checkChannel,
@@ -9,12 +8,12 @@ import {
 } from './discord-layout.ts';
 
 /** メモリの中のギルド。作ったものを、そのあとの一覧に出す */
-function fakeBot(initial: { channels?: DiscordChannel[]; roles?: DiscordRole[] } = {}) {
+function fakeBot(initial = {}) {
 	const channels = [...(initial.channels ?? [])];
 	const roles = [...(initial.roles ?? [])];
-	const created: string[] = [];
+	const created = [];
 	let next = 1000;
-	const bot: DiscordBot = {
+	const bot = {
 		guildId: '111',
 		me: () => Promise.resolve('999'),
 		listChannels: () => Promise.resolve([...channels]),
@@ -27,7 +26,7 @@ function fakeBot(initial: { channels?: DiscordChannel[]; roles?: DiscordRole[] }
 			return Promise.resolve(role);
 		},
 		createChannel: ({ name, kind, parentId }) => {
-			const channel: DiscordChannel = {
+			const channel = {
 				id: String(next++),
 				name,
 				type: kind === 'category' ? 4 : 0,

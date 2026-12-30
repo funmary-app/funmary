@@ -4,10 +4,8 @@ import { createAdminAlerter } from './admin-alert.ts';
 
 const WEBHOOK = 'https://discord.com/api/webhooks/123456789/SECRET-token_abc';
 
-type FetchLike = (url: string, init?: RequestInit) => Promise<Response>;
-
-function setup(options: { webhookUrl?: string; dryRun?: boolean; fetchImpl?: FetchLike } = {}) {
-	const lines: string[] = [];
+function setup(options = {}) {
+	const lines = [];
 	const log = createLogger({
 		level: 'debug',
 		format: 'text',
@@ -15,28 +13,22 @@ function setup(options: { webhookUrl?: string; dryRun?: boolean; fetchImpl?: Fet
 		write: (line) => lines.push(line),
 	});
 	let time = new Date('2026-10-01T00:00:00Z').getTime();
-	type Payload = {
-		content: string;
-		allowed_mentions: unknown;
-		attachments?: { id: number; filename: string }[];
-	};
-	const calls: { url: string; body: Payload; file?: { name: string; text: Promise<string> } }[] =
-		[];
+	const calls = [];
 	const fetchImpl =
 		options.fetchImpl ??
-		vi.fn((url: string, init?: RequestInit) => {
+		vi.fn((url, init) => {
 			// 添付があるときは、Discord の決まりどおり、本文を payload_json に入れた multipart で送る
 			if (init?.body instanceof FormData) {
-				const file = init.body.get('files[0]') as File;
+				const file = init.body.get('files[0]');
 				calls.push({
 					url,
-					body: JSON.parse(init.body.get('payload_json') as string) as Payload,
+					body: JSON.parse(init.body.get('payload_json')),
 					file: { name: file.name, text: file.text() },
 				});
 			} else {
 				calls.push({
 					url,
-					body: JSON.parse(typeof init?.body === 'string' ? init.body : '{}') as Payload,
+					body: JSON.parse(typeof init?.body === 'string' ? init.body : '{}'),
 				});
 			}
 			return Promise.resolve(new Response(null, { status: 204 }));
@@ -53,7 +45,7 @@ function setup(options: { webhookUrl?: string; dryRun?: boolean; fetchImpl?: Fet
 		lines,
 		calls,
 		fetchImpl,
-		advance: (ms: number) => {
+		advance: (ms) => {
 			time += ms;
 		},
 	};
@@ -70,11 +62,11 @@ describe('createAdminAlerter: 送る', () => {
 			}),
 		).toBe('sent');
 		expect(calls).toHaveLength(1);
-		expect(calls[0]!.url).toBe(WEBHOOK);
-		expect(calls[0]!.body.content).toContain('取得元が不調です');
-		expect(calls[0]!.body.content).toContain('portal が 3 回失敗');
+		expect(calls[0].url).toBe(WEBHOOK);
+		expect(calls[0].body.content).toContain('取得元が不調です');
+		expect(calls[0].body.content).toContain('portal が 3 回失敗');
 		// @everyone などを本文に混ぜられても、通知が飛ばないようにする
-		expect(calls[0]!.body.allowed_mentions).toEqual({ parse: [] });
+		expect(calls[0].body.allowed_mentions).toEqual({ parse: [] });
 	});
 
 	it('ログに warn 以上で残す (error は error、info は info)', async () => {
@@ -94,7 +86,7 @@ describe('createAdminAlerter: 送る', () => {
 			title: '失敗',
 			message: `POST ${WEBHOOK} と /cal/secret-token.ics と taro@fun.ac.jp`,
 		});
-		const content = calls[0]!.body.content;
+		const content = calls[0].body.content;
 		expect(content).not.toContain('SECRET-token_abc');
 		expect(content).not.toContain('secret-token');
 		expect(content).not.toContain('taro@fun.ac.jp');
@@ -103,7 +95,7 @@ describe('createAdminAlerter: 送る', () => {
 	it('長すぎる本文は、Discord の上限 (2000 文字) に収まるように切る', async () => {
 		const { alerter, calls } = setup();
 		await alerter.send({ severity: 'warn', title: 't', message: 'あ'.repeat(5000) });
-		expect(calls[0]!.body.content.length).toBeLessThanOrEqual(2000);
+		expect(calls[0].body.content.length).toBeLessThanOrEqual(2000);
 	});
 });
 
@@ -120,13 +112,13 @@ describe('createAdminAlerter: 添付', () => {
 			},
 		});
 		expect(calls).toHaveLength(1);
-		expect(calls[0]!.body).toMatchObject({
+		expect(calls[0].body).toMatchObject({
 			content: '**定期処理 scrape-portal が失敗しました**',
 			allowed_mentions: { parse: [] },
 			attachments: [{ id: 0, filename: 'scrape-portal.log' }],
 		});
-		expect(calls[0]!.file!.name).toBe('scrape-portal.log');
-		const text = await calls[0]!.file!.text;
+		expect(calls[0].file.name).toBe('scrape-portal.log');
+		const text = await calls[0].file.text;
 		expect(text).toContain('ERROR [portal] 送り先');
 		expect(text).not.toContain('SECRET-token_abc');
 	});
@@ -187,7 +179,7 @@ describe('createAdminAlerter: 送れないとき', () => {
 
 	it('通信のエラーでも、例外にせず失敗として返す。1 回目だけ失敗なら、再送で送れる', async () => {
 		const fetchImpl = vi
-			.fn<() => Promise<Response>>()
+			.fn()
 			.mockRejectedValueOnce(new TypeError('fetch failed'))
 			.mockResolvedValueOnce(new Response(null, { status: 204 }));
 		const { alerter } = setup({ fetchImpl });
@@ -197,15 +189,10 @@ describe('createAdminAlerter: 送れないとき', () => {
 });
 
 describe('createAdminAlerter: Bot で送る', () => {
-	function withSink(sinkResult: boolean[] = [true]) {
-		const posts: {
-			channel: string;
-			severity: string;
-			content: string;
-			attachment?: { name: string; text: string };
-		}[] = [];
+	function withSink(sinkResult = [true]) {
+		const posts = [];
 		const results = [...sinkResult];
-		const lines: string[] = [];
+		const lines = [];
 		const alerter = createAdminAlerter({
 			webhookUrl: WEBHOOK,
 			dryRun: false,
@@ -242,8 +229,8 @@ describe('createAdminAlerter: Bot で送る', () => {
 			title: 'D',
 			attachment: { name: 'd.log', text: `token ${WEBHOOK}` },
 		});
-		expect(posts[0]!.attachment!.name).toBe('d.log');
-		expect(posts[0]!.attachment!.text).not.toContain('SECRET-token_abc');
+		expect(posts[0].attachment.name).toBe('d.log');
+		expect(posts[0].attachment.text).not.toContain('SECRET-token_abc');
 	});
 
 	it('種類を付けたら、そのチャンネルに送る。Webhook は使わない', async () => {

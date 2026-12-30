@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createAdminDiscordSink, defaultChannel, rolesToMention } from './admin-discord.ts';
-import type { DiscordBot } from './discord-bot.ts';
-import type { DiscordLayout } from './discord-layout.ts';
 
-const layout: DiscordLayout = {
+const layout = {
 	category: { id: '1', managed: true },
 	channels: {
 		errors: { id: '20', managed: true },
@@ -13,15 +11,15 @@ const layout: DiscordLayout = {
 	roles: { errors: { id: '30', managed: true }, deploy: { id: '31', managed: true } },
 };
 
-function setup(current: DiscordLayout = layout, fail = false) {
-	const posts: { channelId: string; content: string; roles: readonly string[] }[] = [];
+function setup(current = layout, fail = false) {
+	const posts = [];
 	const bot = {
-		postMessage: (channelId: string, content: string, roles: readonly string[] = []) => {
+		postMessage: (channelId, content, roles = []) => {
 			if (fail) return Promise.reject(new Error('失敗'));
 			posts.push({ channelId, content, roles });
 			return Promise.resolve();
 		},
-	} as unknown as DiscordBot;
+	};
 	return { sink: createAdminDiscordSink({ bot, layout: () => current }), posts };
 }
 
