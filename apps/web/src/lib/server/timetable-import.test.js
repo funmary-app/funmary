@@ -1,7 +1,7 @@
 import { createCourseStore, createSubjectStore, createUnmatchedLessonStore } from '@funmary/db';
 import { describe, expect, it } from 'vitest';
 import { importTimetable } from './timetable-import.ts';
-import { useTestDatabase } from '@funmary/db/testing';
+import { addTestSubject, useTestDatabase } from '@funmary/db/testing';
 
 let database;
 useTestDatabase('funmary-timetable-import-', (db) => (database = db));
@@ -17,20 +17,7 @@ function deps() {
 }
 
 function addSubject(name, term, syllabusId) {
-	return createSubjectStore(database).upsert(
-		{
-			academicYear: 2027,
-			syllabusId,
-			name,
-			teacher: null,
-			credits: 2,
-			term,
-			attributes: {},
-			syllabus: {},
-			syllabusUrl: null,
-		},
-		NOW,
-	);
+	return addTestSubject(database, { academicYear: 2027, syllabusId, name, term }, NOW);
 }
 
 const entry = (over = {}) => ({
