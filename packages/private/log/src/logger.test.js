@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { createLogger } from './logger.ts';
 
-function capture(options: Partial<Parameters<typeof createLogger>[0]> = {}) {
-	const lines: string[] = [];
+function capture(options = {}) {
+	const lines = [];
 	const logger = createLogger({
 		level: 'debug',
 		format: 'text',
@@ -66,7 +66,7 @@ describe('json 形式', () => {
 		const { logger, lines } = capture({ format: 'json' });
 		logger.withTag('portal').info('取得に成功');
 		expect(lines).toHaveLength(1);
-		expect(JSON.parse(lines[0]!)).toEqual({
+		expect(JSON.parse(lines[0])).toEqual({
 			time: '2026-09-26T05:00:00.000Z',
 			level: 'info',
 			tag: 'portal',
@@ -78,13 +78,13 @@ describe('json 形式', () => {
 		const { logger, lines } = capture({ format: 'json' });
 		logger.error('a\nb');
 		expect(lines).toHaveLength(1);
-		expect((JSON.parse(lines[0]!) as { message: string }).message).toBe('a\nb');
+		expect(JSON.parse(lines[0]).message).toBe('a\nb');
 	});
 });
 
 describe('秘密の値を伏せる', () => {
 	it('text でも json でも、出力の前に伏せる', () => {
-		for (const format of ['text', 'json'] as const) {
+		for (const format of ['text', 'json']) {
 			const { logger, lines } = capture({ format });
 			logger.info('GET /cal/secret-token.ics を返した', new Error('a@example.com'));
 			const output = lines.join('\n');

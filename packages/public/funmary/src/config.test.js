@@ -2,20 +2,14 @@ import { mkdtempSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import {
-	configDir,
-	deleteConfig,
-	loadConfig,
-	saveConfig,
-	type ConfigEnvironment,
-} from './config.ts';
+import { configDir, deleteConfig, loadConfig, saveConfig } from './config.ts';
 
-const dirs: string[] = [];
+const dirs = [];
 afterEach(() => {
 	for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-function sandbox(env: Record<string, string> = {}): ConfigEnvironment {
+function sandbox(env = {}) {
 	const dir = mkdtempSync(join(tmpdir(), 'funmary-cli-'));
 	dirs.push(dir);
 	return { env: { FUNMARY_CONFIG_DIR: dir, ...env }, platform: 'linux', home: dir };
@@ -66,7 +60,7 @@ describe('保存と読み込み', () => {
 	it('環境変数が、保存した値より先。片方だけなら、足りないほうは保存した値を使う', () => {
 		const stored = sandbox();
 		saveConfig(stored, { baseURL: 'https://stored.example.com', token: 'fmy_stored' });
-		const withEnv = (env: Record<string, string>): ConfigEnvironment => ({
+		const withEnv = (env) => ({
 			...stored,
 			env: { ...stored.env, ...env },
 		});

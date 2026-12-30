@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { collectLogs } from './collect.ts';
 import { createLogger } from './logger.ts';
 
-function quietLogger(level: 'debug' | 'info' = 'info') {
-	const written: string[] = [];
+function quietLogger(level = 'info') {
+	const written = [];
 	const logger = createLogger({
 		level,
 		format: 'text',
@@ -34,7 +34,7 @@ describe('collectLogs', () => {
 		const { logger } = quietLogger();
 		logger.info('前');
 		let release = () => {};
-		const other = new Promise<void>((resolve) => {
+		const other = new Promise((resolve) => {
 			release = resolve;
 		}).then(() => logger.info('別の処理'));
 		const collected = collectLogs(async () => {

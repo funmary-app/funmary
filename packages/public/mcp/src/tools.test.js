@@ -1,13 +1,12 @@
-/* eslint-disable @typescript-eslint/unbound-method -- vi.fn のモックを、呼ばれ方の確認に渡すだけ */
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { describe, expect, it, vi } from 'vitest';
-import { FunmaryToolFailure, type FunmaryData } from './data.ts';
+import { FunmaryToolFailure } from './data.ts';
 import { createFunmaryMcpServer } from './server.ts';
 import { TOOLS } from './tools.ts';
 
 /** すべてのメソッドを、決まった値を返す偽物にする。呼ばれ方を見るために、vi.fn にする */
-function fakeData(overrides: Partial<Record<keyof FunmaryData, unknown>> = {}) {
+function fakeData(overrides = {}) {
 	const empty = { ok: true };
 	const data = {
 		timetable: vi.fn(() => Promise.resolve({ lessons: [], days: [] })),
@@ -40,14 +39,10 @@ function fakeData(overrides: Partial<Record<keyof FunmaryData, unknown>> = {}) {
 		markAllNotificationsRead: vi.fn(() => Promise.resolve({ count: 2 })),
 		...overrides,
 	};
-	return data as typeof data & FunmaryData;
+	return data;
 }
 
-async function connect(
-	scopes: string[],
-	data = fakeData(),
-	options: { enabled?: (tool: (typeof TOOLS)[number]) => boolean } = {},
-) {
+async function connect(scopes, data = fakeData(), options = {}) {
 	const server = createFunmaryMcpServer({
 		data,
 		scopes,
@@ -57,12 +52,7 @@ async function connect(
 	const client = new Client({ name: 'test', version: '1' });
 	const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
 	await Promise.all([client.connect(clientTransport), server.connect(serverTransport)]);
-	const call = (name: string, args: Record<string, unknown> = {}) =>
-		client.callTool({ name, arguments: args }) as Promise<{
-			isError?: boolean;
-			structuredContent?: Record<string, unknown>;
-			content: { type: string; text: string }[];
-		}>;
+	const call = (name, args = {}) => client.callTool({ name, arguments: args });
 	return { client, data, call };
 }
 

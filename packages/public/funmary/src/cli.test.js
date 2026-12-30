@@ -1,11 +1,11 @@
-import { FunmaryApiError, type FunmaryClient } from '@funmary/client';
+import { FunmaryApiError } from '@funmary/client';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { run, normalizeBaseUrl, type CliDeps } from './cli.ts';
+import { run, normalizeBaseUrl } from './cli.ts';
 
-const dirs: string[] = [];
+const dirs = [];
 afterEach(() => {
 	for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
@@ -24,7 +24,7 @@ const lesson = {
 	change: null,
 };
 
-function fakeClient(overrides: Record<string, unknown> = {}) {
+function fakeClient(overrides = {}) {
 	return {
 		me: vi.fn(() => Promise.resolve({ id: 'u', email: 'a@fun.ac.jp', scopes: ['read:lessons'] })),
 		timetable: vi.fn(() => Promise.resolve({ lessons: [lesson], days: [] })),
@@ -44,7 +44,7 @@ function fakeClient(overrides: Record<string, unknown> = {}) {
 					],
 				}),
 			),
-			legs: vi.fn(({ direction }: { direction: string }) =>
+			legs: vi.fn(({ direction }) =>
 				Promise.resolve({
 					from: { name: direction === 'toUniversity' ? '亀田支所前' : 'はこだて未来大学' },
 					to: { name: direction === 'toUniversity' ? 'はこだて未来大学' : '亀田支所前' },
@@ -68,16 +68,14 @@ function fakeClient(overrides: Record<string, unknown> = {}) {
 	};
 }
 
-function setup(
-	options: { client?: ReturnType<typeof fakeClient>; stored?: boolean; token?: string } = {},
-) {
+function setup(options = {}) {
 	const dir = mkdtempSync(join(tmpdir(), 'funmary-cli-run-'));
 	dirs.push(dir);
-	const out: string[] = [];
-	const err: string[] = [];
+	const out = [];
+	const err = [];
 	const client = options.client ?? fakeClient();
 	const runMcp = vi.fn(() => Promise.resolve());
-	const deps: CliDeps = {
+	const deps = {
 		env: { FUNMARY_CONFIG_DIR: dir },
 		platform: 'linux',
 		home: dir,
@@ -87,7 +85,7 @@ function setup(
 		width: 100,
 		isTTY: false,
 		readToken: () => Promise.resolve(options.token ?? 'fmy_typed'),
-		createClient: () => client as unknown as FunmaryClient,
+		createClient: () => client,
 		runMcp,
 		version: '1.2.3',
 	};
@@ -189,7 +187,7 @@ describe('today、week、changes', () => {
 	it('--json は、表ではなく、JSON を出す', async () => {
 		const { deps, out } = await loggedIn();
 		await run(['today', '--json'], deps);
-		const parsed = JSON.parse(out.join('\n')) as { date: string; lessons: unknown[] };
+		const parsed = JSON.parse(out.join('\n'));
 		expect(parsed.date).toBe('2026-10-07');
 		expect(parsed.lessons).toHaveLength(1);
 	});
@@ -280,7 +278,7 @@ describe('bus', () => {
 	it('--json は、向きごとの JSON の配列を出す', async () => {
 		const { deps, out } = await loggedIn();
 		await run(['bus', '--json'], deps);
-		expect((JSON.parse(out.join('\n')) as unknown[]).length).toBe(2);
+		expect(JSON.parse(out.join('\n')).length).toBe(2);
 	});
 });
 

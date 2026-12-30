@@ -7,13 +7,11 @@ import {
 	formatToday,
 	formatWeek,
 	noteLabel,
-	type DayNoteLike,
-	type LessonLike,
 } from './format.ts';
 import { createStyle } from './style.ts';
 
 const plain = createStyle({ env: {}, isTTY: false });
-const lesson = (overrides: Partial<LessonLike> = {}): LessonLike => ({
+const lesson = (overrides = {}) => ({
 	date: '2026-10-07',
 	period: 2,
 	start: '10:45',
@@ -84,12 +82,12 @@ describe('formatToday', () => {
 });
 
 describe('formatWeek', () => {
-	const day = (
-		date: string,
-		weekday: number,
-		lessons: LessonLike[] = [],
-		note: DayNoteLike | null = null,
-	) => ({ date, weekday, note, cells: [{ lessons }] });
+	const day = (date, weekday, lessons = [], note = null) => ({
+		date,
+		weekday,
+		note,
+		cells: [{ lessons }],
+	});
 
 	it('月曜から金曜は、授業がなくても出す。土曜と日曜は、授業か事情のあるときだけ', () => {
 		const lines = formatWeek(
@@ -173,7 +171,7 @@ describe('formatRooms', () => {
 });
 
 describe('formatBusLeg', () => {
-	const departure = (time: string, arrival: string | null) => ({
+	const departure = (time, arrival) => ({
 		time,
 		arrivalTime: arrival,
 		from: { name: '亀田支所前' },
@@ -184,8 +182,8 @@ describe('formatBusLeg', () => {
 	const leg = {
 		from: { name: '亀田支所前' },
 		to: { name: 'はこだて未来大学' },
-		day: 'weekday' as const,
-		todayDay: 'weekday' as const,
+		day: 'weekday',
+		todayDay: 'weekday',
 		checkedAt: '2026-10-10T00:00:00Z',
 		departures: [
 			departure('07:50', '08:15'),

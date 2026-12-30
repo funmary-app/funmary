@@ -1,10 +1,10 @@
-import { FunmaryApiError, type FunmaryClient } from '@funmary/client';
+import { FunmaryApiError } from '@funmary/client';
 import { describe, expect, it, vi } from 'vitest';
 import { createClientData } from './client-data.ts';
 import { FunmaryToolFailure } from './data.ts';
 
 /** 使うメソッドだけを、偽物にする。使わないメソッドを呼んだら、テストが落ちる */
-function fakeClient(overrides: Record<string, unknown> = {}) {
+function fakeClient(overrides = {}) {
 	return {
 		subjects: {
 			search: vi.fn(() => Promise.resolve({ subjects: [] })),
@@ -28,13 +28,13 @@ function fakeClient(overrides: Record<string, unknown> = {}) {
 		timetable: vi.fn(() => Promise.resolve({ lessons: [] })),
 		week: vi.fn(() => Promise.resolve({})),
 		...overrides,
-	} as unknown as FunmaryClient & Record<string, never>;
+	};
 }
 
 const notFound = () =>
 	new FunmaryApiError({ status: 404, code: 'not_found', message: '見つかりません' });
 
-const subject = (syllabusId: string, name: string) => ({ academicYear: 2026, syllabusId, name });
+const subject = (syllabusId, name) => ({ academicYear: 2026, syllabusId, name });
 
 describe('createClientData', () => {
 	it('404 は、見つからない (null) にする。ほかの誤りは、そのまま投げる', async () => {
@@ -115,9 +115,9 @@ describe('createClientData', () => {
 		});
 		const failure = await createClientData(many)
 			.unregisterCourse({ name: '情報' })
-			.catch((caught: unknown) => caught);
+			.catch((caught) => caught);
 		expect(failure).toBeInstanceOf(FunmaryToolFailure);
-		expect((failure as Error).message).toContain('2026 200 情報 / 2026 201 情報');
+		expect(failure.message).toContain('2026 200 情報 / 2026 201 情報');
 		expect(many.courses.unregister).not.toHaveBeenCalled();
 
 		await expect(createClientData(fakeClient()).unregisterCourse({ name: 'ない' })).rejects.toThrow(

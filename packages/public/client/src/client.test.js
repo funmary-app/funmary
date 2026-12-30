@@ -3,27 +3,25 @@ import { createFunmaryClient, FunmaryApiError } from './index.ts';
 
 const BASE = 'https://funmary.example.com';
 
-type Call = { url: string; init: RequestInit };
-
-const urlOf = (input: string | URL | Request) =>
+const urlOf = (input) =>
 	typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
 
-function json(body: unknown, init: ResponseInit = {}) {
+function json(body, init = {}) {
 	return new Response(JSON.stringify(body), {
 		...init,
 		headers: { 'content-type': 'application/json', ...init.headers },
 	});
 }
 
-function setup(...responses: (Response | Error)[]) {
-	const calls: Call[] = [];
+function setup(...responses) {
+	const calls = [];
 	const queue = [...responses];
-	const fetchMock = vi.fn((input: string | URL | Request, init?: RequestInit) => {
+	const fetchMock = vi.fn((input, init) => {
 		calls.push({ url: urlOf(input), init: init ?? {} });
 		const next = queue.shift() ?? json({});
 		return next instanceof Error ? Promise.reject(next) : Promise.resolve(next);
 	});
-	const sleeps: number[] = [];
+	const sleeps = [];
 	const client = createFunmaryClient({
 		baseURL: BASE,
 		token: 'fmy_secret',
@@ -36,8 +34,7 @@ function setup(...responses: (Response | Error)[]) {
 	return { client, calls, sleeps, fetchMock };
 }
 
-const headerOf = (call: Call | undefined, name: string) =>
-	new Headers(call?.init.headers).get(name);
+const headerOf = (call, name) => new Headers(call?.init.headers).get(name);
 
 describe('createFunmaryClient', () => {
 	it('トークンを Bearer で送り、基準の URL と道を結ぶ。末尾のスラッシュは二重にしない', async () => {
@@ -45,7 +42,7 @@ describe('createFunmaryClient', () => {
 		const withSlash = createFunmaryClient({
 			baseURL: `${BASE}/`,
 			token: 'fmy_secret',
-			fetch: (input: string | URL | Request, init?: RequestInit) => {
+			fetch: (input, init) => {
 				calls.push({ url: urlOf(input), init: init ?? {} });
 				return Promise.resolve(json({ id: 'u1', email: 'a@fun.ac.jp', scopes: [] }));
 			},
@@ -62,14 +59,14 @@ describe('createFunmaryClient', () => {
 		await client.lessons({ start: '2026-10-01', end: '2026-10-07' });
 		await client.subjects.search({ q: '線形', year: undefined });
 		expect(calls[0]?.url).toBe(`${BASE}/api/v1/lessons?start=2026-10-01&end=2026-10-07`);
-		expect(new URL(calls[1]!.url).searchParams.get('q')).toBe('線形');
-		expect(new URL(calls[1]!.url).searchParams.has('year')).toBe(false);
+		expect(new URL(calls[1].url).searchParams.get('q')).toBe('線形');
+		expect(new URL(calls[1].url).searchParams.has('year')).toBe(false);
 	});
 
 	it('バスの発車 (A と未来大の間) を、向きと停留所を指定して取る', async () => {
 		const { client, calls } = setup(json({}));
 		await client.bus.legs({ stopId: '14013', direction: 'toUniversity', day: 'holiday' });
-		const url = new URL(calls[0]!.url);
+		const url = new URL(calls[0].url);
 		expect(url.pathname).toBe('/api/v1/bus/legs');
 		expect(Object.fromEntries(url.searchParams)).toEqual({
 			stopId: '14013',
@@ -81,7 +78,7 @@ describe('createFunmaryClient', () => {
 	it('教室の利用状況を、日付と時限を指定して取る', async () => {
 		const { client, calls } = setup(json({}));
 		await client.rooms({ date: '2026-10-13', period: 3 });
-		const url = new URL(calls[0]!.url);
+		const url = new URL(calls[0].url);
 		expect(url.pathname).toBe('/api/v1/rooms');
 		expect(Object.fromEntries(url.searchParams)).toEqual({ date: '2026-10-13', period: '3' });
 	});
@@ -118,7 +115,7 @@ describe('createFunmaryClient', () => {
 		const { client } = setup(
 			json({ error: 'not_found', message: '予定が見つかりません' }, { status: 404 }),
 		);
-		const error = await client.events.get(9).catch((caught: unknown) => caught);
+		const error = await client.events.get(9).catch((caught) => caught);
 		expect(error).toBeInstanceOf(FunmaryApiError);
 		expect(error).toMatchObject({
 			status: 404,
