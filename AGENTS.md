@@ -64,6 +64,7 @@ Windows で開発しているので、npm scripts に POSIX シェル前提の�
 | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | `svelte-code-writer`、`svelte-core-bestpractices` | `.svelte` や `.svelte.ts` を書く、直すとき。仕上げに `svelte-autofixer` で確かめる                                       |
 | `hono`                                            | Hono の API を書くとき                                                                                                   |
+| `layia`、`layia-tools`                            | 学内マップのデータ (`.layia`) を書く、直すとき (`layia`)、その変換やビルドの設定を変えるとき (`layia-tools`)             |
 | `pnpm`                                            | 依存の追加、workspace や catalog の設定を変えるとき                                                                      |
 | `vitest`                                          | 単体テストを書くとき                                                                                                     |
 | `tdd`、`test-driven-development`                  | 機能を足す、不具合を直す、テストを書く、直すとき。テストを先に書き、よいテストの書き方を確かめる                         |
