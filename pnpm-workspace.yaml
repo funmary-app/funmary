@@ -8,9 +8,9 @@ catalog:
   '@commitlint/cli': ^21.3.0
   '@commitlint/config-conventional': ^21.3.0
   '@eslint/js': ^10.0.1
-  '@layia/eslint-plugin': ^1.0.0
-  '@layia/prettier-plugin': ^1.0.0
-  '@layia/vite-plugin': ^1.0.0
+  '@layia/eslint-plugin': ^1.1.0
+  '@layia/prettier-plugin': ^1.1.0
+  '@layia/vite-plugin': ^1.1.0
   '@playwright/test': ^1.66.1
   '@sveltejs/adapter-node': ^6.0.8
   '@sveltejs/kit': ^3.7.0
@@ -24,7 +24,7 @@ catalog:
   globals: ^17.15.1
   hono: ^4.13.28
   ical.js: ^2.2.1
-  layia: ^1.0.0
+  layia: ^1.1.0
   lint-staged: ^17.7.1
   prettier: ^3.10.3
   prettier-plugin-svelte: ^4.2.0
