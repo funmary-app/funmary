@@ -25,7 +25,7 @@ catalog:
 
 ## 5.2 TypeScript 7 は `tsc` に使い、型情報を読むツールには 6 系を渡す
 
-TypeScript 7 は Go で書き直された版で、型検査が大幅に速くなっています。一方で、TypeScript の JavaScript API を使うツールは、まだ 7 系に対応していません。typescript-eslint と svelte-check が、その例です。
+TypeScript 7 は Go で書き直された版で、型検査が大幅に速くなっています。一方で、TypeScript の JavaScript API を使うツールには、まだ 7 系だけでは動かないものがあります。typescript-eslint は、`typescript` という名前では 6 系までしか受け付けません (8.79 の時点)。svelte-check は 7.1 から対応していますが、同じ名前で読み込むので、6 系を使います。
 
 そこで、2 つの版を別名で入れます。
 
@@ -36,7 +36,7 @@ TypeScript 7 は Go で書き直された版で、型検査が大幅に速くな
     // 型情報を読むツール (typescript-eslint、svelte-check) 向け。コマンドは tsc6
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     // 型検査に使う TypeScript 7。コマンドは tsc
-    "@typescript/native": "npm:typescript@^7.0.2",
+    "@typescript/native": "npm:typescript@^7.1.2",
   },
 }
 ```
@@ -49,7 +49,7 @@ TypeScript 7 は Go で書き直された版で、型検査が大幅に速くな
 
 `.svelte` のファイルだけは 6 系で検査することになりますが、6 系は 7 系へ移るまでのつなぎとして出た版なので、型の判定はほぼ一致します。念のため、`pnpm typecheck:ts6` で 6 系の `tsc6` でも同じ検査を回し、7 系との結果を比べられるようにしています。
 
-ESLint と Svelte の検査ツールは `typescript` という名前で 6 系の API を読み込みます。`@typescript/typescript6` をそのまま入れても、この名前では解決されません。pnpm の `overrides` や `packageExtensions` は peer dependency に適用できない場合や設定が複雑になる場合があるため、パッケージの別名を使います。両ツールが 7 系に対応したら、7 系に統一します。
+ESLint と Svelte の検査ツールは `typescript` という名前で 6 系の API を読み込みます。`@typescript/typescript6` をそのまま入れても、この名前では解決されません。pnpm の `overrides` や `packageExtensions` は peer dependency に適用できない場合や設定が複雑になる場合があるため、パッケージの別名を使います。typescript-eslint が `typescript` という名前の 7 系に対応したら、7 系に統一します。
 
 tsconfig では、6 系で非推奨になった設定 (`baseUrl`、`moduleResolution: "node"` など) を使いません。基本は `"strict": true`、`"module": "preserve"`、`"moduleResolution": "bundler"`、`"verbatimModuleSyntax": true` です。
 
