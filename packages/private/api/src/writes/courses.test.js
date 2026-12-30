@@ -7,7 +7,7 @@ import {
 	createSubjectAbbreviationStore,
 	createSubjectStore,
 } from '@funmary/db';
-import { useTestDatabase } from '@funmary/db/testing';
+import { addTestSubject, addTestUser, useTestDatabase } from '@funmary/db/testing';
 import { describe, expect, it } from 'vitest';
 import {
 	registerCourse,
@@ -25,22 +25,12 @@ const NOW = new Date('2026-10-07T00:00:00Z');
 
 function setup() {
 	const auth = createAuthStore(database);
-	const user = (sub) =>
-		auth.createUser({ googleSub: sub, email: `${sub}@fun.ac.jp`, name: null, role: 'user' }, NOW);
+	const user = (sub) => addTestUser(database, sub, NOW);
 	const subjectStore = createSubjectStore(database);
-	const base = {
-		academicYear: 2026,
-		credits: 2,
-		teacher: null,
-		term: 'fall',
-		attributes: {},
-		syllabus: {},
-		syllabusUrl: null,
-	};
-	subjectStore.upsert({ ...base, syllabusId: '100', name: '線形代数' }, NOW);
-	subjectStore.upsert({ ...base, syllabusId: '101', name: '線形代数演習' }, NOW);
-	subjectStore.upsert({ ...base, syllabusId: '200', name: '情報アーキテクチャ' }, NOW);
-	subjectStore.upsert({ ...base, syllabusId: '201', name: '情報アーキテクチャ' }, NOW);
+	addTestSubject(database, { syllabusId: '100', name: '線形代数' }, NOW);
+	addTestSubject(database, { syllabusId: '101', name: '線形代数演習' }, NOW);
+	addTestSubject(database, { syllabusId: '200', name: '情報アーキテクチャ' }, NOW);
+	addTestSubject(database, { syllabusId: '201', name: '情報アーキテクチャ' }, NOW);
 	const sources = {
 		subjects: subjectStore,
 		accessGrants: createAccessGrantStore(database),

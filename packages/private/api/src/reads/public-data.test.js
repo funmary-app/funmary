@@ -1,7 +1,6 @@
 import { detectChanges } from '@funmary/core';
 import {
 	createAcademicCalendarStore,
-	createAuthStore,
 	createClassChangeStore,
 	createCourseStore,
 	createHolidayStore,
@@ -18,7 +17,7 @@ import {
 	listPeriods,
 	listUserCourses,
 } from './public-data.ts';
-import { useTestDatabase } from '@funmary/db/testing';
+import { addTestSubject, addTestUser, useTestDatabase } from '@funmary/db/testing';
 
 let database;
 useTestDatabase('funmary-public-data-', (db) => (database = db));
@@ -39,21 +38,15 @@ function sources() {
 
 /** 利用者と、月曜 3 限と水曜 1 限に授業がある後期の科目を 1 つ用意する */
 function setup() {
-	const userId = createAuthStore(database).createUser(
-		{ googleSub: 'a', email: 'a@fun.ac.jp', name: null, role: 'user' },
-		NOW,
-	);
-	const subjectId = createSubjectStore(database).upsert(
+	const userId = addTestUser(database, 'a', NOW);
+	const subjectId = addTestSubject(
+		database,
 		{
 			academicYear: 2026,
 			syllabusId: '100001',
 			name: '架空の代数',
 			teacher: '架空 太郎',
-			credits: 2,
 			term: 'fall',
-			attributes: {},
-			syllabus: {},
-			syllabusUrl: null,
 		},
 		NOW,
 	);
@@ -189,10 +182,7 @@ describe('listUserCourses', () => {
 	});
 
 	it('履修登録がなければ空', () => {
-		const userId = createAuthStore(database).createUser(
-			{ googleSub: 'b', email: 'b@fun.ac.jp', name: null, role: 'user' },
-			NOW,
-		);
+		const userId = addTestUser(database, 'b', NOW);
 
 		expect(listUserCourses(sources(), userId)).toEqual([]);
 	});

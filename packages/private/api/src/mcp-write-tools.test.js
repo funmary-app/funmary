@@ -1,9 +1,7 @@
-import { Client } from '@modelcontextprotocol/sdk/client/index.js';
-import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import { useTestDatabase } from '@funmary/db/testing';
+import { addTestUser, useTestDatabase } from '@funmary/db/testing';
 import { describe, expect, it } from 'vitest';
 import { buildMcpServer } from './mcp-routes.ts';
-import { createTestApiDeps } from './testing.ts';
+import { connectTestMcpClient, createTestApiDeps } from './testing.ts';
 
 let database;
 useTestDatabase('funmary-mcp-write-', (db) => (database = db));
@@ -12,19 +10,14 @@ const NOW = new Date('2026-10-07T00:00:00Z');
 
 async function setup(scopes) {
 	const src = createTestApiDeps(database);
-	const userId = src.users.createUser(
-		{ googleSub: 'a', email: 'a@fun.ac.jp', name: null, role: 'user' },
-		NOW,
-	);
+	const userId = addTestUser(database, 'a', NOW);
 	const server = buildMcpServer(src, {
 		userId,
 		scopes,
 		tokenId: 5,
 		tokenName: '手元の Claude Desktop',
 	});
-	const client = new Client({ name: 'test', version: '1' });
-	const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
-	await Promise.all([client.connect(clientTransport), server.connect(serverTransport)]);
+	const client = await connectTestMcpClient(server);
 	const call = (name, args = {}) => client.callTool({ name, arguments: args });
 	return { src, userId, client, call };
 }

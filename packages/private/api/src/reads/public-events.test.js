@@ -1,7 +1,7 @@
-import { createAuthStore, createSourceHealthStore, createUserEventStore } from '@funmary/db';
+import { createSourceHealthStore, createUserEventStore } from '@funmary/db';
 import { describe, expect, it } from 'vitest';
 import { getDataStatus, listUserEventOccurrences } from './public-events.ts';
-import { useTestDatabase } from '@funmary/db/testing';
+import { addTestUser, useTestDatabase } from '@funmary/db/testing';
 
 let database;
 useTestDatabase('funmary-public-events-', (db) => (database = db));
@@ -22,15 +22,8 @@ const input = (overrides = {}) => ({
 });
 
 function setup() {
-	const auth = createAuthStore(database);
-	const alice = auth.createUser(
-		{ googleSub: 'a', email: 'a@fun.ac.jp', name: null, role: 'user' },
-		T0,
-	);
-	const bob = auth.createUser(
-		{ googleSub: 'b', email: 'b@fun.ac.jp', name: null, role: 'user' },
-		T0,
-	);
+	const alice = addTestUser(database, 'a', T0);
+	const bob = addTestUser(database, 'b', T0);
 	return {
 		userEvents: createUserEventStore(database),
 		alice: { id: alice, email: 'a@fun.ac.jp' },

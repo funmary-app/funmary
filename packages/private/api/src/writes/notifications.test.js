@@ -1,5 +1,5 @@
-import { createApiActivityStore, createAuthStore, createNotificationStore } from '@funmary/db';
-import { useTestDatabase } from '@funmary/db/testing';
+import { createApiActivityStore, createNotificationStore } from '@funmary/db';
+import { addTestUser, useTestDatabase } from '@funmary/db/testing';
 import { describe, expect, it } from 'vitest';
 import { markAllNotificationsRead, markNotificationRead } from './notifications.ts';
 
@@ -9,9 +9,7 @@ useTestDatabase('funmary-write-notifications-', (db) => (database = db));
 const NOW = new Date('2026-10-07T00:00:00Z');
 
 function setup() {
-	const auth = createAuthStore(database);
-	const user = (sub) =>
-		auth.createUser({ googleSub: sub, email: `${sub}@fun.ac.jp`, name: null, role: 'user' }, NOW);
+	const user = (sub) => addTestUser(database, sub, NOW);
 	const sources = {
 		notifications: createNotificationStore(database),
 		activity: createApiActivityStore(database),

@@ -1,9 +1,9 @@
 import { createHash } from 'node:crypto';
-import { createAccessTokenStore, createAuthStore, createOAuthStore } from '@funmary/db';
+import { createAccessTokenStore, createOAuthStore } from '@funmary/db';
 import { describe, expect, it } from 'vitest';
 import { buildRedirect, parseAuthorizeRequest } from './oauth-authorize.ts';
 import { createOAuthRoutes, isAllowedRedirectUri, verifyPkce } from './oauth-routes.ts';
-import { useTestDatabase } from '@funmary/db/testing';
+import { addTestUser, useTestDatabase } from '@funmary/db/testing';
 
 let database;
 useTestDatabase('funmary-oauth-routes-', (db) => (database = db));
@@ -16,11 +16,7 @@ const challengeOf = (verifier) => createHash('sha256').update(verifier).digest('
 function setup() {
 	const accessTokens = createAccessTokenStore(database);
 	const oauth = createOAuthStore(database, accessTokens);
-	const auth = createAuthStore(database);
-	const userId = auth.createUser(
-		{ googleSub: 'a', email: 'a@fun.ac.jp', name: null, role: 'user' },
-		new Date(),
-	);
+	const userId = addTestUser(database, 'a', new Date());
 	const app = createOAuthRoutes({ oauth, origin: ORIGIN });
 	return { app, oauth, accessTokens, userId };
 }

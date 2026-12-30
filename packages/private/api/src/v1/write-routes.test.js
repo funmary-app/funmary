@@ -1,7 +1,6 @@
-import { useTestDatabase } from '@funmary/db/testing';
+import { addTestUser, useTestDatabase } from '@funmary/db/testing';
 import { describe, expect, it } from 'vitest';
-import { createTestApiDeps } from '../testing.ts';
-import { createV1Routes } from './routes.ts';
+import { createTestApiDeps, createTestV1Client } from '../testing.ts';
 
 let database;
 useTestDatabase('funmary-v1-write-routes-', (db) => (database = db));
@@ -15,23 +14,8 @@ const BODY = {
 
 function setup() {
 	const src = createTestApiDeps(database);
-	const app = createV1Routes(src);
-	const user = (sub) =>
-		src.users.createUser(
-			{ googleSub: sub, email: `${sub}@fun.ac.jp`, name: null, role: 'user' },
-			NOW,
-		);
-	const tokenFor = (userId, scopes, name = '手元のスクリプト') =>
-		src.accessTokens.issue(userId, { name, scopes }, new Date(NOW.getTime() + 86_400_000), NOW);
-	const call = (token, method, path, body) =>
-		app.request(path, {
-			method,
-			headers: {
-				Authorization: `Bearer ${token}`,
-				...(body === undefined ? {} : { 'content-type': 'application/json' }),
-			},
-			...(body === undefined ? {} : { body: JSON.stringify(body) }),
-		});
+	const user = (sub) => addTestUser(database, sub, NOW);
+	const { tokenFor, call } = createTestV1Client(src, NOW);
 	return { src, user, tokenFor, call };
 }
 
