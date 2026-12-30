@@ -170,7 +170,7 @@
 		{#if selectedRoom && selectedFloor === floor.id}
 			<p class="hint">{selectedRoom} を太い枠で示しています。</p>
 		{:else if selectedRoom && selectedFloor}
-			{@const roomFloor = selectedFloor}
+			{const roomFloor = $derived(selectedFloor)}
 			<p class="hint">
 				{selectedRoom} は<button
 					type="button"
@@ -286,7 +286,7 @@
 
 	{#snippet roomName(room: string, onMap: string | null)}
 		{#if onMap}
-			{@const target = onMap}
+			{const target = $derived(onMap)}
 			<button
 				type="button"
 				class="link-button"

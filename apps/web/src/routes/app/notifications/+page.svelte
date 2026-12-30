@@ -70,7 +70,7 @@
 	<!-- eslint-enable svelte/no-navigation-without-resolve -->
 
 	<div class="toolbar">
-		<form method="POST" action="?/readAll" use:enhance>
+		<form method="POST" action="?/readAll" {@attach enhance()}>
 			<Button type="submit" variant="outlined" disabled={unread === 0}>
 				<Label>すべて既読にする</Label>
 			</Button>
@@ -83,7 +83,7 @@
 		<ul class="list">
 			{#each data.notifications as item (item.id)}
 				<li class={{ unread: !item.read }}>
-					<form method="POST" action="?/open" use:enhance>
+					<form method="POST" action="?/open" {@attach enhance()}>
 						<input type="hidden" name="id" value={item.id} />
 						<button type="submit" class="item">
 							<span class="title">

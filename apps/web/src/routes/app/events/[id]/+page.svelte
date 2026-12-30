@@ -56,7 +56,7 @@
 				にログインした人が、この予定を見て、自分の時間割に加えられます。リンクを作り直すと、前のリンクは使えなくなります。公開範囲を変えても、使えなくなります。
 			</p>
 			<TextField class="share-url" label="リンク" readonly value={data.shareUrl} selectOnFocus />
-			<form method="POST" action="?/rotate" use:enhance>
+			<form method="POST" action="?/rotate" {@attach enhance()}>
 				<Button type="submit" variant="outlined"><Label>リンクを作り直す</Label></Button>
 			</form>
 		</section>
@@ -70,7 +70,7 @@
 				Funmary
 				に登録されているかどうかにかかわらず、同じ案内を出します。自動では時間割に加わりません。
 			</p>
-			<form method="POST" action="?/grantAccess" use:enhance class="grant-form">
+			<form method="POST" action="?/grantAccess" {@attach enhance()} class="grant-form">
 				<TextField
 					class="grant-email"
 					label="メールアドレス"
@@ -87,7 +87,7 @@
 					{#each data.grantedEmails as email (email)}
 						<li>
 							<span>{email}</span>
-							<form method="POST" action="?/revokeAccess" use:enhance class="inline">
+							<form method="POST" action="?/revokeAccess" {@attach enhance()} class="inline">
 								<input type="hidden" name="email" value={email} />
 								<Button type="submit" variant="outlined">
 									<Label>外す<span class="visually-hidden">: {email}</span></Label>
@@ -106,8 +106,8 @@
 		<form
 			method="POST"
 			action="?/delete"
-			use:confirmSubmit={'この予定を消します。元に戻せません。よろしいですか?'}
-			use:enhance
+			{@attach confirmSubmit(() => 'この予定を消します。元に戻せません。よろしいですか?')}
+			{@attach enhance()}
 		>
 			<Button type="submit" variant="outlined"><Label>この予定を消す</Label></Button>
 		</form>

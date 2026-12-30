@@ -66,7 +66,7 @@
 		{:else if data.discordError}
 			<FormNotice error={data.discordError} />
 		{:else}
-			<form method="POST" action="?/issue" use:enhance class="entry">
+			<form method="POST" action="?/issue" {@attach enhance()} class="entry">
 				<div class="field">
 					<SelectField label="招待するチャンネル" name="channelId" required>
 						{#each data.channels as channel (channel.id)}
@@ -115,7 +115,7 @@
 
 	<section aria-labelledby="register-heading">
 		<h2 id="register-heading">自分で作った招待を登録する</h2>
-		<form method="POST" action="?/register" use:enhance class="entry">
+		<form method="POST" action="?/register" {@attach enhance()} class="entry">
 			<div class="field">
 				<TextField
 					label="招待の URL"
@@ -148,14 +148,14 @@
 					<li>
 						{@render details(invite)}
 						<div class="row-actions">
-							<form method="POST" action="?/setPublic" use:enhance>
+							<form method="POST" action="?/setPublic" {@attach enhance()}>
 								<input type="hidden" name="id" value={invite.id} />
 								<input type="hidden" name="public" value={String(!invite.public)} />
 								<Button type="submit" variant="outlined">
 									<Label>{invite.public ? '非公開にする' : '公開する'}</Label>
 								</Button>
 							</form>
-							<form method="POST" action="?/revoke" use:enhance>
+							<form method="POST" action="?/revoke" {@attach enhance()}>
 								<input type="hidden" name="id" value={invite.id} />
 								<Button type="submit" variant="outlined"><Label>取り消す</Label></Button>
 							</form>

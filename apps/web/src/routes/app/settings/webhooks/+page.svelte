@@ -85,9 +85,11 @@
 					<form
 						method="POST"
 						action="?/update"
-						use:enhance={() =>
-							({ update }) =>
-								update({ reset: false })}
+						{@attach enhance(
+							() =>
+								({ update }) =>
+									update({ reset: false }),
+						)}
 						class="stack"
 					>
 						<input type="hidden" name="id" value={webhook.id} />
@@ -112,7 +114,7 @@
 						<Button type="submit" variant="outlined"><Label>保存する</Label></Button>
 					</form>
 					<div class="actions">
-						<form method="POST" action="?/test" use:enhance>
+						<form method="POST" action="?/test" {@attach enhance()}>
 							<input type="hidden" name="id" value={webhook.id} />
 							<Button type="submit" variant="outlined" disabled={!webhook.enabled}>
 								<Label>テスト通知を送る</Label>
@@ -122,14 +124,16 @@
 							<form
 								method="POST"
 								action="?/regenerateKey"
-								use:enhance
-								use:confirmSubmit={'署名の鍵を作り直します。古い鍵は使えなくなります。よろしいですか?'}
+								{@attach enhance()}
+								{@attach confirmSubmit(
+									() => '署名の鍵を作り直します。古い鍵は使えなくなります。よろしいですか?',
+								)}
 							>
 								<input type="hidden" name="id" value={webhook.id} />
 								<Button type="submit" variant="outlined"><Label>署名の鍵を作り直す</Label></Button>
 							</form>
 						{/if}
-						<form method="POST" action="?/toggle" use:enhance>
+						<form method="POST" action="?/toggle" {@attach enhance()}>
 							<input type="hidden" name="id" value={webhook.id} />
 							<Button type="submit" variant="outlined">
 								<Label>{webhook.enabled ? '無効にする' : '有効に戻す'}</Label>
@@ -138,8 +142,8 @@
 						<form
 							method="POST"
 							action="?/remove"
-							use:confirmSubmit={'この Webhook を削除します。よろしいですか?'}
-							use:enhance
+							{@attach confirmSubmit(() => 'この Webhook を削除します。よろしいですか?')}
+							{@attach enhance()}
 						>
 							<input type="hidden" name="id" value={webhook.id} />
 							<Button type="submit" variant="outlined"><Label>削除する</Label></Button>
@@ -186,14 +190,13 @@
 				id="add-form"
 				method="POST"
 				action="?/add"
-				use:enhance={() =>
-					async ({ result, update }) => {
-						await update({ reset: false });
-						if (result.type === 'success') {
-							newUrl = '';
-							newLabel = '';
-						}
-					}}
+				{@attach enhance(() => async ({ result, update }) => {
+					await update({ reset: false });
+					if (result.type === 'success') {
+						newUrl = '';
+						newLabel = '';
+					}
+				})}
 				class="stack"
 			>
 				<input type="hidden" name="kind" value={newKind} />

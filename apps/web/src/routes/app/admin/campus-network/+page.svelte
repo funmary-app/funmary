@@ -60,7 +60,7 @@
 				学内の範囲に入っていません。
 			{/if}
 		</p>
-		<form method="POST" action="?/registerCurrent" use:enhance class="entry">
+		<form method="POST" action="?/registerCurrent" {@attach enhance()} class="entry">
 			<div class="row-actions">
 				<Button type="submit" name="bits" value="32" variant="unelevated" disabled={!canRegister}>
 					<Label>このアドレスだけを登録する</Label>
@@ -79,7 +79,7 @@
 
 	<section aria-labelledby="register-heading">
 		<h2 id="register-heading">範囲を入力して登録する</h2>
-		<form method="POST" action="?/register" use:enhance class="entry">
+		<form method="POST" action="?/register" {@attach enhance()} class="entry">
 			<div class="field">
 				<TextField
 					label="アドレスか範囲"
@@ -131,7 +131,7 @@
 								{entry.createdAt} に登録。{#if entry.label}{entry.label}{/if}
 							</p>
 						</div>
-						<form method="POST" action="?/remove" use:enhance>
+						<form method="POST" action="?/remove" {@attach enhance()}>
 							<input type="hidden" name="id" value={entry.id} />
 							<Button type="submit" variant="outlined"><Label>消す</Label></Button>
 						</form>

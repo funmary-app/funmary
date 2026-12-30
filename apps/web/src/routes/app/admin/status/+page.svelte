@@ -118,13 +118,13 @@
 					<form
 						method="POST"
 						action="?/runJob"
-						use:enhance={() => {
+						{@attach enhance(() => {
 							runningJob = job.name;
 							return async ({ update }) => {
 								await update();
 								runningJob = null;
 							};
-						}}
+						})}
 					>
 						<input type="hidden" name="job" value={job.name} />
 						<span>{job.label}</span>

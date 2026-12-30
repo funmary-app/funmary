@@ -73,11 +73,10 @@
 		<form
 			method="POST"
 			action="?/saveRegistration"
-			use:enhance={() =>
-				async ({ result, update }) => {
-					await update({ reset: false });
-					if (result.type === 'success') editedRegistration = undefined;
-				}}
+			{@attach enhance(() => async ({ result, update }) => {
+				await update({ reset: false });
+				if (result.type === 'success') editedRegistration = undefined;
+			})}
 			class="entry"
 		>
 			<fieldset>
@@ -120,11 +119,10 @@
 		<form
 			method="POST"
 			action="?/saveSettings"
-			use:enhance={() =>
-				async ({ result, update }) => {
-					await update({ reset: false });
-					if (result.type === 'success') edited = {};
-				}}
+			{@attach enhance(() => async ({ result, update }) => {
+				await update({ reset: false });
+				if (result.type === 'success') edited = {};
+			})}
 			class="entry"
 		>
 			<fieldset>
@@ -201,7 +199,7 @@
 						<span class="email">
 							{user.email}{#if user.suspended}<span class="muted"> (停止中)</span>{/if}
 						</span>
-						<form method="POST" action="?/setPermission" use:enhance>
+						<form method="POST" action="?/setPermission" {@attach enhance()}>
 							<input type="hidden" name="userId" value={user.id} />
 							<input type="hidden" name="granted" value={String(!user.canInvite)} />
 							<Button type="submit" variant={user.canInvite ? 'outlined' : 'unelevated'}>

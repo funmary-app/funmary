@@ -39,7 +39,7 @@
 	<FormNotice error={form?.error ?? null} message={form?.message ?? null} />
 
 	<h2>足す</h2>
-	<form method="POST" action="?/add" use:enhance class="add">
+	<form method="POST" action="?/add" {@attach enhance()} class="add">
 		<TextField
 			label="Google アカウントのメールアドレス (1 人 {data.limit} 個まで)"
 			name="email"
@@ -72,8 +72,11 @@
 							<form
 								method="POST"
 								action="?/copy"
-								use:confirmSubmit={'テストアカウントの履修科目と予定を、あなたのもので置き換えます。よろしいですか?'}
-								use:enhance
+								{@attach confirmSubmit(
+									() =>
+										'テストアカウントの履修科目と予定を、あなたのもので置き換えます。よろしいですか?',
+								)}
+								{@attach enhance()}
 							>
 								<input type="hidden" name="id" value={account.id} />
 								<Button type="submit" variant="outlined"><Label>自分のデータを写す</Label></Button>
@@ -82,8 +85,10 @@
 						<form
 							method="POST"
 							action="?/remove"
-							use:confirmSubmit={'このテストアカウントと、そのデータを消します。よろしいですか?'}
-							use:enhance
+							{@attach confirmSubmit(
+								() => 'このテストアカウントと、そのデータを消します。よろしいですか?',
+							)}
+							{@attach enhance()}
 						>
 							<input type="hidden" name="id" value={account.id} />
 							<Button type="submit" variant="outlined"><Label>消す</Label></Button>

@@ -164,8 +164,8 @@
 {/snippet}
 
 {#snippet label(area: MapArea)}
-	{@const size = fontSize(area)}
-	{@const box = area.labelBox ?? area}
+	{const size = $derived(fontSize(area))}
+	{const box = $derived(area.labelBox ?? area)}
 	<text
 		class="label"
 		x={box.x + box.w / 2}
@@ -210,7 +210,7 @@
 				{/each}
 				{#each floor.areas as area, index (index)}
 					{#if area.kind === 'classroom' && area.room}
-						{@const room = area.room}
+						{const room = $derived(area.room)}
 						<g
 							role="button"
 							tabindex="0"

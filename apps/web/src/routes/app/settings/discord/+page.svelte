@@ -87,8 +87,8 @@
 		<form
 			method="POST"
 			action="?/unlink"
-			use:enhance
-			use:confirmSubmit={'Discord との連携を解除します。よろしいですか?'}
+			{@attach enhance()}
+			{@attach confirmSubmit(() => 'Discord との連携を解除します。よろしいですか?')}
 		>
 			<Button type="submit" variant="outlined"><Label>連携を解除する</Label></Button>
 		</form>
@@ -101,7 +101,7 @@
 				</p>
 			{/if}
 			<div class="thread-actions">
-				<form method="POST" action="?/archiveThread" use:enhance>
+				<form method="POST" action="?/archiveThread" {@attach enhance()}>
 					<Button type="submit" variant="outlined" disabled={!data.linked.hasThread}>
 						<Label>アーカイブする</Label>
 					</Button>
@@ -109,18 +109,22 @@
 				<form
 					method="POST"
 					action="?/recreateThread"
-					use:enhance
-					use:confirmSubmit={data.linked.hasThread
-						? 'いまのスレッドを削除して、新しいスレッドを作ります。よろしいですか?'
-						: '新しいスレッドを作ります。よろしいですか?'}
+					{@attach enhance()}
+					{@attach confirmSubmit(() =>
+						data.linked?.hasThread
+							? 'いまのスレッドを削除して、新しいスレッドを作ります。よろしいですか?'
+							: '新しいスレッドを作ります。よろしいですか?',
+					)}
 				>
 					<Button type="submit" variant="outlined"><Label>作り直す</Label></Button>
 				</form>
 				<form
 					method="POST"
 					action="?/deleteThread"
-					use:enhance
-					use:confirmSubmit={'スレッドを完全に削除します。元には戻せません。よろしいですか?'}
+					{@attach enhance()}
+					{@attach confirmSubmit(
+						() => 'スレッドを完全に削除します。元には戻せません。よろしいですか?',
+					)}
 				>
 					<Button type="submit" variant="outlined" disabled={!data.linked.hasThread}>
 						<Label>削除する</Label>
@@ -137,7 +141,7 @@
 				</p>
 
 				<h3>まとめて適用する</h3>
-				<form method="POST" action="?/routingAll" use:enhance class="link-form">
+				<form method="POST" action="?/routingAll" {@attach enhance()} class="link-form">
 					<fieldset>
 						<legend>送り先</legend>
 						<RadioField name="destination" value="thread" bind:group={bulkDestination}>
@@ -156,9 +160,11 @@
 				<form
 					method="POST"
 					action="?/routing"
-					use:enhance={() =>
-						({ update }) =>
-							update({ reset: false })}
+					{@attach enhance(
+						() =>
+							({ update }) =>
+								update({ reset: false }),
+					)}
 					class="link-form"
 				>
 					{#each data.routing as row (row.kind)}
@@ -190,9 +196,11 @@
 				<form
 					method="POST"
 					action="?/kinds"
-					use:enhance={() =>
-						({ update }) =>
-							update({ reset: false })}
+					{@attach enhance(
+						() =>
+							({ update }) =>
+								update({ reset: false }),
+					)}
 					class="link-form"
 				>
 					<fieldset>
@@ -223,9 +231,11 @@
 				<form
 					method="POST"
 					action="?/digest"
-					use:enhance={() =>
-						({ update }) =>
-							update({ reset: false })}
+					{@attach enhance(
+						() =>
+							({ update }) =>
+								update({ reset: false }),
+					)}
 					class="link-form"
 				>
 					<CheckboxField name="enabled" checked={data.digest.enabled}>
@@ -283,7 +293,7 @@
 			のサポートサーバーの非公開スレッドか、DM
 			で受け取れるようにします。連携したあとに、通知の種類ごとの送り先も選べます。
 		</p>
-		<form method="POST" action="?/link" use:enhance class="link-form">
+		<form method="POST" action="?/link" {@attach enhance()} class="link-form">
 			<fieldset>
 				<legend>はじめの送り先</legend>
 				<RadioField name="destination" value="thread" bind:group={initialDestination}>

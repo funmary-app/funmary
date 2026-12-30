@@ -125,7 +125,7 @@
 						{formatSlot(slot)}、{#if slot.room}<RoomLinks
 								room={slot.room}
 							/>{:else}教室は未登録{/if}
-						<form method="POST" action="?/removePersonalSlot" use:enhance class="inline">
+						<form method="POST" action="?/removePersonalSlot" {@attach enhance()} class="inline">
 							<input type="hidden" name="weekday" value={slot.weekday} />
 							<input type="hidden" name="period" value={slot.period} />
 							<Button type="submit" variant="outlined">
@@ -140,7 +140,7 @@
 
 	<details>
 		<summary>略称を編集する</summary>
-		<form method="POST" action="?/saveAbbreviation" use:enhance class="edit">
+		<form method="POST" action="?/saveAbbreviation" {@attach enhance()} class="edit">
 			<TextField
 				label="略称名"
 				name="abbreviation"
@@ -159,7 +159,7 @@
 	{#if data.slotSharingMode !== 'closed'}
 		<details>
 			<summary>曜日と時限を足す</summary>
-			<form method="POST" action="?/addSlot" use:enhance class="edit">
+			<form method="POST" action="?/addSlot" {@attach enhance()} class="edit">
 				<SlotFields />
 				<Button type="submit" variant="unelevated"><Label>登録する</Label></Button>
 			</form>
@@ -175,7 +175,7 @@
 
 	<details>
 		<summary>自分だけに使う曜日と時限を足す</summary>
-		<form method="POST" action="?/addPersonalSlot" use:enhance class="edit">
+		<form method="POST" action="?/addPersonalSlot" {@attach enhance()} class="edit">
 			<SlotFields />
 			<Button type="submit" variant="unelevated"><Label>登録する</Label></Button>
 		</form>
@@ -204,7 +204,7 @@
 		<section aria-labelledby="edit-heading">
 			<h2 id="edit-heading">この授業を直す</h2>
 			<p class="note">足した人と管理者だけが直したり消したりできます。</p>
-			<form method="POST" action="?/updateSubject" use:enhance class="edit">
+			<form method="POST" action="?/updateSubject" {@attach enhance()} class="edit">
 				<TextField
 					label="授業の名前"
 					name="name"
@@ -225,7 +225,7 @@
 				/>
 				<Button type="submit" variant="unelevated"><Label>直す</Label></Button>
 			</form>
-			<form method="POST" action="?/setVisibility" use:enhance class="edit visibility">
+			<form method="POST" action="?/setVisibility" {@attach enhance()} class="edit visibility">
 				<fieldset>
 					<legend>公開範囲</legend>
 					{#each Object.entries(VISIBILITY_LABELS) as [value, label] (value)}
@@ -244,7 +244,7 @@
 						Funmary
 						に登録されているかどうかにかかわらず、同じ案内を出します。自動では時間割に加わりません。
 					</p>
-					<form method="POST" action="?/grantAccess" use:enhance class="grant-form">
+					<form method="POST" action="?/grantAccess" {@attach enhance()} class="grant-form">
 						<TextField
 							class="grant-email"
 							label="メールアドレス"
@@ -261,7 +261,7 @@
 							{#each data.grantedEmails as email (email)}
 								<li>
 									<span>{email}</span>
-									<form method="POST" action="?/revokeAccess" use:enhance class="inline">
+									<form method="POST" action="?/revokeAccess" {@attach enhance()} class="inline">
 										<input type="hidden" name="email" value={email} />
 										<Button type="submit" variant="outlined">
 											<Label>外す<span class="visually-hidden">: {email}</span></Label>
@@ -275,7 +275,7 @@
 			{/if}
 			<details>
 				<summary>この授業を消す</summary>
-				<form method="POST" action="?/deleteSubject" use:enhance class="edit">
+				<form method="POST" action="?/deleteSubject" {@attach enhance()} class="edit">
 					<CheckboxField name="confirm" required>
 						ほかの利用者の履修登録と、曜日と時限も消え、元に戻せないことを確かめました
 					</CheckboxField>

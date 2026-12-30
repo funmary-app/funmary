@@ -33,9 +33,11 @@
 	<form
 		method="POST"
 		action="?/save"
-		use:enhance={() =>
-			({ update }) =>
-				update({ reset: false })}
+		{@attach enhance(
+			() =>
+				({ update }) =>
+					update({ reset: false }),
+		)}
 	>
 		<TextField
 			class="limit"

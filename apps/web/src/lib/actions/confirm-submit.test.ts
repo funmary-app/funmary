@@ -59,11 +59,11 @@ function createFakeForm() {
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 describe('confirmSubmit', () => {
-	it('送信を止めて、確認のダイアログに文言を出す。先に登録された use:enhance のリスナーも呼ばない', () => {
+	it('送信を止めて、確認のダイアログに文言を出す。先に登録された enhance のリスナーも呼ばない', () => {
 		const form = createFakeForm();
 		const enhanceListener = vi.fn();
 		form.addEventListener('submit', enhanceListener);
-		confirmSubmit(form as unknown as HTMLFormElement, '消しますか?');
+		confirmSubmit(() => '消しますか?')(form as unknown as HTMLFormElement);
 
 		const event = form.fireSubmit();
 
@@ -78,7 +78,7 @@ describe('confirmSubmit', () => {
 		const form = createFakeForm();
 		const enhanceListener = vi.fn();
 		form.addEventListener('submit', enhanceListener);
-		confirmSubmit(form as unknown as HTMLFormElement, '消しますか?');
+		confirmSubmit(() => '消しますか?')(form as unknown as HTMLFormElement);
 		const button = { name: 'action', value: 'remove' };
 
 		form.fireSubmit(button);
@@ -94,7 +94,7 @@ describe('confirmSubmit', () => {
 
 	it('「やめる」を押すと、送らない', async () => {
 		const form = createFakeForm();
-		confirmSubmit(form as unknown as HTMLFormElement, '消しますか?');
+		confirmSubmit(() => '消しますか?')(form as unknown as HTMLFormElement);
 
 		form.fireSubmit();
 		answerConfirm(false);
@@ -103,22 +103,23 @@ describe('confirmSubmit', () => {
 		expect(form.requestSubmit).not.toHaveBeenCalled();
 	});
 
-	it('update で、確認の文言を変えられる', () => {
+	it('付けたあとに文言が変わったら、送るときの文言を出す', () => {
 		const form = createFakeForm();
-		const action = confirmSubmit(form as unknown as HTMLFormElement, '最初の文言');
+		let message = '最初の文言';
+		confirmSubmit(() => message)(form as unknown as HTMLFormElement);
 
-		action?.update?.('直した文言');
+		message = '直した文言';
 		form.fireSubmit();
 
 		expect(confirmDialog.message).toBe('直した文言');
 		answerConfirm(false);
 	});
 
-	it('destroy で、リスナーを外す', () => {
+	it('後始末の関数で、リスナーを外す', () => {
 		const form = createFakeForm();
-		const action = confirmSubmit(form as unknown as HTMLFormElement, '消しますか?');
+		const detach = confirmSubmit(() => '消しますか?')(form as unknown as HTMLFormElement);
 
-		action?.destroy?.();
+		detach();
 		const event = form.fireSubmit();
 
 		expect(event.preventDefault).not.toHaveBeenCalled();

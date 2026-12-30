@@ -25,8 +25,8 @@
 				<form
 					method="POST"
 					action="?/revoke"
-					use:confirmSubmit={'この招待コードを取り消します。よろしいですか?'}
-					use:enhance
+					{@attach confirmSubmit(() => 'この招待コードを取り消します。よろしいですか?')}
+					{@attach enhance()}
 				>
 					<input type="hidden" name="id" value={code.id} />
 					<Button type="submit" variant="outlined">

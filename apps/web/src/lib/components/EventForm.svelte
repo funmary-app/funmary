@@ -51,7 +51,7 @@
 	const UNITS = { daily: '日', weekly: '週', monthly: 'か月', yearly: '年', none: '' } as const;
 </script>
 
-<form method="POST" {action} use:enhance class="event-form">
+<form method="POST" {action} {@attach enhance()} class="event-form">
 	<FormNotice {error} />
 
 	<TextField label="予定の名前" name="title" required maxlength={100} value={values.title} />

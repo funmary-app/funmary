@@ -45,7 +45,7 @@
 				</p>
 				<details>
 					<summary>置き換える</summary>
-					<form method="POST" action="?/replace" use:enhance class="replace">
+					<form method="POST" action="?/replace" {@attach enhance()} class="replace">
 						<input type="hidden" name="kind" value={kind} />
 						<input type="hidden" name="name" value={item.name} />
 						<TextField
@@ -60,14 +60,14 @@
 				</details>
 				<div class="actions">
 					{#if !item.managed}
-						<form method="POST" action="?/useBot" use:enhance>
+						<form method="POST" action="?/useBot" {@attach enhance()}>
 							<input type="hidden" name="kind" value={kind} />
 							<input type="hidden" name="name" value={item.name} />
 							<Button type="submit" variant="outlined"><Label>Bot に任せる</Label></Button>
 						</form>
 					{/if}
 					{#if kind === 'channel' && item.id && data.view.botConfigured}
-						<form method="POST" action="?/test" use:enhance>
+						<form method="POST" action="?/test" {@attach enhance()}>
 							<input type="hidden" name="name" value={item.name} />
 							<Button type="submit" variant="outlined"><Label>テスト送信</Label></Button>
 						</form>
@@ -106,7 +106,7 @@
 			Bot には「管理者」の権限を与えることを勧めます (今後の更新で Bot
 			にさせることが増えても、手直しが要りません)。最低限必要なのは、チャンネルの管理、ロールの管理、チャンネルを見る、メッセージを送信です。
 		</p>
-		<form method="POST" action="?/ensure" use:enhance>
+		<form method="POST" action="?/ensure" {@attach enhance()}>
 			<Button type="submit" variant="unelevated"><Label>チャンネルとロールを整える</Label></Button>
 		</form>
 	{/if}
@@ -125,7 +125,7 @@
 					? ''
 					: ' (この環境では動かしていません)'}
 			</p>
-			<form method="POST" action="?/presence" use:enhance>
+			<form method="POST" action="?/presence" {@attach enhance()}>
 				<input type="hidden" name="enabled" value={String(!data.view.presence.enabled)} />
 				<Button type="submit" variant="outlined">
 					<Label>
@@ -151,7 +151,7 @@
 				</p>
 			{:else}
 				<p class="meta">いまの状態: {data.link.enabled ? '有効' : '無効'}</p>
-				<form method="POST" action="?/linking" use:enhance>
+				<form method="POST" action="?/linking" {@attach enhance()}>
 					<input type="hidden" name="enabled" value={String(!data.link.enabled)} />
 					<Button type="submit" variant="outlined">
 						<Label>{data.link.enabled ? '連携を無効にする' : '連携を有効にする'}</Label>
@@ -163,7 +163,7 @@
 					OAuth2 の連携でサーバーに参加したときに、Discord
 					のロールを付けられます。登録済みの招待リンクの「参加した人に付けるロール」とは別の設定です。
 				</p>
-				<form method="POST" action="?/joinRole" use:enhance class="join-role">
+				<form method="POST" action="?/joinRole" {@attach enhance()} class="join-role">
 					<fieldset>
 						<legend>付け方</legend>
 						<RadioField name="mode" value="none" bind:group={joinRoleMode}>付けない</RadioField>
@@ -231,7 +231,7 @@
 				ID は、Discord の設定で「開発者モード」を入れて、ユーザーを右クリックし、「ユーザー ID
 				をコピー」で得られます。
 			</p>
-			<form method="POST" action="?/role" use:enhance class="grant">
+			<form method="POST" action="?/role" {@attach enhance()} class="grant">
 				<TextField
 					label="Discord のユーザーの ID"
 					name="userId"

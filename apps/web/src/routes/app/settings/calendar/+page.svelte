@@ -58,7 +58,7 @@
 	<FormNotice message={form?.message} />
 
 	{#if form?.issued}
-		{@const issued = form.issued}
+		{const issued = $derived(form.issued)}
 		<section class="issued" aria-labelledby="issued-heading">
 			<h2 id="issued-heading">購読 URL を発行しました</h2>
 			<p>
@@ -122,17 +122,19 @@
 				<form
 					method="POST"
 					action="?/issue"
-					use:enhance={() => {
+					{@attach enhance(() => {
 						copyState.reset();
-					}}
+					})}
 				>
 					<Button type="submit" variant="unelevated"><Label>再発行する</Label></Button>
 				</form>
 				<form
 					method="POST"
 					action="?/revoke"
-					use:confirmSubmit={'カレンダーアプリで予定が更新されなくなります。購読 URL を無効にしますか？'}
-					use:enhance
+					{@attach confirmSubmit(
+						() => 'カレンダーアプリで予定が更新されなくなります。購読 URL を無効にしますか？',
+					)}
+					{@attach enhance()}
 				>
 					<Button type="submit" variant="outlined"><Label>無効にする</Label></Button>
 				</form>
@@ -145,9 +147,9 @@
 			<form
 				method="POST"
 				action="?/issue"
-				use:enhance={() => {
+				{@attach enhance(() => {
 					copyState.reset();
-				}}
+				})}
 			>
 				<Button type="submit" variant="unelevated"><Label>購読 URL を発行する</Label></Button>
 			</form>

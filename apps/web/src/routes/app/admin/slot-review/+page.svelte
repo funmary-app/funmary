@@ -49,7 +49,7 @@
 		<h2 id="mode-heading">だれが共有の枠を登録できるか</h2>
 		<p class="muted">個人用 (自分だけに使う曜日と時限) は、この設定に関わらずだれでも使えます。</p>
 		{#if data.canChangeMode}
-			<form method="POST" action="?/saveMode" use:enhance class="mode-form">
+			<form method="POST" action="?/saveMode" {@attach enhance()} class="mode-form">
 				{#each data.modes as mode (mode.id)}
 					<RadioField name="mode" value={mode.id} group={data.mode}>{mode.label}</RadioField>
 				{/each}
@@ -83,15 +83,15 @@
 							提出: {submission.submittedByEmail ?? '(退会済み)'}、{submission.submittedAt}
 						</p>
 						<div class="actions">
-							<form method="POST" action="?/approve" use:enhance>
+							<form method="POST" action="?/approve" {@attach enhance()}>
 								<input type="hidden" name="id" value={submission.id} />
 								<Button type="submit" variant="unelevated"><Label>承認する</Label></Button>
 							</form>
 							<form
 								method="POST"
 								action="?/reject"
-								use:confirmSubmit={'この提出を却下します。よろしいですか?'}
-								use:enhance
+								{@attach confirmSubmit(() => 'この提出を却下します。よろしいですか?')}
+								{@attach enhance()}
 							>
 								<input type="hidden" name="id" value={submission.id} />
 								<Button type="submit" variant="outlined"><Label>却下する</Label></Button>

@@ -138,7 +138,7 @@
 					<div role="row" class="week">
 						{#each week as day, i (day?.date ?? `${w}-${i}`)}
 							{#if day}
-								{@const m = dayMarks(day.date, input)}
+								{const m = $derived(dayMarks(day.date, input))}
 								<span role="gridcell">
 									<button
 										type="button"
@@ -187,8 +187,8 @@
 			<form
 				method="POST"
 				action="?/deleteSubstituteDay"
-				use:confirmSubmit={'振替授業日をやめます。よろしいですか?'}
-				use:enhance={closeOnSuccess}
+				{@attach confirmSubmit(() => '振替授業日をやめます。よろしいですか?')}
+				{@attach enhance(closeOnSuccess)}
 				class="row"
 			>
 				<span>{WEEKDAY_NAMES[marks.substitute % 7]}曜の授業を行う日です。</span>
@@ -196,7 +196,12 @@
 				<Button type="submit" variant="outlined"><Label>振替授業日をやめる</Label></Button>
 			</form>
 		{:else}
-			<form method="POST" action="?/saveSubstituteDay" use:enhance={closeOnSuccess} class="row">
+			<form
+				method="POST"
+				action="?/saveSubstituteDay"
+				{@attach enhance(closeOnSuccess)}
+				class="row"
+			>
 				<input type="hidden" name="date" value={selected} />
 				<SelectField label="行う授業の曜日" name="weekday" value={String(defaultSubstitute)}>
 					{#each WEEKDAY_LABELS as day (day.weekday)}
@@ -212,8 +217,8 @@
 			<form
 				method="POST"
 				action="?/deleteNoClassDay"
-				use:confirmSubmit={'休講日をやめます。よろしいですか?'}
-				use:enhance={closeOnSuccess}
+				{@attach confirmSubmit(() => '休講日をやめます。よろしいですか?')}
+				{@attach enhance(closeOnSuccess)}
 				class="row"
 			>
 				<span>全学の休講日です{marks.noClass.label ? ` (${marks.noClass.label})` : ''}。</span>
@@ -221,7 +226,7 @@
 				<Button type="submit" variant="outlined"><Label>休講日をやめる</Label></Button>
 			</form>
 		{:else}
-			<form method="POST" action="?/saveNoClassDay" use:enhance={closeOnSuccess} class="row">
+			<form method="POST" action="?/saveNoClassDay" {@attach enhance(closeOnSuccess)} class="row">
 				<input type="hidden" name="date" value={selected} />
 				<TextField label="行事名 (任意)" name="label" maxlength={100} />
 				<Button type="submit" variant="unelevated"><Label>全学の休講日にする</Label></Button>
@@ -229,7 +234,7 @@
 		{/if}
 
 		<h4>学期の期間</h4>
-		<form method="POST" action="?/setTermEdge" use:enhance={closeOnSuccess} class="row">
+		<form method="POST" action="?/setTermEdge" {@attach enhance(closeOnSuccess)} class="row">
 			<input type="hidden" name="date" value={selected} />
 			<SelectField label="学期" name="term" bind:value={termChoice}>
 				{#each TERM_CHOICES as term (term)}

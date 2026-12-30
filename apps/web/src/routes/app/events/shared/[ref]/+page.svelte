@@ -62,11 +62,11 @@
 		</Button>
 	{:else if data.subscribed}
 		<p>自分の時間割に加えています。持ち主が直すと、ここにも反映されます。</p>
-		<form method="POST" action="?/unsubscribe" use:enhance>
+		<form method="POST" action="?/unsubscribe" {@attach enhance()}>
 			<Button type="submit" variant="outlined"><Label>自分の時間割から外す</Label></Button>
 		</form>
 	{:else}
-		<form method="POST" action="?/subscribe" use:enhance>
+		<form method="POST" action="?/subscribe" {@attach enhance()}>
 			<Button type="submit" variant="unelevated"><Label>自分の時間割に加える</Label></Button>
 		</form>
 	{/if}

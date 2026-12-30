@@ -53,7 +53,7 @@
 	<FormNotice error={form?.error} message={form?.message} />
 
 	{#if form?.issued}
-		{@const issued = form.issued}
+		{const issued = $derived(form.issued)}
 		<section class="issued" aria-labelledby="issued-heading">
 			<h2 id="issued-heading">招待コードを発行しました</h2>
 			<p>この画面を離れると、もう出せません。登録の URL を、渡したい人に送ってください。</p>
@@ -92,9 +92,9 @@
 			<form
 				method="POST"
 				action="?/issue"
-				use:enhance={() => {
+				{@attach enhance(() => {
 					copyState.reset();
-				}}
+				})}
 				class="entry"
 			>
 				{#if data.issuance.kind === 'admin'}
