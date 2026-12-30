@@ -1,6 +1,7 @@
 // eslint-plugin-svelte より先に読み込む
 import './eslint.svelte-ts-sys-hook.js';
 import js from '@eslint/js';
+import layia from '@layia/eslint-plugin';
 import { defineConfig } from 'eslint/config';
 import prettier from 'eslint-config-prettier';
 import hono from 'eslint-plugin-hono';
@@ -25,12 +26,16 @@ export default defineConfig(
 			'.private/',
 		],
 	},
-	js.configs.recommended,
-	ts.configs.recommendedTypeChecked,
-	svelte.configs.recommended,
-	prettier,
-	svelte.configs.prettier,
 	{
+		// JavaScript のルールは、学内マップのデータには使えない
+		ignores: ['**/*.layia'],
+		extends: [
+			js.configs.recommended,
+			ts.configs.recommendedTypeChecked,
+			svelte.configs.recommended,
+			prettier,
+			svelte.configs.prettier,
+		],
 		languageOptions: {
 			globals: { ...globals.browser, ...globals.node },
 			parserOptions: { projectService: true, extraFileExtensions: ['.svelte'] },
@@ -50,6 +55,7 @@ export default defineConfig(
 			'hono/route-grouping': 'error',
 		},
 	},
+	layia.configs.recommended,
 	{
 		// 設定ファイルなどの .js は型の検査の対象外にする
 		files: ['**/*.js'],

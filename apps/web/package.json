@@ -48,10 +48,12 @@
 	},
 	"devDependencies": {
 		"@iconify-json/material-symbols": "^1.2.103",
+		"@layia/vite-plugin": "catalog:",
 		"@playwright/test": "catalog:",
 		"@sveltejs/adapter-node": "catalog:",
 		"@sveltejs/kit": "catalog:",
 		"@sveltejs/vite-plugin-svelte": "catalog:",
+		"layia": "catalog:",
 		"sass": "^1.109.0",
 		"svelte": "catalog:",
 		"svelte-check": "catalog:",

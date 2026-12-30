@@ -85,6 +85,20 @@
       "computedHash": "077889e9782761360c17acbc2522af320d0dd0f928b09cd90884fa304f443a34",
       "commit": "d41d9860b0094dcb68030657da63461212835aaa"
     },
+    "layia": {
+      "source": "funmary-app/layia",
+      "sourceType": "github",
+      "skillPath": "packages/skills/layia/SKILL.md",
+      "computedHash": "8074eb6725e701958aafad46a77af09cda48dd449a2b3bf3fab889aec0c88439",
+      "commit": "287f443dd29846d67bb00f85449aab3fad9c6f82"
+    },
+    "layia-tools": {
+      "source": "funmary-app/layia",
+      "sourceType": "github",
+      "skillPath": "packages/skills/layia-tools/SKILL.md",
+      "computedHash": "cfa43e59ea3d00d9e658d43a0e6725fc181d1f0722241045c49601f680eb45cb",
+      "commit": "287f443dd29846d67bb00f85449aab3fad9c6f82"
+    },
     "maketest": {
       "source": "otnc/skills_maketest",
       "commit": "60d6435409b3406ed7157376d6071d46a8c390a6",

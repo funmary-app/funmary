@@ -2,7 +2,7 @@
 	"useTabs": true,
 	"singleQuote": true,
 	"printWidth": 100,
-	"plugins": ["prettier-plugin-svelte"],
+	"plugins": ["prettier-plugin-svelte", "@layia/prettier-plugin"],
 	"overrides": [
 		{ "files": "*.svelte", "options": { "parser": "svelte" } },
 		{ "files": ["*.md", "*.yml", "*.yaml"], "options": { "useTabs": false } }

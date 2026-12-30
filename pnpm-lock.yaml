@@ -192,6 +192,15 @@ catalogs:
     '@eslint/js':
       specifier: ^10.0.1
       version: 10.0.1
+    '@layia/eslint-plugin':
+      specifier: ^1.0.0
+      version: 1.0.0
+    '@layia/prettier-plugin':
+      specifier: ^1.0.0
+      version: 1.0.0
+    '@layia/vite-plugin':
+      specifier: ^1.0.0
+      version: 1.0.0
     '@playwright/test':
       specifier: ^1.66.1
       version: 1.66.1
@@ -231,6 +240,9 @@ catalogs:
     ical.js:
       specifier: ^2.2.1
       version: 2.2.1
+    layia:
+      specifier: ^1.0.0
+      version: 1.0.0
     lint-staged:
       specifier: ^17.7.0
       version: 17.7.0
@@ -281,6 +293,12 @@ importers:
       '@funmary/api':
         specifier: workspace:*
         version: link:packages/private/api
+      '@layia/eslint-plugin':
+        specifier: 'catalog:'
+        version: 1.0.0(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(layia@1.0.0)
+      '@layia/prettier-plugin':
+        specifier: 'catalog:'
+        version: 1.0.0(layia@1.0.0)(prettier@3.10.3)
       '@mizchi/mutator':
         specifier: ^0.5.9
         version: 0.5.9(@playwright/test@1.66.1)(vite@8.4.4(@types/node@24.19.5)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1))(vitest@5.1.2(@types/node@24.19.5)(vite@8.4.4(@types/node@24.19.5)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1)))
@@ -308,6 +326,9 @@ importers:
       globals:
         specifier: 'catalog:'
         version: 17.15.0
+      layia:
+        specifier: 'catalog:'
+        version: 1.0.0
       lint-staged:
         specifier: 'catalog:'
         version: 17.7.0
@@ -432,6 +453,9 @@ importers:
       '@iconify-json/material-symbols':
         specifier: ^1.2.103
         version: 1.2.103
+      '@layia/vite-plugin':
+        specifier: 'catalog:'
+        version: 1.0.0(layia@1.0.0)(vite@8.4.4(@types/node@24.19.5)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1))
       '@playwright/test':
         specifier: 'catalog:'
         version: 1.66.1
@@ -444,6 +468,9 @@ importers:
       '@sveltejs/vite-plugin-svelte':
         specifier: 'catalog:'
         version: 7.3.3(svelte@5.61.1(@typescript-eslint/types@8.76.0))(vite@8.4.4(@types/node@24.19.5)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1))
+      layia:
+        specifier: 'catalog:'
+        version: 1.0.0
       sass:
         specifier: ^1.109.0
         version: 1.109.0
@@ -942,6 +969,33 @@ packages:
   '@kiritan/runtime@0.3.0':
     resolution: {integrity: sha512-oU/5ujAY5JyVwsYzcVNFPpQe1x16JLaHxx817RDFWtPQluLl/x7ZhEpY10lsQ0eDN6wwAomKvoQekfEZpyMkFQ==}
     engines: {node: '>=18'}
+
+  '@layia/eslint-plugin@1.0.0':
+    resolution: {integrity: sha512-DxQsQe1IFnsQplwy1qP9eYepoJAILu+913bJqO9VOG9kk7MtiNHzq5YOmkzVjVurS/L2EgSXfvJNav24WlCw8Q==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      eslint: ^9.0.0 || ^10.0.0
+      layia: 1.0.0
+    peerDependenciesMeta:
+      eslint:
+        optional: true
+
+  '@layia/prettier-plugin@1.0.0':
+    resolution: {integrity: sha512-ToraP6Wb95UMuNF7JrABd/FjgKvt/ii/LhcWIUkmyWOfHgEMWZ9azwkYjYf1aMee692IHITnKLnNK9o9Zb7dOQ==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      layia: 1.0.0
+      prettier: ^3.0.0
+
+  '@layia/vite-plugin@1.0.0':
+    resolution: {integrity: sha512-crBkczUWpzqZBypxUXgCXxE2FBswo8uaMTV/jm99ponpMXjxQDvf3qFrteswKAxNBjhtycNucIpxWaTUMxlkig==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      layia: 1.0.0
+      vite: ^7.0.0 || ^8.0.0
+    peerDependenciesMeta:
+      vite:
+        optional: true
 
   '@mizchi/mutator-bun@0.5.9':
     resolution: {integrity: sha512-2IL9g71LB3EKzc1cI1vK0mj/s/i0Mtdm39sM82mnnu7zAwFCRhNd5EFRZ0beq589+yMr2s/1C08ghJEAHQIggA==}
@@ -2699,6 +2753,7 @@ packages:
   hono-feed@1.3.1:
     resolution: {integrity: sha512-XQV0OII3aKwMjHUl0VsutD9xegCnJi7ogubYzWJ3hM0qnKcAGjQtddRiYyOaRCTkb2QoNatO8yodlHnv0iNxeg==}
     engines: {node: '>=20'}
+    deprecated: Denial of service through malformed HTML when absolutizeContent is enabled. Upgrade to 1.5.0 or later.
     peerDependencies:
       hono: ^4 || ^5.0.0-0 || >=5
 
@@ -2857,6 +2912,11 @@ packages:
 
   known-css-properties@0.37.0:
     resolution: {integrity: sha512-JCDrsP4Z1Sb9JwG0aJ8Eo2r7k4Ou5MwmThS/6lcIe1ICyb7UBJKGRIUUdqc2ASdE/42lgz6zFUnzAIhtXnBVrQ==}
+
+  layia@1.0.0:
+    resolution: {integrity: sha512-AsSpcOc4aiGWW5mMUHb6kCgCdIVVYvmKaHqiJBEecBuQu9d4TgC+sxFc3bamdg6oul7v9dmmBTcxcrSzc22YAg==}
+    engines: {node: '>=22'}
+    hasBin: true
 
   levn@0.4.1:
     resolution: {integrity: sha512-+bT2uH4E5LGE7h/n3evcS/sQlJXCpIp6ym8OWJ5eV6+67Dsql/LaaT7qJBAt2rzfoa/5QBGBhxDix1dMt2kQKQ==}
@@ -4190,6 +4250,23 @@ snapshots:
   '@keyv/serialize@1.1.1': {}
 
   '@kiritan/runtime@0.3.0': {}
+
+  '@layia/eslint-plugin@1.0.0(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(layia@1.0.0)':
+    dependencies:
+      layia: 1.0.0
+    optionalDependencies:
+      eslint: 10.17.0(jiti@2.7.0)(supports-color@10.2.2)
+
+  '@layia/prettier-plugin@1.0.0(layia@1.0.0)(prettier@3.10.3)':
+    dependencies:
+      layia: 1.0.0
+      prettier: 3.10.3
+
+  '@layia/vite-plugin@1.0.0(layia@1.0.0)(vite@8.4.4(@types/node@24.19.5)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1))':
+    dependencies:
+      layia: 1.0.0
+    optionalDependencies:
+      vite: 8.4.4(@types/node@24.19.5)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1)
 
   '@mizchi/mutator-bun@0.5.9(@playwright/test@1.66.1)':
     dependencies:
@@ -5796,6 +5873,8 @@ snapshots:
       '@keyv/serialize': 1.1.1
 
   known-css-properties@0.37.0: {}
+
+  layia@1.0.0: {}
 
   levn@0.4.1:
     dependencies:

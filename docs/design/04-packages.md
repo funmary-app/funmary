@@ -81,6 +81,7 @@ SMUI を使うにあたって、次のように決めています。
 | `citty`                                                       | 管理用コマンド                   | サブコマンド、引数、ヘルプを宣言的に書ける                                                                                                                                                       |
 | `migenv`                                                      | 環境変数ファイルの整形と編集     | 引用符や複数行の値を保ったまま並べ替えられる。`.env.example` で廃止を指定した変数も検出できる                                                                                                    |
 | `uqr`                                                         | QR コード                        | 依存がなく、SVG を出せる                                                                                                                                                                         |
+| `layia`、`@layia/vite-plugin`                                 | 学内マップのデータ               | 部屋の並びを短いテキストで書け、重なりなどの間違いを行番号で知らせる。ビルドのときだけ使い、`@layia/vite-plugin` に渡した変換 (`scripts/layia-maps.js`) が作る図形だけを端末に送る               |
 | `bowser`                                                      | 端末の判定                       | ホーム画面への追加の案内を、端末に合わせて出し分ける                                                                                                                                             |
 | `@fontsource/line-seed-jp`、`@fontsource/noto-sans-jp`        | 文字のフォント                   | LINE Seed JP (SIL Open Font License) と、それにない字を補う Noto Sans JP (どちらも SIL Open Font License) を自前で配れる。文字の範囲ごとにファイルが分かれていて、画面にある字の分だけが読まれる |
 
@@ -120,14 +121,14 @@ SMUI を使うにあたって、次のように決めています。
 
 **型、ビルド、lint、テスト**
 
-| パッケージ                                                                                  | 用途                                                                                           |
-| ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `typescript` (6 系)、`@typescript/native` (7 系)                                            | 型検査 ([5.2](05-tooling.md#52-typescript-7-は-tsc-に使い型情報を読むツールには-6-系を渡す))   |
-| `svelte-check`、`vite`、`@sveltejs/vite-plugin-svelte`、`tsdown`                            | `.svelte` の型検査、開発サーバーとビルド、エントリーポイントのバンドル                         |
-| `eslint`、`typescript-eslint`、`eslint-plugin-svelte`、`prettier`、`prettier-plugin-svelte` | lint と整形 ([5.3](05-tooling.md#53-eslint-と-prettier))                                       |
-| `simple-git-hooks`、`lint-staged`、`@commitlint/*`                                          | コミット前の検査とコミットメッセージの検査                                                     |
-| `vitest`、`@playwright/test`、`fast-check`                                                  | 単体テスト、ブラウザを通したテスト、崩れた HTML を大量に作って解析器に与える性質ベースのテスト |
-| `sass`、`unplugin-icons`、`@iconify-json/material-symbols`                                  | テーマの変換とアイコンの組み込み ([4.2](#42-ui-は-smui-のテーマにそろえる))                    |
+| パッケージ                                                                                                                                    | 用途                                                                                           |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `typescript` (6 系)、`@typescript/native` (7 系)                                                                                              | 型検査 ([5.2](05-tooling.md#52-typescript-7-は-tsc-に使い型情報を読むツールには-6-系を渡す))   |
+| `svelte-check`、`vite`、`@sveltejs/vite-plugin-svelte`、`tsdown`                                                                              | `.svelte` の型検査、開発サーバーとビルド、エントリーポイントのバンドル                         |
+| `eslint`、`typescript-eslint`、`eslint-plugin-svelte`、`prettier`、`prettier-plugin-svelte`、`@layia/eslint-plugin`、`@layia/prettier-plugin` | lint と整形 ([5.3](05-tooling.md#53-eslint-と-prettier))                                       |
+| `simple-git-hooks`、`lint-staged`、`@commitlint/*`                                                                                            | コミット前の検査とコミットメッセージの検査                                                     |
+| `vitest`、`@playwright/test`、`fast-check`                                                                                                    | 単体テスト、ブラウザを通したテスト、崩れた HTML を大量に作って解析器に与える性質ベースのテスト |
+| `sass`、`unplugin-icons`、`@iconify-json/material-symbols`                                                                                    | テーマの変換とアイコンの組み込み ([4.2](#42-ui-は-smui-のテーマにそろえる))                    |
 
 ## 4.4 パッケージを使わずに自分で書くもの
 
