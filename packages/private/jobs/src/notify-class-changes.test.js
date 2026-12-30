@@ -7,7 +7,7 @@ import {
 } from './notify-class-changes.ts';
 
 const log = createLogger({ level: 'error', format: 'text', mode: 'production' });
-const context = (iso: string) => ({
+const context = (iso) => ({
 	signal: new AbortController().signal,
 	now: () => new Date(iso),
 	log,
@@ -16,7 +16,7 @@ const context = (iso: string) => ({
 const candidate = {
 	userId: 'u1',
 	classChangeId: 12,
-	kind: 'roomChange' as const,
+	kind: 'roomChange',
 	date: '2026-10-03',
 	period: 2,
 	room: '講義室 B',
@@ -51,7 +51,7 @@ describe('休講などの通知の文', () => {
 
 describe('休講などを通知欄に入れる定期処理', () => {
 	it('日本時間の今日以降の候補を、通知欄に足す。足した数を返し、なければ何も返さない', async () => {
-		const days: string[] = [];
+		const days = [];
 		let inserted = [1];
 		const job = createNotifyClassChangesJob({
 			candidates: (today) => {
@@ -73,7 +73,7 @@ describe('休講などを通知欄に入れる定期処理', () => {
 
 describe('古い通知を消す定期処理', () => {
 	it('90 日より前の通知を消す', async () => {
-		const befores: Date[] = [];
+		const befores = [];
 		const job = createPruneNotificationsJob({
 			prune: (before) => {
 				befores.push(before);

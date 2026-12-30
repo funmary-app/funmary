@@ -2,17 +2,16 @@ import { createLogger } from '@funmary/log';
 import { Cron } from 'croner';
 import { describe, expect, it } from 'vitest';
 import { createRemindTimetableImportJob } from './remind-timetable-import.ts';
-import type { JobContext } from './runner.ts';
 
-function setup(now: string) {
-	const alerts: { severity: string; title: string; message?: string; key?: string }[] = [];
+function setup(now) {
+	const alerts = [];
 	const job = createRemindTimetableImportJob({
 		alert: (alert) => {
 			alerts.push(alert);
 			return Promise.resolve();
 		},
 	});
-	const context: JobContext = {
+	const context = {
 		signal: new AbortController().signal,
 		now: () => new Date(now),
 		log: createLogger({ level: 'error', format: 'text', mode: 'development' }),
@@ -46,8 +45,8 @@ describe('授業時間割の取り込みの知らせ', () => {
 		const message = await t.job.run(t.context);
 		expect(t.alerts).toHaveLength(1);
 		expect(t.alerts[0]).toMatchObject({ severity: 'info' });
-		expect(t.alerts[0]!.title).toContain('2027 年度前期');
-		expect(t.alerts[0]!.message).toContain('timetable import');
+		expect(t.alerts[0].title).toContain('2027 年度前期');
+		expect(t.alerts[0].message).toContain('timetable import');
 		expect(message).toContain('2027 年度前期');
 	});
 
@@ -55,7 +54,7 @@ describe('授業時間割の取り込みの知らせ', () => {
 		const t = setup('2027-08-31T00:00:00Z');
 		await t.job.run(t.context);
 		expect(t.alerts).toHaveLength(1);
-		expect(t.alerts[0]!.title).toContain('2027 年度後期');
+		expect(t.alerts[0].title).toContain('2027 年度後期');
 	});
 
 	it('日本時間で日付を数える (世界時の前日でも、日本時間の当日なら知らせる)', async () => {
@@ -77,6 +76,6 @@ describe('授業時間割の取り込みの知らせ', () => {
 		const b = setup('2028-08-31T00:00:00Z');
 		await a.job.run(a.context);
 		await b.job.run(b.context);
-		expect(a.alerts[0]!.key).not.toBe(b.alerts[0]!.key);
+		expect(a.alerts[0].key).not.toBe(b.alerts[0].key);
 	});
 });

@@ -1,17 +1,12 @@
 import { createLogger } from '@funmary/log';
 import { describe, expect, it } from 'vitest';
-import {
-	createDeliverNotificationsJob,
-	type DeliverNotificationsDeps,
-	type DeliveryItem,
-	type DeliveryOutcome,
-} from './deliver-notifications.ts';
+import { createDeliverNotificationsJob } from './deliver-notifications.ts';
 
 const log = createLogger({ level: 'error', format: 'text', mode: 'production' });
 const NOW = new Date('2026-10-01T00:00:00Z');
 const context = { signal: new AbortController().signal, now: () => NOW, log };
 
-const item = (overrides: Partial<DeliveryItem> = {}): DeliveryItem => ({
+const item = (overrides = {}) => ({
 	id: 1,
 	attempts: 0,
 	channelId: 10,
@@ -21,17 +16,17 @@ const item = (overrides: Partial<DeliveryItem> = {}): DeliveryItem => ({
 	...overrides,
 });
 
-function setup(items: DeliveryItem[], outcomes: DeliveryOutcome[], streak = 0) {
-	const calls: string[] = [];
-	const notices: { userId: string; title: string; link: string | null; dedupeKey: string }[] = [];
+function setup(items, outcomes, streak = 0) {
+	const calls = [];
+	const notices = [];
 	const queue = [...items];
-	const deps: DeliverNotificationsDeps = {
+	const deps = {
 		prepare: () => {
 			calls.push('prepare');
 			return 0;
 		},
 		claim: () => queue.splice(0, queue.length),
-		send: () => Promise.resolve(outcomes.shift()!),
+		send: () => Promise.resolve(outcomes.shift()),
 		markSent: (id) => calls.push(`sent:${id}`),
 		markRetry: (id, plan) =>
 			calls.push(`retry:${id}:${plan.attempts}:${plan.nextAttemptAt.getTime() - NOW.getTime()}`),
@@ -96,7 +91,7 @@ describe('通知を送る定期処理', () => {
 		]);
 		expect(notices).toHaveLength(1);
 		expect(notices[0]).toMatchObject({ userId: 'u1', link: '/app/settings/webhooks' });
-		expect(notices[0]!.title).toContain('連携の不具合');
+		expect(notices[0].title).toContain('連携の不具合');
 	});
 
 	it('Discord 連携の送り先が消えていたら、連携し直すよう知らせる', async () => {
@@ -130,7 +125,7 @@ describe('通知を送る定期処理', () => {
 	});
 
 	it('1 件の送信が例外を投げても、ほかの配信を続ける', async () => {
-		const calls: string[] = [];
+		const calls = [];
 		const queue = [item({ id: 1 }), item({ id: 2 })];
 		let first = true;
 		const job = createDeliverNotificationsJob({

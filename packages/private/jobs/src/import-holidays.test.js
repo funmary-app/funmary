@@ -1,13 +1,7 @@
-import { INITIAL_SOURCE_HEALTH, type SourceHealth } from '@funmary/core';
+import { INITIAL_SOURCE_HEALTH } from '@funmary/core';
 import { createLogger } from '@funmary/log';
-import type { FetchHolidaysResult } from '@funmary/sources';
 import { describe, expect, it, vi } from 'vitest';
-import {
-	createImportHolidaysJob,
-	HOLIDAYS_SOURCE,
-	type ImportHolidaysDeps,
-} from './import-holidays.ts';
-import type { JobContext } from './runner.ts';
+import { createImportHolidaysJob, HOLIDAYS_SOURCE } from './import-holidays.ts';
 
 const NOW = new Date('2026-09-28T19:00:00Z');
 
@@ -17,14 +11,14 @@ const holidays = Array.from({ length: 20 }, (_, i) => ({
 	name: `祝日${i}`,
 }));
 
-function setup(options: { result?: FetchHolidaysResult; health?: SourceHealth } = {}) {
+function setup(options = {}) {
 	let health = options.health ?? INITIAL_SOURCE_HEALTH;
-	const replaced: { source: string; count: number }[] = [];
-	const alerts: { title: string }[] = [];
-	const fetchHolidays = vi.fn<ImportHolidaysDeps['fetchHolidays']>(() =>
+	const replaced = [];
+	const alerts = [];
+	const fetchHolidays = vi.fn(() =>
 		Promise.resolve(options.result ?? { kind: 'updated', holidays, skipped: 0, etag: null }),
 	);
-	const deps: ImportHolidaysDeps = {
+	const deps = {
 		fetchHolidays,
 		disabledSources: [],
 		health: {
@@ -43,7 +37,7 @@ function setup(options: { result?: FetchHolidaysResult; health?: SourceHealth } 
 			return Promise.resolve();
 		},
 	};
-	const context: JobContext = {
+	const context = {
 		signal: new AbortController().signal,
 		now: () => NOW,
 		log: createLogger({ level: 'error', format: 'text', mode: 'development' }),

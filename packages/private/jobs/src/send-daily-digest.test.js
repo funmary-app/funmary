@@ -1,18 +1,9 @@
-import { DEFAULT_DAILY_DIGEST_SETTINGS, type DailyDigestSettings } from '@funmary/core';
+import { DEFAULT_DAILY_DIGEST_SETTINGS } from '@funmary/core';
 import { createLogger } from '@funmary/log';
 import { describe, expect, it } from 'vitest';
-import type { JobContext } from './runner.ts';
-import {
-	createSendDailyDigestJob,
-	type DailyDigestTarget,
-	type SendDailyDigestDeps,
-} from './send-daily-digest.ts';
+import { createSendDailyDigestJob } from './send-daily-digest.ts';
 
-const target = (
-	userId: string,
-	settings: Partial<DailyDigestSettings> = {},
-	lastSentFor: string | null = null,
-): DailyDigestTarget => ({
+const target = (userId, settings = {}, lastSentFor = null) => ({
 	userId,
 	channelId: `channel-${userId}`,
 	settings: { ...DEFAULT_DAILY_DIGEST_SETTINGS, ...settings },
@@ -20,13 +11,13 @@ const target = (
 });
 
 function setup(
-	targets: DailyDigestTarget[],
-	overrides: Partial<SendDailyDigestDeps> = {},
+	targets,
+	overrides = {},
 	// 2026-10-01 20:30 (日本時間)
 	now = '2026-10-01T11:30:00Z',
 ) {
-	const sent: { channelId: string; text: string }[] = [];
-	const marked: { userId: string; date: string }[] = [];
+	const sent = [];
+	const marked = [];
 	const job = createSendDailyDigestJob({
 		listTargets: () => targets,
 		compose: (userId, date, timing) => ({ text: `${userId} ${date} ${timing}`, empty: false }),
@@ -37,7 +28,7 @@ function setup(
 		markSent: (userId, date) => marked.push({ userId, date }),
 		...overrides,
 	});
-	const context: JobContext = {
+	const context = {
 		signal: new AbortController().signal,
 		now: () => new Date(now),
 		log: createLogger({ level: 'error', format: 'text', mode: 'development' }),

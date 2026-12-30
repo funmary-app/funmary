@@ -1,12 +1,11 @@
-import { INITIAL_SOURCE_HEALTH, type BusCatalog, type BusStopTimetable } from '@funmary/core';
+import { INITIAL_SOURCE_HEALTH } from '@funmary/core';
 import { createLogger } from '@funmary/log';
 import { describe, expect, it, vi } from 'vitest';
-import type { JobContext } from './runner.ts';
-import { BUS_SOURCE, createSyncBusJob, type SyncBusDeps } from './sync-bus.ts';
+import { BUS_SOURCE, createSyncBusJob } from './sync-bus.ts';
 
 const NOW = new Date('2026-10-10T20:00:00Z');
 
-const catalog: BusCatalog = {
+const catalog = {
 	generatedAt: '2026-10-10T19:00:00.000Z',
 	generations: [
 		{ code: 20261001, name: '令和8年10月1日', current: true },
@@ -18,37 +17,26 @@ const catalog: BusCatalog = {
 	],
 };
 
-function timetableOf(stopId: string, generationCode: number): BusStopTimetable {
-	const generation = catalog.generations.find((g) => g.code === generationCode)!;
+function timetableOf(stopId, generationCode) {
+	const generation = catalog.generations.find((g) => g.code === generationCode);
 	return {
 		generatedAt: '2026-10-10T19:00:00.000Z',
 		generation,
-		stop: catalog.stops.find((s) => s.id === stopId)!,
+		stop: catalog.stops.find((s) => s.id === stopId),
 		timetables: [],
 	};
 }
 
-type CatalogResult = Awaited<ReturnType<SyncBusDeps['fetchCatalog']>>;
-type TimetableResult = Awaited<ReturnType<SyncBusDeps['fetchTimetable']>>;
-
-function setup(
-	options: {
-		catalogResult?: CatalogResult;
-		timetableResult?: (stopId: string, generation: number) => TimetableResult;
-		storedCatalog?: { catalog: BusCatalog; etag: string | null; checkedAt: Date } | null;
-		storedTimetableEtag?: string | null;
-		disabled?: string[];
-	} = {},
-) {
+function setup(options = {}) {
 	let health = INITIAL_SOURCE_HEALTH;
-	const saved = { catalogs: 0, timetables: [] as string[], touchedTimetables: [] as string[] };
-	const pruned: unknown[] = [];
-	const alerts: { title: string }[] = [];
-	const touchCatalog = vi.fn<SyncBusDeps['bus']['touchCatalog']>();
-	const fetchCatalog = vi.fn<SyncBusDeps['fetchCatalog']>(() =>
+	const saved = { catalogs: 0, timetables: [], touchedTimetables: [] };
+	const pruned = [];
+	const alerts = [];
+	const touchCatalog = vi.fn();
+	const fetchCatalog = vi.fn(() =>
 		Promise.resolve(options.catalogResult ?? { kind: 'updated', list: catalog, etag: '"c"' }),
 	);
-	const fetchTimetable = vi.fn<SyncBusDeps['fetchTimetable']>(({ stopId, generation }) =>
+	const fetchTimetable = vi.fn(({ stopId, generation }) =>
 		Promise.resolve(
 			options.timetableResult?.(stopId, generation) ?? {
 				kind: 'updated',
@@ -57,7 +45,7 @@ function setup(
 			},
 		),
 	);
-	const deps: SyncBusDeps = {
+	const deps = {
 		fetchCatalog,
 		fetchTimetable,
 		disabledSources: options.disabled ?? [],
@@ -96,7 +84,7 @@ function setup(
 			return Promise.resolve();
 		},
 	};
-	const context: JobContext = {
+	const context = {
 		signal: new AbortController().signal,
 		now: () => NOW,
 		log: createLogger({ level: 'error', format: 'text', mode: 'development' }),

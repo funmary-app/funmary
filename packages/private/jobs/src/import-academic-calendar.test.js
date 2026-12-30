@@ -1,40 +1,28 @@
-import { INITIAL_SOURCE_HEALTH, type SourceHealth } from '@funmary/core';
+import { INITIAL_SOURCE_HEALTH } from '@funmary/core';
 import { createLogger } from '@funmary/log';
-import type { FetchAcademicCalendarResult } from '@funmary/sources';
 import { describe, expect, it, vi } from 'vitest';
 import {
 	ACADEMIC_CALENDAR_SOURCE,
 	createImportAcademicCalendarJob,
-	type AcademicCalendarImportOutcome,
-	type ImportAcademicCalendarDeps,
 } from './import-academic-calendar.ts';
-import type { JobContext } from './runner.ts';
 
 const NOW = new Date('2026-10-01T20:00:00Z');
 const PDF = new TextEncoder().encode('%PDF-1.7 calendar');
-const OK: FetchAcademicCalendarResult = {
+const OK = {
 	kind: 'ok',
 	year: 2026,
 	url: 'https://www.fun.ac.jp/wp/wp-content/uploads/2026AcademicCalendar.pdf',
 	bytes: PDF,
 };
 
-function setup(
-	options: {
-		fetched?: FetchAcademicCalendarResult;
-		outcome?: AcademicCalendarImportOutcome;
-		health?: SourceHealth;
-		disabled?: string[];
-		recordOfficialPdf?: ImportAcademicCalendarDeps['recordOfficialPdf'];
-	} = {},
-) {
+function setup(options = {}) {
 	let health = options.health ?? INITIAL_SOURCE_HEALTH;
 	let now = NOW;
-	const alerts: { severity: string; title: string; message?: string }[] = [];
-	const importPdf = vi.fn<ImportAcademicCalendarDeps['importPdf']>(() =>
+	const alerts = [];
+	const importPdf = vi.fn(() =>
 		Promise.resolve(options.outcome ?? { kind: 'applied', academicYear: 2026, skipped: 0 }),
 	);
-	const deps: ImportAcademicCalendarDeps = {
+	const deps = {
 		fetchPdf: () => Promise.resolve(options.fetched ?? OK),
 		importPdf,
 		...(options.recordOfficialPdf ? { recordOfficialPdf: options.recordOfficialPdf } : {}),
@@ -50,7 +38,7 @@ function setup(
 			return Promise.resolve();
 		},
 	};
-	const context: JobContext = {
+	const context = {
 		signal: new AbortController().signal,
 		now: () => now,
 		log: createLogger({ level: 'error', format: 'text', mode: 'development' }),
@@ -70,7 +58,7 @@ function setup(
 
 describe('学年暦の定期処理', () => {
 	it('取れた PDF の年度と URL を、画面のリンク用に記録する。内容が変わっていなくても記録する', async () => {
-		const recorded: { year: number; url: string }[] = [];
+		const recorded = [];
 		const t = setup({ recordOfficialPdf: (info) => recorded.push(info) });
 		await t.job.run(t.context);
 		t.nextMonth();
@@ -82,7 +70,7 @@ describe('学年暦の定期処理', () => {
 	});
 
 	it('PDF を取れなかったときは、記録しない', async () => {
-		const recorded: unknown[] = [];
+		const recorded = [];
 		const t = setup({
 			fetched: { kind: 'failed', message: '取れません' },
 			recordOfficialPdf: (info) => recorded.push(info),

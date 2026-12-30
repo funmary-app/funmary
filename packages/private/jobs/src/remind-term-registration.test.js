@@ -1,15 +1,11 @@
 import { createLogger } from '@funmary/log';
 import { resolveAcademicTerms } from '@funmary/core';
 import { describe, expect, it } from 'vitest';
-import {
-	createRemindTermRegistrationJob,
-	type TermRegistrationNotification,
-} from './remind-term-registration.ts';
-import type { JobContext } from './runner.ts';
+import { createRemindTermRegistrationJob } from './remind-term-registration.ts';
 
-function setup(now: string) {
-	const inserted: TermRegistrationNotification[] = [];
-	const asked: { academicYear: number; terms: readonly string[] }[] = [];
+function setup(now) {
+	const inserted = [];
+	const asked = [];
 	const job = createRemindTermRegistrationJob({
 		terms: (academicYear) =>
 			resolveAcademicTerms(academicYear, [
@@ -24,7 +20,7 @@ function setup(now: string) {
 			return entries.map((_, index) => index + 1);
 		},
 	});
-	const context: JobContext = {
+	const context = {
 		signal: new AbortController().signal,
 		now: () => new Date(now),
 		log: createLogger({ level: 'error', format: 'text', mode: 'development' }),

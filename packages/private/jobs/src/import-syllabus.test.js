@@ -1,19 +1,13 @@
-import { INITIAL_SOURCE_HEALTH, type SourceHealth } from '@funmary/core';
+import { INITIAL_SOURCE_HEALTH } from '@funmary/core';
 import { createLogger } from '@funmary/log';
-import type { FetchSyllabusResult, SyllabusDetail, SyllabusListRow } from '@funmary/sources';
 import { describe, expect, it, vi } from 'vitest';
-import {
-	createImportSyllabusJob,
-	SYLLABUS_SOURCE,
-	type ImportSyllabusDeps,
-} from './import-syllabus.ts';
-import type { JobContext } from './runner.ts';
+import { createImportSyllabusJob, SYLLABUS_SOURCE } from './import-syllabus.ts';
 
 /** 2026-09-26 (日本時間)。年度は 2026 */
 const NOW = new Date('2026-09-26T03:00:00Z');
 const DAY = 24 * 60 * 60 * 1000;
 
-const row = (id: string): SyllabusListRow => ({
+const row = (id) => ({
 	lessonId: id,
 	year: 2026,
 	name: `科目 ${id}`,
@@ -22,7 +16,7 @@ const row = (id: string): SyllabusListRow => ({
 	lessonType: '講義',
 });
 
-const detail = (name = '科目'): SyllabusDetail => ({
+const detail = (name = '科目') => ({
 	name,
 	teacher: '教員',
 	credits: 2,
@@ -31,22 +25,13 @@ const detail = (name = '科目'): SyllabusDetail => ({
 	sections: new Map([['授業の概要', '概要']]),
 });
 
-function setup(
-	options: {
-		result?: FetchSyllabusResult | ((year: number) => FetchSyllabusResult);
-		health?: SourceHealth;
-		stored?: Map<string, Date>;
-		latestYear?: number | null;
-		disabled?: string[];
-		now?: Date;
-	} = {},
-) {
+function setup(options = {}) {
 	let health = options.health ?? INITIAL_SOURCE_HEALTH;
-	const upserts: { academicYear: number; syllabusId: string; name: string; term: string }[] = [];
-	const alerts: { severity: string; title: string; message?: string }[] = [];
-	const selects: ((rows: readonly SyllabusListRow[]) => ReadonlySet<string>)[] = [];
-	const years: number[] = [];
-	const fetchCatalog = vi.fn<ImportSyllabusDeps['fetchCatalog']>((input) => {
+	const upserts = [];
+	const alerts = [];
+	const selects = [];
+	const years = [];
+	const fetchCatalog = vi.fn((input) => {
 		years.push(input.academicYear);
 		selects.push(input.selectDetails);
 		const result = options.result ?? {
@@ -58,7 +43,7 @@ function setup(
 		};
 		return Promise.resolve(typeof result === 'function' ? result(input.academicYear) : result);
 	});
-	const deps: ImportSyllabusDeps = {
+	const deps = {
 		fetchCatalog,
 		disabledSources: options.disabled ?? [],
 		health: {
@@ -80,7 +65,7 @@ function setup(
 			return Promise.resolve();
 		},
 	};
-	const context: JobContext = {
+	const context = {
 		signal: new AbortController().signal,
 		now: () => options.now ?? NOW,
 		log: createLogger({ level: 'error', format: 'text', mode: 'development' }),
@@ -115,9 +100,9 @@ describe('公開シラバスの定期処理', () => {
 	});
 
 	it('保存する内容に、表の項目、本文の項目、シラバスの URL を含める', async () => {
-		const seen: unknown[] = [];
+		const seen = [];
 		const t = setup();
-		const original = t.fetchCatalog.getMockImplementation()!;
+		const original = t.fetchCatalog.getMockImplementation();
 		t.fetchCatalog.mockImplementation(original);
 		await t.job.run(t.context);
 		seen.push(t.upserts[0]);
@@ -135,7 +120,7 @@ describe('公開シラバスの定期処理', () => {
 		]);
 		const t = setup({ stored });
 		await t.job.run(t.context);
-		const selected = t.selects[0]!([row('fresh'), row('stale'), row('new')]);
+		const selected = t.selects[0]([row('fresh'), row('stale'), row('new')]);
 		expect([...selected].sort()).toEqual(['new', 'stale']);
 	});
 
@@ -145,7 +130,7 @@ describe('公開シラバスの定期処理', () => {
 		const stored = new Map(ids.map((id, i) => [id, new Date(NOW.getTime() - (31 + i) * DAY)]));
 		const t = setup({ stored });
 		await t.job.run(t.context);
-		const selected = t.selects[0]!(ids.map(row));
+		const selected = t.selects[0](ids.map(row));
 		expect(selected.size).toBe(30);
 		expect(['s0', 's1', 's2', 's3', 's4'].some((id) => selected.has(id))).toBe(false);
 	});
@@ -156,13 +141,13 @@ describe('公開シラバスの定期処理', () => {
 		const stored = new Map(staleIds.map((id) => [id, new Date(NOW.getTime() - 40 * DAY)]));
 		const t = setup({ stored });
 		await t.job.run(t.context);
-		const selected = t.selects[0]!([...staleIds, ...newIds].map(row));
+		const selected = t.selects[0]([...staleIds, ...newIds].map(row));
 		expect(newIds.every((id) => selected.has(id))).toBe(true);
 		expect(selected.size).toBe(40 + 30);
 	});
 
 	describe('取得の頻度 (#122)', () => {
-		const healthAt = (lastSuccessAt: Date): SourceHealth => ({
+		const healthAt = (lastSuccessAt) => ({
 			...INITIAL_SOURCE_HEALTH,
 			lastSuccessAt,
 		});

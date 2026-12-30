@@ -1,16 +1,8 @@
 import { readFileSync } from 'node:fs';
-import {
-	INITIAL_SOURCE_HEALTH,
-	type ChangeEvent,
-	type ScrapedChange,
-	type SourceHealth,
-	type TrackedChange,
-} from '@funmary/core';
+import { INITIAL_SOURCE_HEALTH } from '@funmary/core';
 import { createLogger } from '@funmary/log';
-import type { FetchPortalResult } from '@funmary/sources';
 import { describe, expect, it, vi } from 'vitest';
-import type { JobContext } from './runner.ts';
-import { createScrapePortalJob, PORTAL_SOURCE, type ScrapePortalDeps } from './scrape-portal.ts';
+import { createScrapePortalJob, PORTAL_SOURCE } from './scrape-portal.ts';
 
 const allKinds = readFileSync(
 	new URL('../../sources/src/portal/fixtures/all-kinds.html', import.meta.url),
@@ -20,22 +12,15 @@ const allKinds = readFileSync(
 /** 2026-09-15 12:00 (日本時間)。年度は 2026 */
 const NOW = new Date('2026-09-15T03:00:00Z');
 
-function setup(
-	options: {
-		page?: FetchPortalResult;
-		health?: SourceHealth;
-		previous?: TrackedChange[];
-		disabled?: string[];
-	} = {},
-) {
+function setup(options = {}) {
 	let health = options.health ?? INITIAL_SOURCE_HEALTH;
-	const applied: TrackedChange[][] = [];
-	const alerts: { severity: string; title: string; message?: string }[] = [];
-	const events: ChangeEvent[][] = [];
-	const pings: string[] = [];
-	const page: FetchPortalResult = options.page ?? { kind: 'ok', html: allKinds };
-	const fetchPage = vi.fn<ScrapePortalDeps['fetchPage']>(() => Promise.resolve(page));
-	const deps: ScrapePortalDeps = {
+	const applied = [];
+	const alerts = [];
+	const events = [];
+	const pings = [];
+	const page = options.page ?? { kind: 'ok', html: allKinds };
+	const fetchPage = vi.fn(() => Promise.resolve(page));
+	const deps = {
 		fetchPage,
 		disabledSources: options.disabled ?? [],
 		health: {
@@ -62,7 +47,7 @@ function setup(
 			return Promise.resolve();
 		},
 	};
-	const context: JobContext = {
+	const context = {
 		signal: new AbortController().signal,
 		now: () => NOW,
 		log: createLogger({ level: 'error', format: 'text', mode: 'development' }),
@@ -84,8 +69,8 @@ describe('ポータルの定期処理', () => {
 		const t = setup();
 		const message = await t.job.run(t.context);
 		expect(t.applied).toHaveLength(1);
-		expect(t.applied[0]!.length).toBeGreaterThan(0);
-		expect(t.events[0]!.every((e) => e.type === 'created')).toBe(true);
+		expect(t.applied[0].length).toBeGreaterThan(0);
+		expect(t.events[0].every((e) => e.type === 'created')).toBe(true);
 		expect(t.health().consecutiveFailures).toBe(0);
 		expect(t.health().lastSuccessAt).toEqual(NOW);
 		expect(t.health().contentHash).toMatch(/^[0-9a-f]{64}$/);
@@ -174,7 +159,7 @@ describe('ポータルの定期処理', () => {
 		});
 		await expect(t.job.run(t.context)).rejects.toThrow();
 		expect(t.alerts).toHaveLength(1);
-		expect(t.alerts[0]!.title).toContain('不調');
+		expect(t.alerts[0].title).toContain('不調');
 		expect(JSON.stringify(t.alerts)).not.toContain('"p"');
 	});
 
@@ -193,8 +178,8 @@ describe('ポータルの定期処理', () => {
 	});
 
 	it('件数が急に減ったら、保存せず、管理者に知らせる', async () => {
-		const many: TrackedChange[] = Array.from({ length: 12 }, (_, i) => ({
-			kind: 'cancellation' as const,
+		const many = Array.from({ length: 12 }, (_, i) => ({
+			kind: 'cancellation',
 			date: '2026-09-20',
 			period: 1,
 			lessonName: `科目 ${i}`,
@@ -234,21 +219,18 @@ describe('ポータルの定期処理', () => {
 	it('変更の内容を ScrapedChange にして渡す', async () => {
 		const t = setup();
 		await t.job.run(t.context);
-		const kinds = new Set<ScrapedChange['kind']>(t.applied[0]!.map((c) => c.kind));
+		const kinds = new Set(t.applied[0].map((c) => c.kind));
 		expect(kinds.size).toBeGreaterThan(0);
 	});
 });
 
 describe('授業名と科目の照合', () => {
-	function withMatching(
-		options: { names?: string[]; latestYear?: number | null; resolved?: Map<string, number> } = {},
-		base: Parameters<typeof setup>[0] = {},
-	) {
+	function withMatching(options = {}, base = {}) {
 		const t = setup(base);
-		const assigned: [string, number][] = [];
-		const recorded: { year: number; names: readonly string[] }[] = [];
-		const order: string[] = [];
-		const matching: NonNullable<ScrapePortalDeps['matching']> = {
+		const assigned = [];
+		const recorded = [];
+		const order = [];
+		const matching = {
 			unassignedLessonNames: () => {
 				order.push('match');
 				return options.names ?? ['情報処理演習Ⅰ', '英語 I', '架空の知らない授業'];
@@ -292,7 +274,7 @@ describe('授業名と科目の照合', () => {
 			expect.objectContaining({
 				severity: 'warn',
 				title: '休講などの授業名を、科目と照合できませんでした',
-				message: expect.stringContaining('架空の知らない授業') as string,
+				message: expect.stringContaining('架空の知らない授業'),
 			}),
 		);
 		expect(message).toContain('科目と照合できなかった授業名 1 件');

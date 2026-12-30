@@ -1,16 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createLogger } from '@funmary/log';
-import {
-	createJobRunner,
-	type JobDefinition,
-	type JobRunRecord,
-	type JobRunStore,
-} from './runner.ts';
+import { createJobRunner } from './runner.ts';
 
 /** 実行記録を、メモリに残すだけの記録先 */
 function memoryStore() {
-	const runs: JobRunRecord[] = [];
-	const store: JobRunStore = {
+	const runs = [];
+	const store = {
 		start(job, startedAt) {
 			runs.push({
 				id: runs.length + 1,
@@ -23,7 +18,7 @@ function memoryStore() {
 			return runs.length;
 		},
 		finish(id, status, message, finishedAt) {
-			const run = runs[id - 1]!;
+			const run = runs[id - 1];
 			run.finishedAt = finishedAt;
 			run.status = status;
 			run.message = message;
@@ -50,9 +45,9 @@ const silent = createLogger({
 });
 const fixedNow = () => new Date('2026-10-01T00:00:00Z');
 
-function setup(job: Partial<JobDefinition> & Pick<JobDefinition, 'run'>, extra: object = {}) {
+function setup(job, extra = {}) {
 	const { store, runs } = memoryStore();
-	const definition: JobDefinition = {
+	const definition = {
 		name: 'test-job',
 		schedule: '0 7 * * *',
 		timeoutMs: 1000,
@@ -81,11 +76,11 @@ describe('runNow', () => {
 			status: 'succeeded',
 			message: '12 件取り込みました',
 		});
-		expect(runs[0]!.finishedAt).not.toBeNull();
+		expect(runs[0].finishedAt).not.toBeNull();
 	});
 
 	it('runNow は、処理に手で動かしたこと (manual) を伝える', async () => {
-		let manual: boolean | undefined;
+		let manual;
 		const { runner } = setup({
 			run: (context) => {
 				manual = context.manual;
@@ -119,7 +114,7 @@ describe('runNow', () => {
 		expect(aborted).toBe(true);
 		expect(result.status).toBe('failed');
 		expect(result.message).toContain('締め切り');
-		expect(runs[0]!.status).toBe('failed');
+		expect(runs[0].status).toBe('failed');
 	});
 
 	it('締め切りに気づかない処理でも、締め切りで結果を返す', async () => {
@@ -128,10 +123,10 @@ describe('runNow', () => {
 	});
 
 	it('同じタスクが動いている間は、重ねて動かさず、飛ばしたことを記録する', async () => {
-		let release: () => void = () => {};
+		let release = () => {};
 		const run = vi.fn(
 			() =>
-				new Promise<void>((resolve) => {
+				new Promise((resolve) => {
 					release = resolve;
 				}),
 		);
@@ -155,14 +150,14 @@ describe('runNow', () => {
 
 	it('別のタスクは同時に動かせる', async () => {
 		const { store } = memoryStore();
-		let release: () => void = () => {};
+		let release = () => {};
 		const runner = createJobRunner({
 			jobs: [
 				{
 					name: 'a',
 					schedule: '0 7 * * *',
 					timeoutMs: 1000,
-					run: () => new Promise<void>((resolve) => (release = resolve)),
+					run: () => new Promise((resolve) => (release = resolve)),
 				},
 				{ name: 'b', schedule: '0 7 * * *', timeoutMs: 1000, run: () => Promise.resolve() },
 			],
@@ -193,7 +188,7 @@ describe('quietWhenIdle', () => {
 		const { runner, runs } = setup({
 			quietWhenIdle: true,
 			run: vi
-				.fn<JobDefinition['run']>()
+				.fn()
 				.mockResolvedValueOnce('2 人に送りました')
 				.mockRejectedValueOnce(new Error('送れませんでした')),
 		});
@@ -209,11 +204,11 @@ describe('quietWhenIdle', () => {
 
 describe('onFinish', () => {
 	it('終わるたびに、タスクの名前と結果を渡す。失敗のときも渡す', async () => {
-		const seen: [string, string][] = [];
+		const seen = [];
 		const { runner } = setup(
 			{ run: () => Promise.reject(new Error('だめ')) },
 			{
-				onFinish: (job: string, result: { status: string }) => void seen.push([job, result.status]),
+				onFinish: (job, result) => void seen.push([job, result.status]),
 			},
 		);
 		await runner.runNow('test-job');
@@ -228,7 +223,7 @@ describe('onFinish', () => {
 			write: () => {},
 			now: fixedNow,
 		});
-		const received: (readonly string[])[] = [];
+		const received = [];
 		const { store } = memoryStore();
 		const runner = createJobRunner({
 			jobs: [
@@ -264,7 +259,7 @@ describe('onFinish', () => {
 			{ onFinish: () => Promise.reject(new Error('知らせに失敗')) },
 		);
 		expect((await runner.runNow('test-job')).status).toBe('succeeded');
-		expect(runs[0]!.status).toBe('succeeded');
+		expect(runs[0].status).toBe('succeeded');
 	});
 });
 
@@ -301,7 +296,7 @@ describe('stop', () => {
 		let aborted = false;
 		const { runner } = setup({
 			run: ({ signal }) =>
-				new Promise<void>(() => {
+				new Promise(() => {
 					signal.addEventListener('abort', () => (aborted = true));
 				}),
 		});
@@ -326,12 +321,12 @@ describe('start', () => {
 		try {
 			vi.setSystemTime(new Date('2026-10-01T00:00:00Z'));
 			const run = vi.fn(() => Promise.resolve());
-			const sleeps: number[] = [];
+			const sleeps = [];
 			const { runner } = setup(
 				{ schedule: '*/10 * * * * *', jitterMs: 5000, run },
 				{
 					random: () => 0.5,
-					sleep: (ms: number) => {
+					sleep: (ms) => {
 						sleeps.push(ms);
 						return Promise.resolve();
 					},
