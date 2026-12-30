@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { parseEventFields, type EventFieldReader } from './event-input.ts';
+import { parseEventFields } from './event-input.ts';
 
 /** FormData でなく、欄の名前と値の表から作る入力 (公開 API が使う形) */
-const reader = (fields: Record<string, string | string[]>): EventFieldReader => ({
+const reader = (fields) => ({
 	get: (name) => {
 		const value = fields[name];
 		return Array.isArray(value) ? value[0] : value;

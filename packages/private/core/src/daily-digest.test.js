@@ -4,10 +4,9 @@ import {
 	digestSchedule,
 	dueDailyDigest,
 	isDigestTime,
-	type DailyDigestSettings,
 } from './daily-digest.ts';
 
-const settings = (overrides: Partial<DailyDigestSettings> = {}): DailyDigestSettings => ({
+const settings = (overrides = {}) => ({
 	...DEFAULT_DAILY_DIGEST_SETTINGS,
 	...overrides,
 });

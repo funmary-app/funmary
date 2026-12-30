@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { roomUsage } from './room-usage.ts';
-import type { LessonStatus } from './timetable.ts';
 
-const lesson = (room: string | null, subject: string, status: LessonStatus = 'normal') => ({
+const lesson = (room, subject, status = 'normal') => ({
 	room,
 	subject,
 	status,

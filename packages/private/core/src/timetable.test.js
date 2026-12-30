@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { expandTimetable, isTerm, TERMS, type TimetableInput } from './timetable.ts';
+import { expandTimetable, isTerm, TERMS } from './timetable.ts';
 
 // 2026 年度の前期。2026-04-06 は月曜
-const spring = { term: 'spring', start: '2026-04-06', end: '2026-08-07' } as const;
+const spring = { term: 'spring', start: '2026-04-06', end: '2026-08-07' };
 
-function input(overrides: Partial<TimetableInput> = {}): TimetableInput {
+function input(overrides = {}) {
 	return {
 		range: { start: '2026-04-06', end: '2026-04-12' },
 		terms: [spring],

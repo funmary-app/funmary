@@ -1,16 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import type { SubjectName } from './lesson-matching.ts';
-import { planSlotImport, subjectsInSemester, type TimetableCell } from './slot-import.ts';
+import { planSlotImport, subjectsInSemester } from './slot-import.ts';
 
 // 公開シラバスの科目名は「科目名 + クラス」の形 (例: 架空演習1-AB)
-const subjects: SubjectName[] = [
+const subjects = [
 	{ id: 1, name: '架空演習1-AB' },
 	{ id: 2, name: '架空演習1-CD' },
 	{ id: 3, name: '架空概論Ⅱ1～4' },
 	{ id: 4, name: '架空設計論3' },
 ];
 
-const cell = (over: Partial<TimetableCell> = {}): TimetableCell => ({
+const cell = (over = {}) => ({
 	weekday: 1,
 	period: 1,
 	subject: '架空演習',
@@ -169,7 +168,7 @@ describe('planSlotImport: 管理者の紐付け', () => {
 });
 
 describe('planSlotImport: まとめて書かれたコマ', () => {
-	const combined: SubjectName[] = [
+	const combined = [
 		{ id: 10, name: '画像工学3-JKL' },
 		{ id: 11, name: '画像工学4-GHI' },
 		{ id: 12, name: 'アルゴリズムとデータ構造2-EF' },

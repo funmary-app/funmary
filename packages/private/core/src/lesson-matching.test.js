@@ -1,12 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import {
-	matchLessonName,
-	matchLessonNames,
-	rankCandidates,
-	type SubjectName,
-} from './lesson-matching.ts';
+import { matchLessonName, matchLessonNames, rankCandidates } from './lesson-matching.ts';
 
-const subjects: SubjectName[] = [
+const subjects = [
 	{ id: 1, name: '線形代数 I' },
 	{ id: 2, name: '線形代数 II' },
 	{ id: 3, name: 'プログラミング基礎' },
@@ -49,7 +44,7 @@ describe('matchLessonName: 完全一致と正規化', () => {
 	});
 
 	it('同じ名前の科目が複数あれば、決められない (曖昧)', () => {
-		const dup: SubjectName[] = [...subjects, { id: 9, name: '線形代数 I' }];
+		const dup = [...subjects, { id: 9, name: '線形代数 I' }];
 		expect(matchLessonName('線形代数 I', dup)).toEqual({ kind: 'ambiguous', reason: 'same-name' });
 	});
 });
@@ -68,7 +63,7 @@ describe('matchLessonName: 類似度', () => {
 		// 番号が違う科目 (III と I、II) は、名前が似ていても別の科目なので、選ばない
 		expect(matchLessonName('線形代数 III', subjects)).toEqual({ kind: 'unmatched' });
 
-		const close: SubjectName[] = [
+		const close = [
 			{ id: 10, name: '情報システム基礎A' },
 			{ id: 11, name: '情報システム基礎B' },
 		];
@@ -79,7 +74,7 @@ describe('matchLessonName: 類似度', () => {
 	});
 
 	it('波ダッシュと全角のチルダ、ハイフンと負号のような、取り違えやすい記号は同じ文字とみなす', () => {
-		const withClass: SubjectName[] = [
+		const withClass = [
 			{ id: 30, name: '架空の科目1～4' },
 			{ id: 31, name: '架空の演習1-AB' },
 		];
@@ -96,7 +91,7 @@ describe('matchLessonName: 類似度', () => {
 	});
 
 	it('末尾の番号が数字でも、番号が違えば別の科目として選ばない', () => {
-		const numbered: SubjectName[] = [{ id: 20, name: '情報処理演習 2' }];
+		const numbered = [{ id: 20, name: '情報処理演習 2' }];
 		expect(matchLessonName('情報処理演習 1', numbered)).toEqual({ kind: 'unmatched' });
 		// 全角の数字も、NFKC で半角にしてから比べる
 		expect(matchLessonName('情報処理演習１', numbered)).toEqual({ kind: 'unmatched' });
@@ -159,7 +154,7 @@ describe('rankCandidates', () => {
 });
 
 describe('matchLessonName: 略称の言い換え', () => {
-	const named: SubjectName[] = [
+	const named = [
 		{ id: 1, name: 'バーチャル・イングリッシュ・プログラムⅠ1' },
 		{ id: 2, name: 'バーチャル・イングリッシュ・プログラムⅢ2' },
 		{ id: 3, name: 'コミュニケーションI1-A' },

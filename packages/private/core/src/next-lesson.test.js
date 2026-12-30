@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { findNextLesson } from './next-lesson.ts';
-import type { Lesson } from './timetable.ts';
 
-function lesson(overrides: Partial<Lesson>): Lesson {
+function lesson(overrides) {
 	return {
 		date: '2026-10-05',
 		period: 1,
@@ -47,7 +46,7 @@ describe('findNextLesson', () => {
 	});
 
 	it('休講の授業は飛ばす', () => {
-		const withCancel = [lesson({ period: 1, status: 'cancelled' }), lessons[1]!];
+		const withCancel = [lesson({ period: 1, status: 'cancelled' }), lessons[1]];
 		expect(findNextLesson(withCancel, { date: '2026-10-05', time: '08:00' })?.lesson).toBe(
 			lessons[1],
 		);

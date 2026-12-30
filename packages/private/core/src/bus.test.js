@@ -1,20 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import {
-	busDayType,
-	generationForDate,
-	upcomingDepartures,
-	type BusGeneration,
-	type BusPlatformTimetable,
-} from './bus.ts';
+import { busDayType, generationForDate, upcomingDepartures } from './bus.ts';
 
 // 2026-10-05 は月曜、2026-10-10 は土曜、2026-10-12 はスポーツの日 (祝日の月曜)
 const holidays = new Set(['2026-10-12']);
 
-function platform(
-	day: BusPlatformTimetable['day'],
-	times: readonly string[],
-	overrides: Partial<BusPlatformTimetable> = {},
-): BusPlatformTimetable {
+function platform(day, times, overrides = {}) {
 	return {
 		platformNo: 1,
 		platformName: '1 番のりば',
@@ -129,7 +119,7 @@ describe('upcomingDepartures', () => {
 });
 
 describe('generationForDate', () => {
-	const generations: BusGeneration[] = [
+	const generations = [
 		{ code: 20261020, name: '令和8年10月20日', current: false },
 		{ code: 20260401, name: '令和8年4月1日', current: false },
 		{ code: 20261001, name: '令和8年10月1日', current: true },

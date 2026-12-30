@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { resolveHolidays, type HolidaySource } from './holidays.ts';
+import { resolveHolidays } from './holidays.ts';
 
-const stored = (date: string, name: string, source: HolidaySource = 'cabinetOffice') => ({
+const stored = (date, name, source = 'cabinetOffice') => ({
 	date,
 	name,
 	source,
 });
 
 /** 年ごとに、1 月 1 日と 11 月 3 日だけを返す推定 */
-const estimate = (year: number) => [
+const estimate = (year) => [
 	{ date: `${year}-01-01`, name: `元日 (推定 ${year})` },
 	{ date: `${year}-11-03`, name: `文化の日 (推定 ${year})` },
 ];

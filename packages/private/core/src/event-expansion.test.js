@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { expandUserEvents } from './event-expansion.ts';
-import type { UserEvent } from './user-events.ts';
 
-const base: UserEvent = {
+const base = {
 	id: 1,
 	title: '架空のサークル',
 	location: '架空の部室',
@@ -14,8 +13,7 @@ const base: UserEvent = {
 	excludedDates: [],
 };
 
-const dates = (events: UserEvent[], from: string, to: string) =>
-	expandUserEvents(events, from, to).map((o) => o.startDate);
+const dates = (events, from, to) => expandUserEvents(events, from, to).map((o) => o.startDate);
 
 describe('expandUserEvents: 単発と数日にわたる予定', () => {
 	it('単発の予定は、その日だけ出す。期間の外なら出さない', () => {
@@ -25,7 +23,7 @@ describe('expandUserEvents: 単発と数日にわたる予定', () => {
 	});
 
 	it('数日にわたる予定は、期間に少しでも重なれば、始まりの日で 1 件出し、終わりの日を持つ', () => {
-		const camp: UserEvent = {
+		const camp = {
 			...base,
 			startDate: '2026-10-05',
 			endDate: '2026-10-08',
@@ -38,7 +36,7 @@ describe('expandUserEvents: 単発と数日にわたる予定', () => {
 	});
 
 	it('時限で決めた予定は、時限の時刻に直し、時限の番号も持つ。複数の時限にまたがれる', () => {
-		const event: UserEvent = { ...base, time: { kind: 'period', from: 2, to: 3 } };
+		const event = { ...base, time: { kind: 'period', from: 2, to: 3 } };
 		expect(expandUserEvents([event], '2026-10-05', '2026-10-05')[0]).toMatchObject({
 			allDay: false,
 			start: '10:40',
@@ -48,13 +46,13 @@ describe('expandUserEvents: 単発と数日にわたる予定', () => {
 	});
 
 	it('終日と時刻の予定を、終日、時刻の順に並べる', () => {
-		const day: UserEvent = { ...base, id: 2, time: { kind: 'allDay' } };
-		const late: UserEvent = {
+		const day = { ...base, id: 2, time: { kind: 'allDay' } };
+		const late = {
 			...base,
 			id: 3,
 			time: { kind: 'time', start: '20:00', end: '21:00' },
 		};
-		const early: UserEvent = {
+		const early = {
 			...base,
 			id: 4,
 			time: { kind: 'time', start: '08:00', end: '09:00' },
@@ -66,7 +64,7 @@ describe('expandUserEvents: 単発と数日にわたる予定', () => {
 });
 
 describe('expandUserEvents: 繰り返し (ical.js)', () => {
-	const weekly: UserEvent = { ...base, rrule: 'FREQ=WEEKLY;BYDAY=MO,WE;INTERVAL=2' };
+	const weekly = { ...base, rrule: 'FREQ=WEEKLY;BYDAY=MO,WE;INTERVAL=2' };
 
 	it('隔週の月曜と水曜', () => {
 		expect(dates([weekly], '2026-10-05', '2026-11-10')).toEqual([
@@ -90,7 +88,7 @@ describe('expandUserEvents: 繰り返し (ical.js)', () => {
 	});
 
 	it('毎月の第 2 火曜と、月の 31 日 (31 日のない月は飛ばす)', () => {
-		const nth: UserEvent = {
+		const nth = {
 			...base,
 			startDate: '2026-10-13',
 			endDate: '2026-10-13',
@@ -102,7 +100,7 @@ describe('expandUserEvents: 繰り返し (ical.js)', () => {
 			'2026-12-08',
 			'2027-01-12',
 		]);
-		const last: UserEvent = {
+		const last = {
 			...base,
 			startDate: '2026-10-31',
 			endDate: '2026-10-31',
@@ -134,7 +132,7 @@ describe('expandUserEvents: 繰り返し (ical.js)', () => {
 	});
 
 	it('繰り返しの数日にわたる予定は、開始が期間の前でも、期間に重なる回を出す', () => {
-		const weeklyCamp: UserEvent = {
+		const weeklyCamp = {
 			...base,
 			startDate: '2026-10-05',
 			endDate: '2026-10-07',
@@ -153,7 +151,7 @@ describe('expandUserEvents: 繰り返し (ical.js)', () => {
 	});
 
 	it('終わりのない繰り返しでも、展開の回数に上限を置く', () => {
-		const daily: UserEvent = {
+		const daily = {
 			...base,
 			startDate: '1900-01-01',
 			endDate: '1900-01-01',

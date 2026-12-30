@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import type { BusPlatformTimetable, BusStopTimetable } from './bus.ts';
 import {
 	filterByDirection,
 	matchArrivals,
@@ -8,18 +7,13 @@ import {
 	uniqueStopsByName,
 } from './bus-direction.ts';
 
-const timesOf = (result: ReturnType<typeof filterByDirection>, day = 'weekday') =>
+const timesOf = (result, day = 'weekday') =>
 	result?.timetables.filter((t) => t.day === day).flatMap((t) => t.departures.map((d) => d.time)) ??
 	[];
 
 const GENERATION = { code: 20261001, name: '令和8年10月1日', current: true };
 
-function stopTimetable(
-	id: string,
-	name: string,
-	departures: { time: string; destination: string; via?: string; routes?: string[] }[],
-	day: BusPlatformTimetable['day'] = 'weekday',
-): BusStopTimetable {
+function stopTimetable(id, name, departures, day = 'weekday') {
 	return {
 		generatedAt: '2026-10-10T00:00:00.000Z',
 		generation: GENERATION,
@@ -90,7 +84,7 @@ describe('filterByDirection', () => {
 			[{ time: '10:00', destination: '赤川', via: 'はこだて未来大学' }],
 			'holiday',
 		);
-		const merged: BusStopTimetable = {
+		const merged = {
 			...kameda,
 			timetables: [...kameda.timetables, ...holiday.timetables],
 		};
@@ -106,11 +100,11 @@ describe('filterByDirection', () => {
 });
 
 describe('matchArrivals', () => {
-	const dep = (time: string, destination: string, routes = ['55A']) => ({
+	const dep = (time, destination, routes = ['55A']) => ({
 		time,
 		routes,
 		destination,
-		marks: [] as string[],
+		marks: [],
 	});
 
 	it('同じ行き先と系統で、あとに発車する便を、到着として 1 対 1 に結ぶ', () => {
@@ -145,7 +139,7 @@ describe('matchArrivals', () => {
 });
 
 describe('filterByDirection: 未来大の北側と南側', () => {
-	const dep = (time: string, destination: string, routes: string[], via?: string) => ({
+	const dep = (time, destination, routes, via) => ({
 		time,
 		destination,
 		routes,

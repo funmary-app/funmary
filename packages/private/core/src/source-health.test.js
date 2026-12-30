@@ -7,16 +7,15 @@ import {
 	recordFailure,
 	recordSuccess,
 	shouldAttempt,
-	type SourceHealth,
 } from './source-health.ts';
 
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
-const at = (iso: string) => new Date(iso);
+const at = (iso) => new Date(iso);
 const options = { intervalMs: HOUR };
 
 /** n 回続けて失敗した状態を作る。1 分ずつ後の時刻に記録する */
-function failTimes(n: number, health: SourceHealth = INITIAL_SOURCE_HEALTH) {
+function failTimes(n, health = INITIAL_SOURCE_HEALTH) {
 	let current = health;
 	let becameUnhealthy = false;
 	for (let i = 0; i < n; i++) {
@@ -99,11 +98,11 @@ describe('recordFailure', () => {
 	it('不調の間は、次の試行までの間隔を倍々に広げ、6 時間を上限にする', () => {
 		const start = at('2026-09-26T00:00:00Z');
 		let health = failTimes(2).health;
-		const gaps: number[] = [];
+		const gaps = [];
 		for (let i = 0; i < 6; i++) {
 			const result = recordFailure(health, start, 'x', options);
 			health = result.health;
-			gaps.push((health.nextAttemptAt!.getTime() - start.getTime()) / HOUR);
+			gaps.push((health.nextAttemptAt.getTime() - start.getTime()) / HOUR);
 		}
 		// 3 回目: 2 時間、4 回目: 4 時間、5 回目以降: 6 時間 (上限)
 		expect(gaps).toEqual([2, 4, 6, 6, 6, 6]);
@@ -143,7 +142,7 @@ describe('recordFailure', () => {
 			'あ'.repeat(1000),
 			options,
 		);
-		expect(health.lastError!.length).toBeLessThanOrEqual(300);
+		expect(health.lastError.length).toBeLessThanOrEqual(300);
 	});
 });
 

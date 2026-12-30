@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { detectChanges, type ScrapedChange, type TrackedChange } from './change-detection.ts';
+import { detectChanges } from './change-detection.ts';
 
 const TODAY = '2026-10-01';
 
-const scraped = (over: Partial<ScrapedChange> = {}): ScrapedChange => ({
+const scraped = (over = {}) => ({
 	kind: 'cancellation',
 	date: '2026-10-05',
 	period: 2,
@@ -17,7 +17,7 @@ const scraped = (over: Partial<ScrapedChange> = {}): ScrapedChange => ({
 	...over,
 });
 
-const tracked = (over: Partial<TrackedChange> = {}): TrackedChange => ({
+const tracked = (over = {}) => ({
 	...scraped(),
 	missingCount: 0,
 	withdrawn: false,
@@ -118,7 +118,7 @@ describe('detectChanges: 取り消し', () => {
 });
 
 describe('detectChanges: 件数の急な減少', () => {
-	const many = (n: number) =>
+	const many = (n) =>
 		Array.from({ length: n }, (_, i) => tracked({ period: (i % 6) + 1, lessonName: `授業 ${i}` }));
 
 	it('今回が半分未満なら、更新を見送り、前回と今回の件数を伝える', () => {

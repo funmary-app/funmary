@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_INVITE_SETTINGS, inviteIssuance, startOfJstMonth } from './invites.ts';
 
-const admin = { role: 'admin', permissions: [] } as const;
-const permitted = { role: 'user', permissions: ['invite:create'] } as const;
-const member = { role: 'user', permissions: [] } as const;
+const admin = { role: 'admin', permissions: [] };
+const permitted = { role: 'user', permissions: ['invite:create'] };
+const member = { role: 'user', permissions: [] };
 
 describe('inviteIssuance', () => {
 	it('既定は管理者のみで、管理者は上限なく発行できる', () => {
@@ -16,21 +16,21 @@ describe('inviteIssuance', () => {
 	});
 
 	it('許可したユーザーのモードでは、発行の権限を持つ人だけが、月の上限まで発行できる', () => {
-		const settings = { issuers: 'permitted', monthlyLimit: 3 } as const;
+		const settings = { issuers: 'permitted', monthlyLimit: 3 };
 		expect(inviteIssuance(permitted, settings, 1)).toEqual({ kind: 'member', remaining: 2 });
 		expect(inviteIssuance(member, settings, 0)).toEqual({ kind: 'not-allowed' });
 		expect(inviteIssuance(admin, settings, 10)).toEqual({ kind: 'admin' });
 	});
 
 	it('誰でものモードでは、全員が月の上限まで発行できる', () => {
-		const settings = { issuers: 'anyone', monthlyLimit: 2 } as const;
+		const settings = { issuers: 'anyone', monthlyLimit: 2 };
 		expect(inviteIssuance(member, settings, 0)).toEqual({ kind: 'member', remaining: 2 });
 		expect(inviteIssuance(member, settings, 2)).toEqual({ kind: 'limit-reached', limit: 2 });
 		expect(inviteIssuance(member, settings, 5)).toEqual({ kind: 'limit-reached', limit: 2 });
 	});
 
 	it('月の上限が 0 なら、管理者でない人は発行できない', () => {
-		const settings = { issuers: 'anyone', monthlyLimit: 0 } as const;
+		const settings = { issuers: 'anyone', monthlyLimit: 0 };
 		expect(inviteIssuance(member, settings, 0)).toEqual({ kind: 'limit-reached', limit: 0 });
 	});
 });

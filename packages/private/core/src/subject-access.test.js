@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { canEditSubject, canViewSubject, isSubjectSearchable } from './subject-access.ts';
 
 describe('canEditSubject', () => {
-	const user = { id: 'u1', role: 'user' as const };
-	const admin = { id: 'a1', role: 'admin' as const };
+	const user = { id: 'u1', role: 'user' };
+	const admin = { id: 'a1', role: 'admin' };
 
 	it('足した科目は、足した人と管理者が直せる。シラバスの科目は誰も直せない', () => {
 		expect(canEditSubject({ source: 'user', createdBy: 'u1' }, user)).toBe(true);
@@ -14,11 +14,11 @@ describe('canEditSubject', () => {
 });
 
 describe('canViewSubject', () => {
-	const user = { id: 'u1', role: 'user' as const };
-	const admin = { id: 'a1', role: 'admin' as const };
+	const user = { id: 'u1', role: 'user' };
+	const admin = { id: 'a1', role: 'admin' };
 
 	it('シラバスの科目と、public、link は誰でも見られる', () => {
-		for (const visibility of ['public', 'link'] as const) {
+		for (const visibility of ['public', 'link']) {
 			expect(canViewSubject({ source: 'user', visibility, createdBy: 'u2' }, user)).toBe(true);
 		}
 		expect(

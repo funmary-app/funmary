@@ -6,7 +6,6 @@ import {
 	semesterForRegistration,
 	semesterJustStarted,
 	termsOn,
-	type StoredTerm,
 } from './academic-terms.ts';
 
 describe('addDays', () => {
@@ -31,22 +30,17 @@ describe('estimateAcademicTerms', () => {
 			const [spring, fall] = estimateAcademicTerms(year);
 			expect(spring).toEqual({ term: 'spring', start: `${year}-04-01`, end: `${year}-07-31` });
 
-			expect(isoWeekday(fall!.start)).toBe(1);
-			expect(fall!.start.startsWith(`${year}-09-`)).toBe(true);
-			expect(Number(fall!.start.slice(8))).toBeGreaterThanOrEqual(15);
-			expect(Number(fall!.start.slice(8))).toBeLessThanOrEqual(21);
-			expect(fall!.end).toBe(`${year + 1}-01-31`);
-			expect(spring!.end < fall!.start).toBe(true);
+			expect(isoWeekday(fall.start)).toBe(1);
+			expect(fall.start.startsWith(`${year}-09-`)).toBe(true);
+			expect(Number(fall.start.slice(8))).toBeGreaterThanOrEqual(15);
+			expect(Number(fall.start.slice(8))).toBeLessThanOrEqual(21);
+			expect(fall.end).toBe(`${year + 1}-01-31`);
+			expect(spring.end < fall.start).toBe(true);
 		}
 	});
 });
 
-const stored = (
-	term: StoredTerm['term'],
-	start: string,
-	end: string,
-	source: StoredTerm['source'],
-): StoredTerm => ({ term, start, end, source });
+const stored = (term, start, end, source) => ({ term, start, end, source });
 
 describe('resolveAcademicTerms', () => {
 	it('何も保存されていなければ、前期と後期を推定で返し、推定と分かるようにする', () => {

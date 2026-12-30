@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { recurrenceToRrule, rruleToRecurrence, type Recurrence } from './user-events.ts';
+import { recurrenceToRrule, rruleToRecurrence } from './user-events.ts';
 
 describe('recurrenceToRrule と rruleToRecurrence', () => {
-	const roundTrip = (recurrence: Recurrence, startDate: string) => {
+	const roundTrip = (recurrence, startDate) => {
 		const rrule = recurrenceToRrule(recurrence, startDate);
 		return { rrule, back: rruleToRecurrence(rrule) };
 	};
@@ -69,7 +69,7 @@ describe('recurrenceToRrule と rruleToRecurrence', () => {
 	});
 
 	it('作った指定を、もとの形に読み戻せる', () => {
-		const cases: [Recurrence, string][] = [
+		const cases = [
 			[{ freq: 'daily', interval: 1, end: { kind: 'never' } }, '2026-10-05'],
 			[
 				{ freq: 'weekly', interval: 2, weekdays: [1, 3, 5], end: { kind: 'count', count: 8 } },
