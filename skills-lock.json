@@ -78,13 +78,6 @@
       "computedHash": "ed8a5a24b2cdcb2097e582aea04729f82bef426401428f0a0bf5364606ca793d",
       "commit": "658a9d0ff51e087300d864d8fa3569426337f997"
     },
-    "impeccable": {
-      "source": "pbakaus/impeccable",
-      "sourceType": "github",
-      "skillPath": ".agents/skills/impeccable/SKILL.md",
-      "computedHash": "077889e9782761360c17acbc2522af320d0dd0f928b09cd90884fa304f443a34",
-      "commit": "d41d9860b0094dcb68030657da63461212835aaa"
-    },
     "layia": {
       "source": "funmary-app/layia",
       "sourceType": "github",
