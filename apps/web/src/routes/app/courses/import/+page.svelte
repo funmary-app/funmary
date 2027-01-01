@@ -132,8 +132,7 @@
 			<ol>
 				<li>
 					下のリンクを、ブラウザのブックマークバーにドラッグして登録します。
-					<!-- ブックマークレットは、画面の経路ではない。サーバーが決まったコードから作った値だけを入れる -->
-					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- ブックマークレットは、画面の経路ではない。サーバーが決まったコードから作った値だけを入れる -->
 					<a class="bookmarklet" href={data.bookmarklet}>Funmary に時間割を取り込む</a>
 				</li>
 				<li>学生ポータルにログインし、時間割のページ (Pt/TimeTable) を開きます。</li>

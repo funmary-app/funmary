@@ -189,10 +189,9 @@
 	{/if}
 
 	{#if data.subject.syllabusUrl}
-		<!-- 大学のサイトへのリンク。サーバーが https のものだけを渡す -->
 		<ul class="links">
 			<li>
-				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- 大学のサイトへのリンク。サーバーが https のものだけを渡す -->
 				<a href={data.subject.syllabusUrl} target="_blank" rel="noopener noreferrer">
 					シラバスの原文 (大学のサイト)
 				</a>

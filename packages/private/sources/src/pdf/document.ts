@@ -1,6 +1,5 @@
 // pdfjs-dist (Mozilla) で PDF を開く。管理者が手元で 1 回動かす取り込みと、学年暦の定期処理で使う。
-// 型だけの宣言ファイルなので import では読めない。apps/web の svelte-check は src の宣言ファイルを拾わないため、ここで参照する
-// eslint-disable-next-line @typescript-eslint/triple-slash-reference
+// eslint-disable-next-line @typescript-eslint/triple-slash-reference -- 型だけの宣言ファイルなので import では読めない。apps/web の svelte-check は src の宣言ファイルを読まないため、ここで参照する
 /// <reference path="./pdf-worker.d.ts" />
 import type { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import type { PdfTextItem } from '../timetable-pdf/grid.ts';
