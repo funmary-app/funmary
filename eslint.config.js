@@ -73,6 +73,7 @@ export default defineConfig(
 		ignores: NOT_JAVASCRIPT,
 		rules: {
 			'@eslint-community/eslint-comments/require-description': 'error',
+			'@typescript-eslint/no-deprecated': 'error',
 			// 全角の数字の範囲も、半角と同じく見て分かる
 			'regexp/no-obscure-range': ['error', { allowed: ['alphanumeric', '０-９'] }],
 		},
