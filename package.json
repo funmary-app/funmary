@@ -27,6 +27,7 @@
 		"format:check": "prettier --check .",
 		"typecheck": "tsc --noEmit && pnpm --filter @funmary/web check",
 		"typecheck:ts6": "tsc6 --noEmit",
+		"knip": "knip --no-config-hints && knip --no-config-hints --cycles",
 		"test": "vitest run",
 		"test:watch": "vitest",
 		"test:mutation": "mutator --root packages/private/core",
@@ -60,6 +61,7 @@
 		"eslint-plugin-svelte": "catalog:",
 		"eslint-plugin-unicorn": "^81.0.2",
 		"globals": "catalog:",
+		"knip": "^6.59.0",
 		"layia": "catalog:",
 		"lint-staged": "catalog:",
 		"openapi-typescript": "^7.13.0",
@@ -67,7 +69,6 @@
 		"prettier-plugin-svelte": "catalog:",
 		"simple-git-hooks": "catalog:",
 		"svelte": "catalog:",
-		"svelte-eslint-parser": "catalog:",
 		"typescript": "npm:@typescript/typescript6@^6.0.2",
 		"typescript-eslint": "catalog:",
 		"vitest": "catalog:"

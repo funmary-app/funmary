@@ -79,6 +79,8 @@ jobs:
       - run: pnpm format:check
       # 手元の pnpm lint と違い、キャッシュを使わずにすべてのファイルを検査する
       - run: pnpm lint:ci
+      # 使っていないファイル、export、依存と、循環した読み込みを調べる
+      - run: pnpm knip
 
   typecheck:
     name: 型の検査
