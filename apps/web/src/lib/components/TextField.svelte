@@ -1,6 +1,7 @@
 <script lang="ts">
 	// SMUI の入力欄 (outlined) と、そのラベル。フォームはブラウザの標準のまま送る (name などは中の input に付く)
 	import { setContext } from 'svelte';
+	import { on } from 'svelte/events';
 	import type { HTMLInputAttributes, HTMLTextareaAttributes } from 'svelte/elements';
 	import Textfield from '@smui/textfield';
 
@@ -76,12 +77,12 @@
 		const input = root.querySelector<HTMLInputElement | HTMLTextAreaElement>('input, textarea');
 		const form = input?.form;
 		const sync = () => setTimeout(() => (value = input?.value ?? ''));
-		form?.addEventListener('reset', sync);
+		const removeReset = form && on(form, 'reset', sync);
 
 		return {
 			destroy: () => {
 				observer.disconnect();
-				form?.removeEventListener('reset', sync);
+				removeReset?.();
 			},
 		};
 	}

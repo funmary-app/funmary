@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import { on } from 'svelte/events';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import AboutApp, { type About } from '#lib/components/AboutApp.svelte';
@@ -30,8 +31,7 @@
 			else if (delta < -HIDE_THRESHOLD) headerHidden = false;
 			lastY = y;
 		}
-		window.addEventListener('scroll', onScroll, { passive: true });
-		return () => window.removeEventListener('scroll', onScroll);
+		return on(window, 'scroll', onScroll, { passive: true });
 	});
 
 	// 画面の下のタブの高さ (PC では隠すので 0)。下に出す知らせ (NotifySnackbar) を、タブに重ねずその上に出すのに使う

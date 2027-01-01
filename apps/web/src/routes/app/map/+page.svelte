@@ -378,7 +378,7 @@
 				</ul>
 			{/if}
 			<form method="dialog" class="dialog-actions">
-				<button class="text-button">閉じる</button>
+				<button type="submit" class="text-button">閉じる</button>
 			</form>
 		{/if}
 	</dialog>
