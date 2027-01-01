@@ -314,6 +314,9 @@ importers:
       '@typescript/native':
         specifier: npm:typescript@^7.1.2
         version: typescript@7.1.2
+      '@vitest/eslint-plugin':
+        specifier: ^1.6.30
+        version: 1.6.30(@typescript-eslint/eslint-plugin@8.79.0(@typescript-eslint/parser@8.79.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@7.1.2))(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@7.1.2))(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@7.1.2)(vitest@5.1.2(@types/node@24.19.5)(vite@8.4.6(@types/node@24.19.5)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1)))
       es-module-lexer:
         specifier: ^3.0.6
         version: 3.0.6
@@ -326,6 +329,9 @@ importers:
       eslint-plugin-hono:
         specifier: ^1.5.0
         version: 1.5.0(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))
+      eslint-plugin-playwright:
+        specifier: ^2.12.3
+        version: 2.12.3(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))
       eslint-plugin-svelte:
         specifier: 'catalog:'
         version: 3.24.1(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(svelte@5.63.0(@typescript-eslint/types@8.79.0))
@@ -1921,6 +1927,22 @@ packages:
     peerDependencies:
       valibot: ^1.5.0
 
+  '@vitest/eslint-plugin@1.6.30':
+    resolution: {integrity: sha512-PC8rqzXAoXGp3e9ScM6zglCh6zCKhv1ta9i/VqEWkzYcb+JLnfhrgL3dGh2LdW4GgDzpTIVcOkhT8ghPyX1XfQ==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      '@typescript-eslint/eslint-plugin': '*'
+      eslint: '>=8.57.0'
+      typescript: '>=6.0.0'
+      vitest: '*'
+    peerDependenciesMeta:
+      '@typescript-eslint/eslint-plugin':
+        optional: true
+      typescript:
+        optional: true
+      vitest:
+        optional: true
+
   '@vitest/mocker@5.1.2':
     resolution: {integrity: sha512-UGc97wUIy0Ji2+9GxzHEJiOhiwkaukgE7VYcUNnjpX3sWnwQ8XogmNXX4WyOukxYgKb8Nh2XFa7KId0ZjpmVhQ==}
     peerDependencies:
@@ -2516,6 +2538,12 @@ packages:
     engines: {node: '>=22.9.0', npm: '>=12.0.0'}
     peerDependencies:
       eslint: ^9.0.0 || ^10.0.0
+
+  eslint-plugin-playwright@2.12.3:
+    resolution: {integrity: sha512-aMDg5uFL7NMf1Ej4xVI9NdJGcS1dbOpPJ/OgkjAnuJI0IgW0hYjV7o2S/mC1Ob5hBw5Bz7qOz5FoUiz6OF//nA==}
+    engines: {node: '>=16.9.0'}
+    peerDependencies:
+      eslint: '>=8.40.0'
 
   eslint-plugin-svelte@3.24.1:
     resolution: {integrity: sha512-XYzp318u8UkDH4ZdRkdSomOYnwMTeJP2Zw9u6DuBj3mViFZD8zS+mhfTYq34plm3SH9eF7ZaiYJfQYq2xMhPHg==}
@@ -3175,6 +3203,7 @@ packages:
 
   openapi-typescript@7.13.0:
     resolution: {integrity: sha512-EFP392gcqXS7ntPvbhBzbF8TyBA+baIYEm791Hy5YkjDYKTnk/Tn5OQeKm5BIZvJihpp8Zzr4hzx0Irde1LNGQ==}
+    deprecated: openapi-typescript is in maintenance mode, and will not be getting any new updates or security fixes. please move to an alternative package.
     hasBin: true
     peerDependencies:
       typescript: ^5.x
@@ -5065,6 +5094,20 @@ snapshots:
     dependencies:
       valibot: 1.6.0(typescript@6.0.3)
 
+  '@vitest/eslint-plugin@1.6.30(@typescript-eslint/eslint-plugin@8.79.0(@typescript-eslint/parser@8.79.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@7.1.2))(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@7.1.2))(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@7.1.2)(vitest@5.1.2(@types/node@24.19.5)(vite@8.4.6(@types/node@24.19.5)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1)))':
+    dependencies:
+      '@typescript-eslint/scope-manager': 8.79.0
+      '@typescript-eslint/utils': 8.79.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@7.1.2)
+      eslint: 10.17.0(jiti@2.7.0)(supports-color@10.2.2)
+    optionalDependencies:
+      '@typescript-eslint/eslint-plugin': 8.79.0(@typescript-eslint/parser@8.79.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@7.1.2))(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@7.1.2)
+      typescript: '@typescript/typescript6@6.0.2'
+      vitest: 5.1.2(@types/node@24.19.5)(vite@8.4.6(@types/node@24.19.5)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1))
+    transitivePeerDependencies:
+      - '@typescript/native'
+      - supports-color
+      - tsrs
+
   '@vitest/mocker@5.1.2(vite@8.4.6(@types/node@24.19.5)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
@@ -5416,6 +5459,11 @@ snapshots:
   eslint-plugin-hono@1.5.0(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2)):
     dependencies:
       eslint: 10.17.0(jiti@2.7.0)(supports-color@10.2.2)
+
+  eslint-plugin-playwright@2.12.3(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2)):
+    dependencies:
+      eslint: 10.17.0(jiti@2.7.0)(supports-color@10.2.2)
+      globals: 17.15.1
 
   eslint-plugin-svelte@3.24.1(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(svelte@5.63.0(@typescript-eslint/types@8.79.0)):
     dependencies:
