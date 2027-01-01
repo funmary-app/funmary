@@ -204,7 +204,7 @@ function findAnchors(
 }
 
 /** 左端の、時限ごとの時刻の見出し (9:00、10:30、19:40 と、間の -) */
-const TIME_LABEL = /^(\d{1,2}:\d{2}|-)$/;
+const TIME_LABEL = /^(?:\d{1,2}:\d{2}|-)$/;
 
 const QUARTER_PREFIX = /^\s*([1-4])\s*Q\s*[:：]\s*/;
 
@@ -223,7 +223,7 @@ function splitTitle(title: string): { subject: string; teachers: string[] } {
 	for (const group of title.matchAll(/[（(]([^）)]*)[）)]?/g)) {
 		for (const name of (group[1] ?? '').split(/[,，、･・]/)) {
 			// 「佐藤直ほか」の「ほか」と「他」は、教員名ではない
-			const trimmed = name.replace(/\s*(ほか|他)\s*$/, '').trim();
+			const trimmed = name.replace(/\s*(?:ほか|他)\s*$/, '').trim();
 			if (trimmed !== '') teachers.push(trimmed);
 		}
 	}
@@ -352,7 +352,7 @@ function parseCell(
 }
 
 /** 「・科目名 クラス（教員）」の 1 件。隣り合う列がつながって、1 行に複数入ることがあるので、全体から探す */
-const INTENSIVE_ENTRY = /・\s*([^・（(]+?)\s+([0-9１-９][^\s（(]*)\s*[（(]([^）)]*)[）)]/g;
+const INTENSIVE_ENTRY = /・\s*((?:[^・（(\s]+\s+)+?)([0-9１-９][^\s（(]*)\s*[（(]([^）)]*)[）)]/g;
 
 /** 集中講義の行から、科目を取り出す。「・」で始まるのに 1 件も読めなければ、null */
 function parseIntensive(text: string): TimetablePdfIntensive[] | null {
