@@ -29,6 +29,7 @@
 		"typecheck:ts6": "tsc6 --noEmit",
 		"knip": "knip --no-config-hints && knip --no-config-hints --cycles",
 		"test": "vitest run",
+		"test:docs": "vitest run --project scripts scripts/docs.test.js scripts/package-graph.test.js",
 		"test:watch": "vitest",
 		"test:mutation": "mutator --root packages/private/core",
 		"test:e2e": "pnpm --filter @funmary/web test:e2e",
