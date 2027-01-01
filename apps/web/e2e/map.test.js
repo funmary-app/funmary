@@ -40,6 +40,15 @@ test.describe('マップ', () => {
 			);
 		});
 
+	/** seedRooms で授業を入れた日を選ぶ。画面の準備 (hydration) が済む前に選んでも画面に伝わらないので、日付の表示が変わるまで選び直す */
+	const selectSeededDate = (page) =>
+		expect(async () => {
+			await page.locator('input[type="date"]').fill('2026-10-13');
+			await expect(page.getByRole('button', { name: /^10\/13 \(火\)/ })).toBeVisible({
+				timeout: 1000,
+			});
+		}).toPass();
+
 	test('時限を選ぶと、教室を授業の有無で分けて出し、授業の詳細へ移れる', async ({ page }) => {
 		await oidc.setIdentity({ sub, email, email_verified: true, hd: 'fun.ac.jp' });
 		await signIn(page);
@@ -50,9 +59,8 @@ test.describe('マップ', () => {
 
 		await page.getByRole('link', { name: '教室の利用状況' }).click();
 		await expect(page).toHaveURL('/app/map');
-		await page.waitForLoadState('networkidle');
 
-		await page.locator('input[type="date"]').fill('2026-10-13');
+		await selectSeededDate(page);
 		await page.getByLabel('時限', { exact: true }).selectOption('2');
 		// 選んだ日付と時限は、URL に出さない
 		await expect(page).toHaveURL('/app/map');
@@ -86,9 +94,7 @@ test.describe('マップ', () => {
 		seedRooms('900021', [{ weekday: 2, period: 3, room: '595' }]);
 
 		await page.goto('/app/map');
-		// 画面の準備 (hydration) が済む前に選ぶと、選んだものが画面に伝わらない
-		await page.waitForLoadState('networkidle');
-		await page.locator('input[type="date"]').fill('2026-10-13');
+		await selectSeededDate(page);
 		await page.getByLabel('時限', { exact: true }).selectOption('2');
 		const map = page.getByRole('region', { name: '学内マップ' });
 		await expect(page.getByLabel('階', { exact: true })).toHaveValue('main-3');
@@ -129,9 +135,7 @@ test.describe('マップ', () => {
 		seedRooms('900022', [{ weekday: 2, period: 4, room: '363' }]);
 
 		await page.goto('/app/map');
-		// 画面の準備 (hydration) が済む前に選ぶと、選んだものが画面に伝わらない
-		await page.waitForLoadState('networkidle');
-		await page.locator('input[type="date"]').fill('2026-10-13');
+		await selectSeededDate(page);
 		await page.getByLabel('時限', { exact: true }).selectOption('4');
 		await page
 			.getByRole('region', { name: '学内マップ' })
@@ -172,8 +176,6 @@ test.describe('マップ', () => {
 		await signIn(page);
 
 		await page.goto('/app/map');
-		// 画面の準備 (hydration) が済む前に選ぶと、選んだものが画面に伝わらない
-		await page.waitForLoadState('networkidle');
 		await page.getByLabel('時限', { exact: true }).selectOption('other');
 		await expect(page.getByText('1 限より前と 6 限より後の授業は、まだ出せません。')).toBeVisible();
 		await expect(page.getByRole('region', { name: /授業あり/ })).toHaveCount(0);

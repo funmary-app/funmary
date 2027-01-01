@@ -522,8 +522,10 @@ test.describe('学内のネットワーク', () => {
 		seedSubjects((database) => {
 			database.sqlite.prepare("DELETE FROM settings WHERE key = 'campus-ip-ranges'").run();
 		});
+
 	// 手元では DB が残るので、前の実行で登録した範囲を消してから始める
 	test.beforeEach(clearRanges);
+
 	test.afterAll(clearRanges);
 
 	const openPage = async (page) => {
@@ -574,17 +576,9 @@ test.describe('学内のネットワーク', () => {
 	test('いまのアドレスが登録済みかを、押す前から出し、ボタンで登録できる', async ({ page }) => {
 		await openPage(page);
 		const address = (await page.locator('.address code').innerText()).trim();
-		// 接続元が IPv6 の環境 (localhost が ::1 になるとき) では、登録できないことだけを確かめる
-		const isIpv4 = /^\d+\.\d+\.\d+\.\d+$/.test(address);
 		const current = page.getByRole('region', { name: 'いまの接続' });
 		const own = current.getByRole('button', { name: 'このアドレスだけを登録する' });
 		const subnet = current.getByRole('button', { name: '同じ範囲 (/24) を登録する' });
-		if (!isIpv4) {
-			await expect(current).toContainText('登録できません');
-			await expect(own).toBeDisabled();
-			await expect(subnet).toBeDisabled();
-			return;
-		}
 
 		await expect(current).toContainText('未登録');
 		await expect(own).toBeEnabled();
