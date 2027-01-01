@@ -78,6 +78,13 @@ describe('文書', () => {
 		).toEqual([]);
 	});
 
+	it.each(documents)('%s に書いた、リポジトリの中のパスがある', (file) => {
+		const paths = [
+			...read(file).matchAll(/`((?:apps|packages|scripts|deploy|docs|\.github)\/[\w./-]+)`/g),
+		].map(([, path = '']) => path);
+		expect(paths.filter((path) => !existsSync(join(root, path)))).toEqual([]);
+	});
+
 	it('AGENTS.md のスキルの一覧が、.agents/skills と同じ', () => {
 		const section = read('AGENTS.md').split('\n## スキル\n')[1] ?? '';
 		const listed = [...section.matchAll(/^\| (`[^|]+) \|/gm)].flatMap(([, cell = '']) =>
