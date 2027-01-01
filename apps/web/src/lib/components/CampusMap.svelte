@@ -2,6 +2,7 @@
 	import Panzoom, { type PanzoomObject } from '@panzoom/panzoom';
 	import type { Snippet } from 'svelte';
 	import type { Attachment } from 'svelte/attachments';
+	import { on } from 'svelte/events';
 	import IconFitScreen from '~icons/material-symbols/fit-screen-outline';
 	import IconZoomIn from '~icons/material-symbols/zoom-in';
 	import IconZoomOut from '~icons/material-symbols/zoom-out';
@@ -109,15 +110,14 @@
 			if (delta > 0 && instance.getScale() <= 1) return;
 			instance.zoomWithWheel(event);
 		};
-		element.addEventListener('panzoomchange', onChange);
-		element.addEventListener('panzoomstart', onStart);
-		element.addEventListener('panzoompan', onPan);
-		viewport.addEventListener('wheel', onWheel, { passive: false });
+		const removeListeners = [
+			on(element, 'panzoomchange', onChange),
+			on(element, 'panzoomstart', onStart),
+			on(element, 'panzoompan', onPan),
+			on(viewport, 'wheel', onWheel, { passive: false }),
+		];
 		return () => {
-			element.removeEventListener('panzoomchange', onChange);
-			element.removeEventListener('panzoomstart', onStart);
-			element.removeEventListener('panzoompan', onPan);
-			viewport.removeEventListener('wheel', onWheel);
+			for (const remove of removeListeners) remove();
 			instance.destroy();
 			panzoom = undefined;
 		};

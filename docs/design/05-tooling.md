@@ -57,7 +57,7 @@ tsconfig では、6 系で非推奨になった設定 (`baseUrl`、`moduleResolu
 
 ## 5.3 ESLint と Prettier
 
-`eslint.config.js` はフラットな設定で 1 つにまとめます。ESLint の推奨に加えて、typescript-eslint の `recommendedTypeChecked`、eslint-plugin-svelte の推奨、Prettier との衝突を防ぐ設定を重ねています。API のパッケージ (`packages/private/api`) には、eslint-plugin-hono の推奨と `hono/route-grouping` もかけます。同じパスのルートが離れていると、そのパスで受け付けるメソッドを見落としやすいためです。単体テストには @vitest/eslint-plugin、E2E テストには eslint-plugin-playwright の推奨をかけ、`.only` の消し忘れ、条件しだいで実行されない検証、不安定な待ち方などを見つけます。正規表現には eslint-plugin-regexp の推奨をかけ、入力によって極端に遅くなる書き方や、使っていないグループなどを見つけます。学内マップのデータ (`.layia`) は、`@layia/eslint-plugin` の推奨の設定で、書き間違いと部屋の重なりなどを調べます。
+`eslint.config.js` はフラットな設定で 1 つにまとめます。ESLint の推奨に加えて、typescript-eslint の `recommendedTypeChecked`、eslint-plugin-svelte の推奨、Prettier との衝突を防ぐ設定を重ねています。API のパッケージ (`packages/private/api`) には、eslint-plugin-hono の推奨と `hono/route-grouping` もかけます。同じパスのルートが離れていると、そのパスで受け付けるメソッドを見落としやすいためです。単体テストには @vitest/eslint-plugin、E2E テストには eslint-plugin-playwright の推奨をかけ、`.only` の消し忘れ、条件しだいで実行されない検証、不安定な待ち方などを見つけます。正規表現には eslint-plugin-regexp の推奨をかけ、入力によって極端に遅くなる書き方や、使っていないグループなどを見つけます。`eslint-disable` には、@eslint-community/eslint-plugin-eslint-comments で、理由を書くことを求めます。`packages/private/core` では、Node.js のモジュールの import、`fetch`、現在時刻の取得を禁止し、I/O が入らないようにします。学内マップのデータ (`.layia`) は、`@layia/eslint-plugin` の推奨の設定で、書き間違いと部屋の重なりなどを調べます。
 
 プラグインは推奨の設定から始め、指摘されたらコードのほうを直します。ルールを無効にするのは、誤検出が多いときと、直すとコードが悪くなるときだけで、理由を `eslint.config.js` か `eslint-disable` の行に書きます。警告を見過ごさないよう、`--max-warnings 0` で警告も失敗にします。
 
