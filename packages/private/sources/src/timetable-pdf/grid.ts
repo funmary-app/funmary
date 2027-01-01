@@ -125,7 +125,7 @@ interface Line {
 
 /** 同じ列の文字を、同じ行 (y がほぼ同じ) ごとにまとめ、上から下に並べる */
 function toLines(items: readonly PdfTextItem[], options: TimetablePdfOptions): Line[] {
-	const sorted = [...items].sort((a, b) => b.y - a.y || a.x - b.x);
+	const sorted = items.toSorted((a, b) => b.y - a.y || a.x - b.x);
 	const lines: { y: number; parts: PdfTextItem[] }[] = [];
 	for (const item of sorted) {
 		const last = lines.at(-1);
@@ -135,7 +135,7 @@ function toLines(items: readonly PdfTextItem[], options: TimetablePdfOptions): L
 	return lines.map((line) => ({
 		y: line.y,
 		text: line.parts
-			.sort((a, b) => a.x - b.x)
+			.toSorted((a, b) => a.x - b.x)
 			.map((p) => p.text)
 			.join(''),
 	}));
@@ -146,7 +146,7 @@ function toLines(items: readonly PdfTextItem[], options: TimetablePdfOptions): L
  * 幅が分からない断片は、つなげない
  */
 function mergeAdjacent(items: readonly PdfTextItem[], options: TimetablePdfOptions): PdfTextItem[] {
-	const sorted = [...items].sort((a, b) => b.y - a.y || a.x - b.x);
+	const sorted = items.toSorted((a, b) => b.y - a.y || a.x - b.x);
 	const merged: PdfTextItem[] = [];
 	for (const item of sorted) {
 		const last = merged.at(-1);
@@ -259,8 +259,6 @@ const draftBottom = (draft: DraftEntry) => draft.lines.at(-1)!.y;
 
 /** y から、科目の行の範囲 (上端から下端) までの距離。範囲の中なら 0 */
 function distance(draft: DraftEntry, y: number): number {
-	const all = [...draft.lines.map((l) => l.y), ...(draft.notes.length ? [] : [])];
-	void all;
 	const top = draftTop(draft);
 	const bottom = draftBottom(draft);
 	if (y > top) return y - top;
@@ -328,7 +326,7 @@ function parseCell(
 	return drafts.map((draft): TimetablePdfEntry => {
 		// ※ の注記に当たる行を除いた、科目の全文
 		const noteYs = new Set(
-			draft.lines.filter((l) => l.text.trim().startsWith('※')).map((l) => l.y),
+			draft.lines.filter((l) => l.text.trimStart().startsWith('※')).map((l) => l.y),
 		);
 		const body = draft.lines
 			.filter((l) => !noteYs.has(l.y))
@@ -475,7 +473,7 @@ export function parseTimetableItems(
 					i.x < limitX,
 			),
 			options,
-		).filter((i) => i.text.trim().startsWith('・'));
+		).filter((i) => i.text.trimStart().startsWith('・'));
 		for (const item of region) {
 			const parsed = parseIntensive(item.text);
 			if (parsed) intensive.push(...parsed);
