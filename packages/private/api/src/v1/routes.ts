@@ -157,7 +157,7 @@ const NotificationsQuery = v.object({
 const BusStopParam = v.object({ stopId: v.pipe(v.string(), v.minLength(1), v.maxLength(32)) });
 
 const BusStopQuery = v.object({
-	generation: v.optional(v.pipe(v.string(), v.regex(/^[0-9]{8}$/), v.transform(Number))),
+	generation: v.optional(v.pipe(v.string(), v.regex(/^\d{8}$/), v.transform(Number))),
 });
 
 const BusNextQuery = v.object({

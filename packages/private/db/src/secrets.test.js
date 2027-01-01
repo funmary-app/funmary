@@ -40,7 +40,7 @@ describe('generateToken と hashToken', () => {
 	it('トークンは URL にそのまま入る形で、毎回違う', () => {
 		const tokens = new Set(Array.from({ length: 100 }, () => generateToken()));
 		expect(tokens.size).toBe(100);
-		for (const token of tokens) expect(token).toMatch(/^[A-Za-z0-9_-]{43}$/);
+		for (const token of tokens) expect(token).toMatch(/^[\w-]{43}$/);
 	});
 
 	it('ハッシュは SHA-256 の 16 進数で、同じトークンなら同じになる', () => {

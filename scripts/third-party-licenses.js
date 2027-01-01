@@ -12,7 +12,7 @@ import { join } from 'node:path';
  * @property {string} [homepage]
  */
 
-const LICENSE_FILE = /^(licen[cs]e|copying|notice)(\.[a-z]+)?$/i;
+const LICENSE_FILE = /^(?:licen[cs]e|copying|notice)(?:\.[a-z]+)?$/i;
 
 /**
  * pnpm が本番の依存として数えるパッケージの、名前、版、ライセンス、ライセンス文を並べる

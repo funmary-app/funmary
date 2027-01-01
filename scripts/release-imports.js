@@ -17,7 +17,7 @@ export function externalImports(code) {
 		// import.meta には specifier がない。テンプレート文字列の動的な import は、決まらないので除く
 		const specifier = 'specifier' in entry ? entry.specifier : undefined;
 		if (specifier == null || ('glob' in entry && entry.glob)) return [];
-		if (/^(\.|\/|node:|data:|file:)/.test(specifier)) return [];
+		if (/^(?:\.|\/|node:|data:|file:)/.test(specifier)) return [];
 		if (builtinModules.includes(specifier)) return [];
 		return [specifier];
 	});

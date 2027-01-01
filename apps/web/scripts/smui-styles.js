@@ -48,7 +48,7 @@ export function smuiStyles() {
 		name: 'funmary-smui-styles',
 		transform(code, id) {
 			// node_modules の中 (SMUI 自身) と、CSS などの仮想モジュール (?svelte&type=style) は見ない
-			if (id.includes('/node_modules/') || id.includes('?') || !/\.(svelte|ts|js)$/.test(id))
+			if (id.includes('/node_modules/') || id.includes('?') || !/\.(?:svelte|ts|js)$/.test(id))
 				return;
 			const transformed = withSmuiStyles(code);
 			return transformed === undefined ? undefined : { code: transformed, map: null };

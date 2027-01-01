@@ -6,7 +6,7 @@ export interface RoomUsage<T> {
 	readonly lessons: readonly T[];
 }
 
-const ONLINE = /^(オンライン|online)$/i;
+const ONLINE = /^(?:オンライン|online)$/i;
 /** 「オンライン (593)」。教室から配信するので、その教室を使う */
 const ONLINE_FROM_ROOM = /^(?:オンライン|online)\s*\((.+)\)$/i;
 /**

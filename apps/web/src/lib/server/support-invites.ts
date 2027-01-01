@@ -32,7 +32,7 @@ export interface SupportInvite {
 	readonly revokedAt: string | null;
 }
 
-const CODE_PATTERN = /^[A-Za-z0-9-]{2,32}$/;
+const CODE_PATTERN = /^[A-Z0-9-]{2,32}$/i;
 const INVITE_URL_PATTERN =
 	/^https:\/\/(?:discord\.gg\/|(?:www\.)?discord(?:app)?\.com\/invite\/)([^/?#\s]+)\/?$/;
 

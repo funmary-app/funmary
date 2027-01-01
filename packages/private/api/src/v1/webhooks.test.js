@@ -13,7 +13,7 @@ describe('WEBHOOK_EVENT_TYPES', () => {
 			.filter((name) => name !== undefined);
 		const names = sent.filter((name) => WEBHOOK_EVENT_TYPES.includes(name));
 		expect(new Set(names)).toEqual(new Set(WEBHOOK_EVENT_TYPES));
-		const table = /TYPE_NAMES[\s\S]*?\{([\s\S]*?)\};/.exec(source)?.[1] ?? '';
+		const table = /TYPE_NAMES[^{]*\{([^}]*)\};/.exec(source)?.[1] ?? '';
 		const inTable = [...table.matchAll(/:\s*'([a-z_.]+)'/g)].map((m) => m[1]);
 		expect(inTable.sort()).toEqual([...WEBHOOK_EVENT_TYPES].sort());
 	});

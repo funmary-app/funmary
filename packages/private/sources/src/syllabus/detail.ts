@@ -66,8 +66,8 @@ const TERMS = new Map<string, Term>([
 function termFrom(label: string | undefined, name: string): Term | undefined {
 	// 開講期と授業名は、つなげずに別々に見る (前期 + 集中講義入門を、前期集中と読まないため)
 	for (const text of [normalizeLabel(name), normalizeLabel(label ?? '')]) {
-		if (/(夏[期季]?|前期)集中/.test(text)) return 'summer-intensive';
-		if (/(冬[期季]?|後期)集中/.test(text)) return 'winter-intensive';
+		if (/(?:夏[期季]?|前期)集中/.test(text)) return 'summer-intensive';
+		if (/(?:冬[期季]?|後期)集中/.test(text)) return 'winter-intensive';
 	}
 	return label === undefined ? undefined : TERMS.get(normalizeLabel(label));
 }
