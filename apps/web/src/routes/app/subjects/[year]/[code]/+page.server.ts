@@ -2,7 +2,7 @@
 // シラバスにない授業として足した科目は、足した人と管理者が直したり消したりできる。
 import { error, fail, redirect, type Actions, type ServerLoad } from '@sveltejs/kit';
 import { getSubjectDetail, type SubjectDetail } from '@funmary/api';
-import { canEditSubject } from '@funmary/core';
+import { canEditSubject, isEmailAddress } from '@funmary/core';
 import type { SubjectVisibility } from '@funmary/db';
 import { CHANGE_STATUS, describeClassChange } from '#lib/class-change-label.ts';
 import { parseSlotFields } from '#lib/server/course-form.ts';
@@ -19,8 +19,6 @@ import { requireSignedIn } from '#lib/server/admin.ts';
 const httpsOnly = (url: string | null) => (url?.startsWith('https://') ? url : null);
 
 const VISIBILITIES: readonly SubjectVisibility[] = ['public', 'link', 'private'];
-
-const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 /** URL (/app/subjects/<年度>/<シラバスの番号>) の科目。なければ、見えなければ 404 */
 function findSubject(
@@ -220,7 +218,7 @@ export const actions: Actions = {
 		}
 		const value = (await request.formData()).get('email');
 		const email = typeof value === 'string' ? value.trim() : '';
-		if (!EMAIL.test(email)) return fail(400, { error: 'メールアドレスを入れてください。' });
+		if (!isEmailAddress(email)) return fail(400, { error: 'メールアドレスを入れてください。' });
 		getServices().accessGrants.grant('subject', subject.id, email, new Date());
 		return { message: `${email} を招待しました。` };
 	},

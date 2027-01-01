@@ -1,5 +1,6 @@
 // 環境変数を読み、型の付いた設定にする。ファイルは読まない (.env はエントリーポイントで読み込む)。
 // 誤りの説明には、受け取った値を載せない。パスワードや鍵がログに残らないようにするため。
+import { isEmailAddress } from '@funmary/core';
 import * as v from 'valibot';
 
 export type Mode = 'production' | 'development';
@@ -135,7 +136,7 @@ const IPV4_RANGE = v.pipe(
 );
 const EMAIL = v.pipe(
 	v.string(),
-	v.regex(/^[^@\s]+@[^@\s]+\.[^@\s]+$/, 'メールアドレスをカンマ区切りで書いてください'),
+	v.check(isEmailAddress, 'メールアドレスをカンマ区切りで書いてください'),
 );
 const DOMAIN = v.pipe(
 	v.string(),

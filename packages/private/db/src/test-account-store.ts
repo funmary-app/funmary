@@ -1,5 +1,6 @@
 // 管理者が用意するテストアカウント。大学のアカウントでない Google のアカウントでも、ログインして試せるようにする。
 // 管理者ごとに持ち、利用者のデータは引き継がない。必要なときだけ、管理者の履修科目、曜日と時限、予定を写す。
+import { isEmailAddress } from '@funmary/core';
 import { and, eq, sql } from 'drizzle-orm';
 import type { Database } from './database.ts';
 import {
@@ -12,8 +13,6 @@ import {
 
 /** 管理者 1 人が持てる数。この上限で、ログインできるアカウントが際限なく増えないようにする */
 export const MAX_TEST_ACCOUNTS_PER_ADMIN = 5;
-
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export interface TestAccount {
 	readonly id: number;
@@ -98,7 +97,7 @@ export function createTestAccountStore(database: Database): TestAccountStore {
 		},
 		add(ownerId, rawEmail, { universityDomains }, now) {
 			const email = rawEmail.trim().toLowerCase();
-			if (!EMAIL.test(email) || email.length > 254) return { kind: 'invalid' };
+			if (!isEmailAddress(email)) return { kind: 'invalid' };
 			const domain = email.slice(email.lastIndexOf('@') + 1);
 			if (universityDomains.some((allowed) => allowed.toLowerCase() === domain)) {
 				return { kind: 'university' };

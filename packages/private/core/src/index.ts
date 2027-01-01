@@ -8,6 +8,7 @@ export {
 	type CalendarDate,
 	type Weekday,
 } from './calendar-date.ts';
+export { isEmailAddress } from './email-address.ts';
 export { findNextLesson, type NextLesson } from './next-lesson.ts';
 export {
 	estimateAcademicTerms,

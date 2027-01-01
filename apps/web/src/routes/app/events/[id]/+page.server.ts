@@ -1,6 +1,6 @@
 // 予定を直す、消す。持ち主の予定だけを開ける。ほかの人の予定は、見つからないことにする。
 import { error, fail, redirect, type Actions, type ServerLoad } from '@sveltejs/kit';
-import { addDays, jstDateTime } from '@funmary/core';
+import { addDays, isEmailAddress, jstDateTime } from '@funmary/core';
 import { expandUserEvents } from '@funmary/core/event-expansion';
 import { echoFormValues, parseEventForm, toFormValues } from '#lib/event-form.ts';
 import { formatEventTime } from '#lib/event-label.ts';
@@ -14,7 +14,6 @@ const LOOK_AHEAD_DAYS = 400;
 
 const parseId = (value: string | undefined) =>
 	value && /^[1-9]\d{0,9}$/.test(value) ? Number(value) : null;
-const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 export const load: ServerLoad = ({ locals, params, url }) => {
 	requireSignedIn(locals);
@@ -97,7 +96,7 @@ export const actions: Actions = {
 		}
 		const value = (await request.formData()).get('email');
 		const email = typeof value === 'string' ? value.trim() : '';
-		if (!EMAIL.test(email)) return fail(400, { error: 'メールアドレスを入れてください。' });
+		if (!isEmailAddress(email)) return fail(400, { error: 'メールアドレスを入れてください。' });
 		services.accessGrants.grant('event', id, email, new Date());
 		return { message: `${email} を招待しました。` };
 	},
