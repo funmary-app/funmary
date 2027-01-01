@@ -26,8 +26,8 @@
       "source": "mattpocock/skills",
       "sourceType": "github",
       "skillPath": "skills/engineering/code-review/SKILL.md",
-      "computedHash": "ce86b40a3d1648a0018b712f0c70704e6c2316b2a9b9e915ab116916a31273dc",
-      "commit": "5863806dd4e15c63174bee4e7515a4256792ecfa"
+      "computedHash": "1bcd7a01fbe7aac807def8ae9248b2c30ee8ccf0c4b66971de1b2f44eb8fcd9f",
+      "commit": "558baad362af1352fb24c7998d758ba15ed8d581"
     },
     "codebase-design": {
       "source": "mattpocock/skills",
@@ -75,8 +75,8 @@
       "source": "ayghri/i-have-adhd",
       "sourceType": "github",
       "skillPath": "skills/i-have-adhd/SKILL.md",
-      "computedHash": "894c54f32643b3ff9f626bbb758f12a704c354dbf8ce6b4939f7971a16827ae1",
-      "commit": "1ecea1993b7fce257ffbd686c070948b5e07eda6"
+      "computedHash": "ed8a5a24b2cdcb2097e582aea04729f82bef426401428f0a0bf5364606ca793d",
+      "commit": "658a9d0ff51e087300d864d8fa3569426337f997"
     },
     "impeccable": {
       "source": "pbakaus/impeccable",
@@ -108,10 +108,10 @@
     },
     "mutation-test-loop": {
       "source": "mizchi/mutator",
-      "commit": "0aa753eb65f9c35f7b5a99616b4f9381bb841c21",
+      "commit": "d452f084b4f239b42e37eb0f83b017d276fc6e92",
       "sourceType": "github",
       "skillPath": ".claude/skills/mutation-test-loop/SKILL.md",
-      "computedHash": "fe4dad01abc3749fce05f48fe93750eeac9ea9f903530bc624738b9aefbcf308"
+      "computedHash": "bac19644f5e2cdf283264225861f98c53c555dc7932b7c72b87be73d01b34b72"
     },
     "natural-japanese": {
       "source": "coji/natural-japanese",
@@ -124,8 +124,8 @@
       "source": "nwiizo/oi-owarasero",
       "sourceType": "github",
       "skillPath": "skills/oi-owarasero/SKILL.md",
-      "computedHash": "d2126b3ca568ffb3962ba4bc0f7a9f2f909b30399b451a3b0ff85757a2ecc8c4",
-      "commit": "2e5f40bc1e63302d62574a513536def448efc5e7"
+      "computedHash": "b761d053c9a8bbb05b1b32a4e2fca1454fa58d43ed2bd0c3111bd450ecdc9caf",
+      "commit": "7dc8cfc0c4313f7dbac0b78f0afe8f778b0d8dd2"
     },
     "performance": {
       "source": "addyosmani/web-quality-skills",
@@ -145,8 +145,8 @@
       "source": "microsoft/playwright-cli",
       "sourceType": "github",
       "skillPath": "skills/playwright-cli/SKILL.md",
-      "computedHash": "d3c50339092b670cdda1ba2bed0bdee1c34247cdf70df475e8b7d83983a39e79",
-      "commit": "99c4eb2566153f37fb104e5dbf894fb9c785e17d"
+      "computedHash": "96f6387ae279535deef88f8cb397c60b5bc4a3902c7f987e1b44920f746cd277",
+      "commit": "030f1f2d2e9462631507ec8a4957d79d5f9ae5c5"
     },
     "pnpm": {
       "source": "antfu/skills",
@@ -187,8 +187,8 @@
       "source": "mattpocock/skills",
       "sourceType": "github",
       "skillPath": "skills/engineering/tdd/SKILL.md",
-      "computedHash": "e3e0f78ff1c2d52ffefa0378baa1e80e129d359288cf9a56f4e59afcd2aac86c",
-      "commit": "5863806dd4e15c63174bee4e7515a4256792ecfa"
+      "computedHash": "bffd3030bb0bf970d839dbff3e643492a45932d2a33e61edc8f193f4f69159a1",
+      "commit": "558baad362af1352fb24c7998d758ba15ed8d581"
     },
     "test-driven-development": {
       "source": "obra/superpowers",
@@ -229,8 +229,8 @@
       "source": "vercel-labs/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/web-design-guidelines/SKILL.md",
-      "computedHash": "4f68ae07187fb0d1fb78c88b503d089da4cf5a9d9625d1f2e425b1590bf96d92",
-      "commit": "1a2c79d4e6c4a2283dc2c614b6538cbe1ed5ca62"
+      "computedHash": "5994e4cfd86144903d2ba750f862b9e36af15e3297aac983679e347b99f6cb71",
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97"
     }
   }
 }
