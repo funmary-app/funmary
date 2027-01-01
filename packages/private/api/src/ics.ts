@@ -6,7 +6,7 @@ import ICAL from 'ical.js';
 ICAL.foldLength = 74;
 
 /** 1 回分の授業。日付は YYYY-MM-DD、時刻は日本時間の HH:MM */
-export interface CalendarLesson {
+interface CalendarLesson {
 	readonly date: string;
 	readonly period: number;
 	/** 時限の時刻。分からない時限なら null で、終日の予定にする */
@@ -28,7 +28,7 @@ export interface CalendarLesson {
 }
 
 /** 振替授業日や全学の休講日など、終日の予定 */
-export interface CalendarDayEvent {
+interface CalendarDayEvent {
 	readonly date: string;
 	readonly summary: string;
 }

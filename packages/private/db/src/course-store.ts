@@ -6,7 +6,7 @@ import type { Database } from './database.ts';
 import { courseRegistrations, subjects, timetableSlots, users } from './schema.ts';
 
 /** 利用者のポータルの時間割から読んだ、1 つのコマ (検査を通ったもの) */
-export interface PortalCell {
+interface PortalCell {
 	readonly lessonId: string;
 	readonly year: number;
 	readonly weekday: number | null;
@@ -23,7 +23,7 @@ export interface SlotConflict {
 	readonly importedRoom: string | null;
 }
 
-export interface ImportResult {
+interface ImportResult {
 	/** 新しく履修登録した科目の数 */
 	readonly registered: number;
 	readonly slotsAdded: number;
@@ -34,7 +34,7 @@ export interface ImportResult {
 	readonly conflicts: readonly SlotConflict[];
 }
 
-export interface StoredSlot {
+interface StoredSlot {
 	readonly weekday: number;
 	readonly period: number;
 	readonly room: string | null;
@@ -42,7 +42,7 @@ export interface StoredSlot {
 	readonly createdBy: string | null;
 }
 
-export type SlotSource = StoredSlot['source'];
+type SlotSource = StoredSlot['source'];
 
 /** 科目ごとに共有する枠を 1 つ足すための値 */
 export interface SharedSlotInput {
@@ -52,7 +52,7 @@ export interface SharedSlotInput {
 	readonly room: string | null;
 }
 
-export interface AddSlotsResult {
+interface AddSlotsResult {
 	readonly added: number;
 	/** 空だった教室を埋めた枠の数 */
 	readonly updated: number;

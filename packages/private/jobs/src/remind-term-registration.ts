@@ -15,7 +15,7 @@ const NOTIFY_DAYS = 7;
 
 const SEMESTER_LABELS = { spring: '前期', fall: '後期' } as const;
 
-export interface TermRegistrationNotification {
+interface TermRegistrationNotification {
 	readonly userId: string;
 	readonly kind: 'termStart';
 	readonly title: string;

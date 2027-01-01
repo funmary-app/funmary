@@ -3,7 +3,7 @@
 import { isEmailAddress } from '@funmary/core';
 import * as v from 'valibot';
 
-export type Mode = 'production' | 'development';
+type Mode = 'production' | 'development';
 
 export interface Config {
 	readonly mode: Mode;
@@ -62,7 +62,7 @@ export interface Config {
 	readonly contactEmail: string | undefined;
 }
 
-export interface ConfigIssue {
+interface ConfigIssue {
 	/** 直すべき環境変数の名前 */
 	readonly name: string;
 	/** どう直すか。秘密の値は載せない */

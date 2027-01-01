@@ -14,7 +14,7 @@ export interface GoogleClaims {
 	readonly name?: string;
 }
 
-export interface ExistingUser {
+interface ExistingUser {
 	readonly id: string;
 	readonly status: 'active' | 'suspended';
 	readonly role: 'user' | 'moderator' | 'admin';

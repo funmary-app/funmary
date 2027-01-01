@@ -6,7 +6,7 @@ import { DEFAULT_PERIODS } from './periods.ts';
 const MAX_ROOM_LENGTH = 100;
 const MAX_ABBREVIATION_LENGTH = 100;
 
-export interface SlotInput {
+interface SlotInput {
 	/** 1 (月) から 6 (土) */
 	readonly weekday: number;
 	readonly period: number;

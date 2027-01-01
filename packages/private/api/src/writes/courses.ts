@@ -46,7 +46,7 @@ export interface CourseSummary {
 }
 
 /** 書き込んだあとの、その科目の自分の状態。エージェントが、利用者に報告できるように返す */
-export interface CourseState {
+interface CourseState {
 	readonly subject: CourseSummary;
 	readonly registered: boolean;
 	readonly personalSlots: readonly {

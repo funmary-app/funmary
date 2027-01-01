@@ -11,7 +11,7 @@ export interface TermsGate {
 export const TERMS_REQUIRED = 'terms-required' as const;
 
 /** 公開 API が返すエラーの種類 (error の値)。クライアントは、この値で見分ける */
-export const TERMS_NOT_ACCEPTED = 'terms_not_accepted';
+const TERMS_NOT_ACCEPTED = 'terms_not_accepted';
 
 /** 人と AI エージェントが読む説明。何が起きていて、何をすればよいかを書く */
 export function termsRequiredMessage(consentUrl: string): string {

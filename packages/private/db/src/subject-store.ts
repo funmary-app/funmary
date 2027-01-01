@@ -6,7 +6,7 @@ import { and, desc, eq, max } from 'drizzle-orm';
 import type { Database } from './database.ts';
 import { subjects } from './schema.ts';
 
-export interface SubjectInput {
+interface SubjectInput {
 	readonly academicYear: number;
 	/** シラバスの番号 (授業コード) */
 	readonly syllabusId: string;
@@ -33,13 +33,13 @@ export interface StoredSubject extends SubjectInput {
 }
 
 /** 一覧や検索に出すための、シラバスの本文を含まない科目 */
-export type SubjectSummary = Pick<
+type SubjectSummary = Pick<
 	StoredSubject,
 	'id' | 'academicYear' | 'syllabusId' | 'name' | 'teacher' | 'term' | 'source' | 'visibility'
 >;
 
 /** シラバスにない授業として足す科目 */
-export interface UserSubjectInput {
+interface UserSubjectInput {
 	readonly academicYear: number;
 	readonly name: string;
 	/** @funmary/core の Term */

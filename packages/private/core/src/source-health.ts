@@ -3,9 +3,9 @@
 // 保存は @funmary/db の sourceHealthStore、実行は定期処理の仕組みが行う。
 
 /** 何回続けて失敗したら "不調" とするか */
-export const UNHEALTHY_AFTER = 3;
+const UNHEALTHY_AFTER = 3;
 /** 不調の間の、次の試行までの間隔の上限 */
-export const MAX_BACKOFF_MS = 6 * 60 * 60 * 1000;
+const MAX_BACKOFF_MS = 6 * 60 * 60 * 1000;
 const MAX_ERROR_LENGTH = 300;
 
 export interface SourceHealth {
@@ -105,7 +105,7 @@ export function recordFailure(
 }
 
 /** 最後の取得の成功からこれだけたったら、画面で情報が古いと警告する */
-export const STALE_AFTER_MS = 12 * 60 * 60 * 1000;
+const STALE_AFTER_MS = 12 * 60 * 60 * 1000;
 
 /** 情報が古いか。一度も取得に成功していなければ古いとみなす */
 export function isStale(lastSuccessAt: Date | null, now: Date): boolean {

@@ -1,6 +1,6 @@
 import type { CalendarDate } from './calendar-date.ts';
 
-export type ChangeKind = 'cancellation' | 'makeup' | 'roomChange';
+type ChangeKind = 'cancellation' | 'makeup' | 'roomChange';
 
 /** 今回取得した、休講、補講、教室変更の 1 件 */
 export interface ScrapedChange {
@@ -45,9 +45,9 @@ export type DetectResult =
 	  };
 
 /** 何回続けて一覧から消えたら取り消しとみなすか */
-export const WITHDRAW_AFTER = 2;
+const WITHDRAW_AFTER = 2;
 /** 前回の未来の項目がこの件数以上あるときだけ、件数の急な減少を疑う */
-export const SUSPICIOUS_MIN_PREVIOUS = 10;
+const SUSPICIOUS_MIN_PREVIOUS = 10;
 
 const keyOf = (change: ScrapedChange) =>
 	`${change.kind}\u0000${change.date}\u0000${change.period}\u0000${change.lessonName}`;

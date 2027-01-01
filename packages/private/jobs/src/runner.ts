@@ -4,19 +4,10 @@
 import { collectLogs, type Logger } from '@funmary/log';
 import { Cron } from 'croner';
 
-export type JobStatus = 'running' | 'succeeded' | 'failed' | 'skipped';
-
-export interface JobRunRecord {
-	readonly id: number;
-	readonly job: string;
-	readonly startedAt: Date;
-	finishedAt: Date | null;
-	status: JobStatus;
-	message: string | null;
-}
+type JobStatus = 'running' | 'succeeded' | 'failed' | 'skipped';
 
 /** 実行の記録先 */
-export interface JobRunStore {
+interface JobRunStore {
 	/** 動き始めたことを記録し、記録の番号を返す */
 	start(job: string, startedAt: Date): number;
 	finish(id: number, status: Exclude<JobStatus, 'running'>, message: string | null, at: Date): void;
@@ -24,7 +15,7 @@ export interface JobRunStore {
 	recordSkipped(job: string, at: Date, message: string): void;
 }
 
-export interface JobContext {
+interface JobContext {
 	/** 締め切りや停止で中断されると、abort される。外への通信に渡す */
 	readonly signal: AbortSignal;
 	readonly now: () => Date;

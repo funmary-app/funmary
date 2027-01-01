@@ -14,13 +14,13 @@ const ENQUEUE_WINDOW_MS = 24 * 60 * 60 * 1000;
 const STREAK_LOOKBACK = 20;
 
 /** Discord 連携の送り先。both なら 2 件になる */
-export interface LinkDestination {
+interface LinkDestination {
 	readonly channelId: string;
 	/** メンションする相手の Discord のユーザー ID。しなければ null */
 	readonly mentionUserId: string | null;
 }
 
-export type DeliveryTarget =
+type DeliveryTarget =
 	| { readonly kind: 'webhook'; readonly url: string; readonly signingKey: string | null }
 	| { readonly kind: 'link'; readonly destinations: readonly LinkDestination[] };
 
@@ -49,7 +49,7 @@ export interface PendingDelivery {
 }
 
 /** 管理画面の「配信の失敗」に出す、1 件分 */
-export interface FailedDelivery {
+interface FailedDelivery {
 	readonly id: number;
 	/** 試した回数 (上限に尽きたか、送り先が止まったかの両方を含む) */
 	readonly attempts: number;
@@ -62,7 +62,7 @@ export interface FailedDelivery {
 	readonly failedAt: Date | null;
 }
 
-export interface RetryPlan {
+interface RetryPlan {
 	readonly attempts: number;
 	readonly nextAttemptAt: Date;
 	readonly error: string;

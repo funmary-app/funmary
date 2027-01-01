@@ -19,9 +19,9 @@ export type MatchResult =
 	| { readonly kind: 'unmatched' };
 
 /** 類似度の閾値。これ以上でなければ選ばない */
-export const SIMILARITY_THRESHOLD = 0.8;
+const SIMILARITY_THRESHOLD = 0.8;
 /** 1 位と 2 位の類似度の差。これ以上なければ決めない */
-export const SIMILARITY_MARGIN = 0.1;
+const SIMILARITY_MARGIN = 0.1;
 
 /**
  * NFKC で正規化し、空白を除き、小文字にする。

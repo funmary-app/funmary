@@ -14,13 +14,13 @@ export const DEFAULT_CHANNEL_KINDS: readonly NotificationKind[] = [
 	'termStart',
 ];
 
-export type ChannelStatus = 'active' | 'disabled';
+type ChannelStatus = 'active' | 'disabled';
 
 /** discord は Discord の Webhook、generic は利用者が自分で用意した Webhook */
 export type WebhookKind = 'discord' | 'generic';
 const WEBHOOK_KINDS: readonly WebhookKind[] = ['discord', 'generic'];
 
-export interface StoredWebhook {
+interface StoredWebhook {
 	readonly id: number;
 	readonly userId: string;
 	readonly kind: WebhookKind;
@@ -36,7 +36,7 @@ export interface StoredWebhook {
 	readonly createdAt: Date;
 }
 
-export interface NewWebhook {
+interface NewWebhook {
 	readonly kind: WebhookKind;
 	readonly url: string;
 	/** generic のときに渡す、最初の署名の鍵。discord なら省く */
@@ -45,7 +45,7 @@ export interface NewWebhook {
 	readonly notificationKinds: readonly NotificationKind[] | null;
 }
 
-export interface WebhookChanges {
+interface WebhookChanges {
 	readonly label?: string | null;
 	readonly notificationKinds?: readonly NotificationKind[] | null;
 	/** true なら有効に戻し、止めた理由を消す。false なら止める */
@@ -54,7 +54,7 @@ export interface WebhookChanges {
 	readonly signingKey?: string;
 }
 
-export interface DiscordLinkChannel {
+interface DiscordLinkChannel {
 	/** null なら既定の種類 (DEFAULT_CHANNEL_KINDS) */
 	readonly notificationKinds: readonly NotificationKind[] | null;
 }

@@ -6,7 +6,7 @@ import type { Database } from './database.ts';
 import { auditLogEntries, subjects, users } from './schema.ts';
 
 /** 操作の種類。画面には出さず、絞り込みなどに使う */
-export type AuditAction =
+type AuditAction =
 	| 'subject.create'
 	| 'subject.update'
 	| 'subject.delete'
@@ -19,7 +19,7 @@ export type AuditAction =
 	| 'user.role'
 	| 'user.status';
 
-export interface AuditLogEntry {
+interface AuditLogEntry {
 	readonly id: number;
 	readonly actorEmail: string | null;
 	readonly action: AuditAction;

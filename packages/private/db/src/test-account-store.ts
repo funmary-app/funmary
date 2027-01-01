@@ -14,7 +14,7 @@ import {
 /** 管理者 1 人が持てる数。この上限で、ログインできるアカウントが際限なく増えないようにする */
 export const MAX_TEST_ACCOUNTS_PER_ADMIN = 5;
 
-export interface TestAccount {
+interface TestAccount {
 	readonly id: number;
 	readonly email: string;
 	readonly createdAt: Date;
@@ -23,7 +23,7 @@ export interface TestAccount {
 	readonly lastLoginAt: Date | null;
 }
 
-export type AddTestAccountResult =
+type AddTestAccountResult =
 	| { readonly kind: 'added' }
 	| { readonly kind: 'invalid' }
 	/** 許可したドメイン (大学) のメールアドレスは、ふつうに登録できるので足さない */

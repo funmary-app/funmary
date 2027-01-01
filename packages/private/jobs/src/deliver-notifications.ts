@@ -20,7 +20,7 @@ export interface DeliveryItem {
 	readonly hasTarget: boolean;
 }
 
-export interface IntegrationNotice {
+interface IntegrationNotice {
 	readonly userId: string;
 	readonly kind: 'integration';
 	readonly title: string;
@@ -56,7 +56,7 @@ const BATCH_SIZE = 50;
 const MAX_BATCHES = 4;
 
 /** 試した回数 (1 以上) のあとの、次の試行までの待ち時間 */
-export function retryDelayMs(attempts: number): number {
+function retryDelayMs(attempts: number): number {
 	const index = Math.min(attempts, RETRY_DELAYS_MINUTES.length) - 1;
 	return (RETRY_DELAYS_MINUTES[index] ?? 120) * 60 * 1000;
 }

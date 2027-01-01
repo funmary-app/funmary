@@ -6,7 +6,7 @@ import { apiActivity } from './schema.ts';
 /** 1 人につき残す件数。これを超えたら、古いものから消す */
 export const API_ACTIVITY_LIMIT = 200;
 
-export type ApiActivityAction =
+type ApiActivityAction =
 	| 'event.create'
 	| 'event.update'
 	| 'event.delete'
@@ -18,7 +18,7 @@ export type ApiActivityAction =
 	| 'notification.read'
 	| 'notification.readAll';
 
-export interface ApiActivityInput {
+interface ApiActivityInput {
 	readonly userId: string;
 	/** 取り消されたあとの記録のために、null も許す */
 	readonly tokenId: number | null;
@@ -28,7 +28,7 @@ export interface ApiActivityInput {
 	readonly summary: string;
 }
 
-export interface ApiActivityRecord {
+interface ApiActivityRecord {
 	readonly id: number;
 	readonly tokenId: number | null;
 	readonly tokenName: string;

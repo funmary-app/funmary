@@ -24,7 +24,7 @@ export interface OAuthClient {
 }
 
 /** トークンエンドポイントが、認可コードの引き換え時に検証する項目 */
-export interface ConsumedCode {
+interface ConsumedCode {
 	readonly clientId: string;
 	readonly userId: string;
 	readonly redirectUri: string;
@@ -32,14 +32,14 @@ export interface ConsumedCode {
 	readonly scopes: readonly AccessTokenScope[];
 }
 
-export interface IssuedTokens {
+interface IssuedTokens {
 	readonly accessToken: string;
 	readonly refreshToken: string;
 	readonly expiresInSeconds: number;
 	readonly scopes: readonly AccessTokenScope[];
 }
 
-export type RefreshResult =
+type RefreshResult =
 	{ readonly kind: 'issued'; readonly tokens: IssuedTokens } | { readonly kind: 'invalid' };
 
 export interface OAuthStore {

@@ -4,7 +4,7 @@ import * as client from 'openid-client';
 import type { OidcAuthorization, OidcClient } from './service.ts';
 import type { GoogleClaims } from './sign-in-policy.ts';
 
-export const GOOGLE_ISSUER = 'https://accounts.google.com';
+const GOOGLE_ISSUER = 'https://accounts.google.com';
 
 export interface OidcOptions {
 	readonly clientId: string;

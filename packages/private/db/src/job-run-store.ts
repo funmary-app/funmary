@@ -3,9 +3,9 @@ import { and, desc, eq, lt, ne } from 'drizzle-orm';
 import type { Database } from './database.ts';
 import { jobRuns } from './schema.ts';
 
-export type JobRunStatus = 'running' | 'succeeded' | 'failed' | 'skipped';
+type JobRunStatus = 'running' | 'succeeded' | 'failed' | 'skipped';
 
-export interface StoredJobRun {
+interface StoredJobRun {
 	readonly id: number;
 	readonly job: string;
 	readonly startedAt: Date;

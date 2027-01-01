@@ -7,14 +7,14 @@ import { busCatalog, busStopTimetables } from './schema.ts';
 
 const CATALOG_ID = 1;
 
-export interface StoredBusCatalog {
+interface StoredBusCatalog {
 	readonly catalog: BusCatalog;
 	readonly etag: string | null;
 	/** 外部の API に最後に確かめた日時 (内容が変わっていなかった確認も含む) */
 	readonly checkedAt: Date;
 }
 
-export interface StoredBusTimetable {
+interface StoredBusTimetable {
 	readonly timetable: BusStopTimetable;
 	readonly etag: string | null;
 	readonly checkedAt: Date;

@@ -5,7 +5,7 @@ import { eq } from 'drizzle-orm';
 import type { Database } from './database.ts';
 import { dailyDigestSettings, discordLinks } from './schema.ts';
 
-export interface DailyDigestRecipient {
+interface DailyDigestRecipient {
 	readonly userId: string;
 	/** Discord の送り先 (本人だけのスレッドか DM のチャンネル) */
 	readonly channelId: string;

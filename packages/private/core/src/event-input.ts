@@ -12,7 +12,7 @@ export interface EventFieldReader {
 
 /** 公開範囲。private は本人だけ、link は共有のリンクを知っている人、public はログインしている全員 */
 export type Visibility = 'private' | 'link' | 'public';
-export const VISIBILITIES: readonly Visibility[] = ['private', 'link', 'public'];
+const VISIBILITIES: readonly Visibility[] = ['private', 'link', 'public'];
 
 /** 公開範囲。知らない値や、空は、非公開にする (誤って公開しないため) */
 export function parseVisibility(value: string): Visibility {

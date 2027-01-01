@@ -34,7 +34,7 @@ export interface RawCell {
 /**
  * この関数が使う、ブラウザの DOM の部分だけの型。パッケージ全体には DOM の型を入れない (サーバーのコードの型が変わるため)
  */
-export interface DomElement {
+interface DomElement {
 	readonly textContent: string | null;
 	getAttribute(name: string): string | null;
 	closest(selector: string): DomElement | null;

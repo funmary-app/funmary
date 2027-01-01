@@ -16,9 +16,9 @@ export interface PdfTextItem {
 	readonly width?: number;
 }
 
-export type Quarter = 'q1' | 'q2' | 'q3' | 'q4';
+type Quarter = 'q1' | 'q2' | 'q3' | 'q4';
 
-export interface TimetablePdfEntry {
+interface TimetablePdfEntry {
 	/** 1 が月曜、5 が金曜 */
 	readonly weekday: number;
 	/** 1 から 6 */
@@ -38,7 +38,7 @@ export interface TimetablePdfEntry {
 	readonly notes: readonly string[];
 }
 
-export interface TimetablePdfIntensive {
+interface TimetablePdfIntensive {
 	readonly subject: string;
 	readonly classes: string | null;
 	readonly teachers: readonly string[];
@@ -47,7 +47,7 @@ export interface TimetablePdfIntensive {
 }
 
 /** 読み取りの質を表す数値。PDF の作りが変わったときに、読み違えが増えたことに気づくために使う */
-export interface TimetablePdfQuality {
+interface TimetablePdfQuality {
 	readonly entryCount: number;
 	/** クラスが付いたコマの割合 (0 から 1) */
 	readonly classRatio: number;
@@ -100,7 +100,7 @@ export interface TimetablePdfOptions {
 	readonly minFilledRatio: number;
 }
 
-export const DEFAULT_TIMETABLE_PDF_OPTIONS: TimetablePdfOptions = {
+const DEFAULT_TIMETABLE_PDF_OPTIONS: TimetablePdfOptions = {
 	minAnchorWeight: 3,
 	xTolerance: 2.5,
 	lineTolerance: 1.2,

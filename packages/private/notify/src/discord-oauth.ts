@@ -7,7 +7,7 @@ const REVOKE_URL = 'https://discord.com/api/oauth2/token/revoke';
 const ME_URL = 'https://discord.com/api/users/@me';
 
 /** 連携で頼むスコープ。identify で ID を知り、guilds.join でサポートサーバーに入れる */
-export const DISCORD_OAUTH_SCOPE = 'identify guilds.join';
+const DISCORD_OAUTH_SCOPE = 'identify guilds.join';
 
 export interface DiscordOAuthOptions {
 	readonly clientId: string;
@@ -15,13 +15,13 @@ export interface DiscordOAuthOptions {
 	readonly redirectUri: string;
 }
 
-export interface DiscordOAuthTokens {
+interface DiscordOAuthTokens {
 	readonly accessToken: string;
 	readonly refreshToken: string;
 	readonly expiresAt: Date;
 }
 
-export interface DiscordOAuthUser {
+interface DiscordOAuthUser {
 	readonly id: string;
 	readonly username: string;
 }

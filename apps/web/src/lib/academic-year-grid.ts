@@ -1,7 +1,7 @@
 // 管理の学年暦の画面の、1 年分の月の格子 (学年暦の PDF と同じく、4 月から翌年 3 月まで)。
 import { addDays, type CalendarDate } from '@funmary/core';
 
-export interface YearGridDay {
+interface YearGridDay {
 	readonly date: CalendarDate;
 	readonly day: number;
 	/** 0 が日曜 */

@@ -69,7 +69,7 @@ export function listBusStops(sources: BusSources): PublicBusStops | null {
 	};
 }
 
-export interface PublicBusPlatform {
+interface PublicBusPlatform {
 	readonly platformNo: number;
 	readonly platformName: string | null;
 	/** weekday は平日、holiday は土曜、日曜、祝日 */
@@ -135,7 +135,7 @@ export function getBusStopTimetable(
 	return stored && toPublicTimetable(stored.timetable, stored.checkedAt);
 }
 
-export interface PublicUpcomingBus {
+interface PublicUpcomingBus {
 	/** この発車が属するダイヤの日 (YYYY-MM-DD)。24 時以降の発車は、日付が変わったあとも前日の日付 */
 	readonly serviceDate: CalendarDate;
 	/** HH:MM (日本時間)。24 時以降は 24:10 のように書く */
@@ -149,7 +149,7 @@ export interface PublicUpcomingBus {
 	readonly marks: readonly string[];
 }
 
-export interface PublicNextBusesAtStop {
+interface PublicNextBusesAtStop {
 	readonly stop: { readonly id: string; readonly name: string };
 	readonly generation: BusGeneration | null;
 	readonly checkedAt: string | null;
@@ -167,7 +167,7 @@ export interface PublicNextBuses {
 	readonly stops: readonly PublicNextBusesAtStop[];
 }
 
-export const DEFAULT_NEXT_BUS_LIMIT = 3;
+const DEFAULT_NEXT_BUS_LIMIT = 3;
 export const MAX_NEXT_BUS_LIMIT = 20;
 
 /**
@@ -295,7 +295,7 @@ export interface PublicLegUpcoming extends Omit<PublicLegDeparture, 'arrivalTime
 	readonly minutesUntil: number;
 }
 
-export const DEFAULT_LEG_UPCOMING_LIMIT = 5;
+const DEFAULT_LEG_UPCOMING_LIMIT = 5;
 
 type Stop = { readonly id: string; readonly name: string };
 

@@ -52,7 +52,7 @@ export interface TimetableLesson {
 	readonly change: LessonChange | null;
 }
 
-export interface LessonChange {
+interface LessonChange {
 	readonly comment: string | null;
 	/** 教室変更の移動元の教室 */
 	readonly fromRoom: string | null;

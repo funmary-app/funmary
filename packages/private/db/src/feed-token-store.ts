@@ -5,13 +5,13 @@ import type { Database } from './database.ts';
 import { feedTokens, users } from './schema.ts';
 import { generateToken, hashToken } from './secrets.ts';
 
-export type FeedTokenKind = 'calendar' | 'feed';
+type FeedTokenKind = 'calendar' | 'feed';
 
 /** 使った日時を書き込む間隔。取りに来るたびに書き込まないようにする */
 const MARK_USED_INTERVAL_MS = 60 * 60 * 1000;
 
 /** 載せる予定や通知の種類など、トークンごとの追加の設定。中身はトークンの種類ごとに決める */
-export type FeedTokenOptions = Record<string, unknown>;
+type FeedTokenOptions = Record<string, unknown>;
 
 export interface FeedTokenStore {
 	/** 新しいトークンを発行して返す。同じ種類の前のトークンは使えなくなる */

@@ -4,7 +4,7 @@ import type { ResolvedHoliday } from '@funmary/core';
 import type { Database } from './database.ts';
 import { holidays } from './schema.ts';
 
-export type StoredHolidaySource = 'cabinetOffice' | 'bundled';
+type StoredHolidaySource = 'cabinetOffice' | 'bundled';
 
 export interface HolidayStore {
 	isEmpty(): boolean;

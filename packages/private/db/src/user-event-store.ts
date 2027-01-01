@@ -8,19 +8,19 @@ import type { Database } from './database.ts';
 import { accessGrants, eventSubscriptions, userEvents } from './schema.ts';
 
 /** private は本人だけ、link は共有のリンクを知っている人、public はログインしている全員 */
-export type EventVisibility = 'private' | 'link' | 'public';
+type EventVisibility = 'private' | 'link' | 'public';
 
-export type UserEventInput = Omit<UserEvent, 'id'> & { readonly visibility: EventVisibility };
+type UserEventInput = Omit<UserEvent, 'id'> & { readonly visibility: EventVisibility };
 
 /** 持ち主が読む予定。公開範囲と、共有のリンクの値を持つ */
-export interface UserEventRecord extends UserEvent {
+interface UserEventRecord extends UserEvent {
 	readonly visibility: EventVisibility;
 	/** 限定公開のときだけある */
 	readonly shareToken: string | null;
 }
 
 /** ほかの人に見せる予定。持ち主の情報は含めない */
-export interface SharedEvent {
+interface SharedEvent {
 	readonly event: UserEvent;
 	readonly visibility: EventVisibility;
 	readonly isOwner: boolean;
