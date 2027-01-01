@@ -36,8 +36,10 @@
 	"devDependencies": {
 		"@commitlint/cli": "catalog:",
 		"@commitlint/config-conventional": "catalog:",
+		"@e18e/eslint-plugin": "^0.8.1",
 		"@eslint-community/eslint-plugin-eslint-comments": "^4.8.1",
 		"@eslint/js": "catalog:",
+		"@eslint/json": "^2.1.2",
 		"@funmary/api": "workspace:*",
 		"@layia/eslint-plugin": "catalog:",
 		"@layia/prettier-plugin": "catalog:",
@@ -48,10 +50,14 @@
 		"es-module-lexer": "^3.0.6",
 		"eslint": "catalog:",
 		"eslint-config-prettier": "catalog:",
+		"eslint-plugin-baseline-js": "^0.7.8",
 		"eslint-plugin-hono": "^1.5.0",
+		"eslint-plugin-no-unsanitized": "^4.1.5",
 		"eslint-plugin-playwright": "^2.12.3",
 		"eslint-plugin-regexp": "^3.3.3",
+		"eslint-plugin-sonarjs": "^4.2.3",
 		"eslint-plugin-svelte": "catalog:",
+		"eslint-plugin-unicorn": "^81.0.2",
 		"globals": "catalog:",
 		"layia": "catalog:",
 		"lint-staged": "catalog:",
@@ -78,6 +84,10 @@
 			"eslint --max-warnings 0",
 			"prettier --write"
 		],
-		"*.{json,json5,md,yml,yaml,css,scss,html}": "prettier --write"
+		"*.json": [
+			"eslint --max-warnings 0 --no-warn-ignored",
+			"prettier --write"
+		],
+		"*.{json5,md,yml,yaml,css,scss,html}": "prettier --write"
 	}
 }

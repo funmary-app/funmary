@@ -6,4 +6,5 @@ prepareAdapterEnv(process.env);
 
 // adapter-node のエントリーポイントは、リリースの中で server.js の隣の build/ にある。
 // URL を実行時に組み立てるのは、ビルドのときに読み込み先を解決させず、そのまま残すため
+// eslint-disable-next-line no-unsanitized/method -- 読み込み先は固定の相対パスで、外からの値は入らない
 await import(new URL('./build/index.js', import.meta.url).href);
