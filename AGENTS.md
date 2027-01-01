@@ -17,16 +17,17 @@ Funmary は、公立はこだて未来大学の学生向けの便利な総合 We
 
 ## コマンド
 
-| コマンド         | 内容                                         |
-| ---------------- | -------------------------------------------- |
-| `pnpm install`   | 依存を入れる                                 |
-| `pnpm dev`       | 開発サーバーを起動する                       |
-| `pnpm lint`      | ESLint                                       |
-| `pnpm format`    | Prettier で整形する                          |
-| `pnpm typecheck` | `tsc` (TypeScript 7) と svelte-check         |
-| `pnpm test`      | Vitest                                       |
-| `pnpm test:e2e`  | Playwright                                   |
-| `pnpm build`     | ビルドと、ページごとの JavaScript の量の検査 |
+| コマンド         | 内容                                          |
+| ---------------- | --------------------------------------------- |
+| `pnpm install`   | 依存を入れる                                  |
+| `pnpm dev`       | 開発サーバーを起動する                        |
+| `pnpm lint`      | ESLint (変わったファイルだけ)                 |
+| `pnpm lint:ci`   | ESLint (キャッシュを使わず、すべてのファイル) |
+| `pnpm format`    | Prettier で整形する                           |
+| `pnpm typecheck` | `tsc` (TypeScript 7) と svelte-check          |
+| `pnpm test`      | Vitest                                        |
+| `pnpm test:e2e`  | Playwright                                    |
+| `pnpm build`     | ビルドと、ページごとの JavaScript の量の検査  |
 
 変更を終えたら、`pnpm format:check`、`pnpm lint`、`pnpm typecheck`、`pnpm test` がすべて通ることを確かめてください。画面を変えたときは `pnpm test:e2e` も実行します。
 

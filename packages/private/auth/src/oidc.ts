@@ -38,6 +38,7 @@ export function createGoogleOidcClient(options: OidcOptions): OidcClient {
 				options.clientId,
 				options.clientSecret,
 				undefined,
+				// eslint-disable-next-line @typescript-eslint/no-deprecated -- 非推奨なのは目立たせるためで、代わりはない。手元の localhost だけで使う
 				isLocalhostHttp(issuer) ? { execute: [client.allowInsecureRequests] } : undefined,
 			)
 			.catch((error: unknown) => {

@@ -233,7 +233,7 @@ export function createDiscordBot(options: DiscordBotOptions): DiscordBot {
 			guarded(async () => {
 				const thread = await api.channels.createThread(parentChannelId, {
 					name,
-					type: ChannelType.GuildPrivateThread,
+					type: ChannelType.PrivateThread,
 					invitable: false,
 					// 7 日 (最大値)。滅多に使わないので、短いと自動でアーカイブされてしまう
 					auto_archive_duration: 10080,

@@ -2,7 +2,7 @@
 	import Tab, { Label as TabLabel } from '@smui/tab';
 	import TabBar from '@smui/tab-bar';
 	import { untrack } from 'svelte';
-	import { invalidateAll } from '$app/navigation';
+	import { refreshAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import IconBus from '~icons/material-symbols/directions-bus-outline';
 	import IconChevron from '~icons/material-symbols/chevron-right';
@@ -41,7 +41,7 @@
 
 	// 「あと N 分」が古くならないよう、1 分ごとに読み直す
 	$effect(() => {
-		const timer = setInterval(() => void invalidateAll(), 60 * 1000);
+		const timer = setInterval(() => void refreshAll(), 60 * 1000);
 		return () => clearInterval(timer);
 	});
 
