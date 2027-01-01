@@ -414,32 +414,30 @@ test.describe('今日と週の時間割', () => {
 		const day = views.getByRole('radio', { name: '1日' });
 		const week = views.getByRole('radio', { name: '週', exact: true });
 		const headers = page.getByRole('columnheader', { name: /^\d+\/\d+ \(.\)/ });
-		const inView = async (index) => {
-			const box = await headers.nth(index).boundingBox();
-			return box !== null && box.x >= 0 && box.x + box.width <= (page.viewportSize()?.width ?? 0);
-		};
+		// 列の幅は 1px 未満の端数を持つことがあるので、ほぼ全体が入っていればよい
+		const fullyVisible = { ratio: 0.99 };
 
 		// 自動は、狭い画面では 1 日ずつ。月曜だけが画面に入る
 		await expect(auto).toHaveAttribute('aria-checked', 'true');
-		expect(await inView(0)).toBe(true);
-		expect(await inView(4)).toBe(false);
+		await expect(headers.nth(0)).toBeInViewport(fullyVisible);
+		await expect(headers.nth(4)).not.toBeInViewport(fullyVisible);
 
 		// 週にすると、月曜から金曜が画面に収まる。ボタンの大きさと位置は変わらない
 		const before = await day.boundingBox();
 		await week.click();
 		await expect(week).toHaveAttribute('aria-checked', 'true');
 		expect(await day.boundingBox()).toEqual(before);
-		for (let i = 0; i < 5; i++) expect(await inView(i)).toBe(true);
+		for (let i = 0; i < 5; i++) await expect(headers.nth(i)).toBeInViewport(fullyVisible);
 
 		// 読み込み直しても保たれる。1 日ずつを選べば、広い画面でも 1 日ずつになる
 		await page.reload();
 		await expect(week).toHaveAttribute('aria-checked', 'true');
 		await page.setViewportSize({ width: 1280, height: 900 });
-		for (let i = 0; i < 5; i++) expect(await inView(i)).toBe(true);
+		for (let i = 0; i < 5; i++) await expect(headers.nth(i)).toBeInViewport(fullyVisible);
 		await day.click();
 		await expect(day).toHaveAttribute('aria-checked', 'true');
 		await page.setViewportSize({ width: 390, height: 844 });
-		expect(await inView(4)).toBe(false);
+		await expect(headers.nth(4)).not.toBeInViewport(fullyVisible);
 		await auto.click();
 		await page.reload();
 		await expect(auto).toHaveAttribute('aria-checked', 'true');
@@ -778,7 +776,7 @@ test.describe('自分の予定', () => {
 
 test.describe('時間割だけの略称表示', () => {
 	// 幅による違いは、週の時間割の見せ方の E2E と、横にはみ出さないことの E2E で確かめる
-	test('略称を保存し、切り替えと空欄保存ができる', async ({ page }, testInfo) => {
+	test('略称を保存し、切り替えと空欄保存ができる', async ({ page }) => {
 		await page.setViewportSize({ width: 1440, height: 900 });
 		const email = `e2e-abbreviation-${Date.now()}@fun.ac.jp`;
 		await oidc.setIdentity({ sub: email, email, email_verified: true, hd: 'fun.ac.jp' });
@@ -798,13 +796,6 @@ test.describe('時間割だけの略称表示', () => {
 		await page.getByText('略称を編集する', { exact: true }).click();
 		await expect(page.getByLabel('略称名', { exact: true })).toHaveValue('');
 		await page.getByLabel('略称名', { exact: true }).fill('架空演習');
-		if (process.env['FUNMARY_CAPTURE_UI'] === 'true') {
-			await page.screenshot({
-				path: testInfo.outputPath('subject-editor.png'),
-				fullPage: true,
-				animations: 'disabled',
-			});
-		}
 		await page.getByRole('button', { name: '保存する', exact: true }).click();
 		await expect(page.getByRole('status')).toContainText('略称を保存しました');
 		await expect(page.getByRole('heading', { level: 1 })).toHaveText('架空の演習Ⅱ1-AB');
@@ -819,25 +810,6 @@ test.describe('時間割だけの略称表示', () => {
 		await toggle.click();
 		await expect(toggle).toBeChecked();
 		await expect(table.getByRole('link', { name: '架空演習', exact: true })).toHaveCount(1);
-		if (process.env['FUNMARY_CAPTURE_UI'] === 'true') {
-			await page.getByRole('radio', { name: '週', exact: true }).click();
-			await expect(table.getByRole('link', { name: '架空演習', exact: true })).toBeVisible();
-			await page.screenshot({
-				path: testInfo.outputPath('timetable-light.png'),
-				fullPage: true,
-				animations: 'disabled',
-			});
-			await page
-				.context()
-				.addCookies([{ name: 'fm-theme', value: 'dark', url: 'http://localhost:4173' }]);
-			await page.reload();
-			await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-			await page.screenshot({
-				path: testInfo.outputPath('timetable-dark.png'),
-				fullPage: true,
-				animations: 'disabled',
-			});
-		}
 		await page.reload();
 		await expect(toggle).toBeChecked();
 		await expect(table.getByRole('link', { name: '架空演習', exact: true })).toHaveCount(1);
@@ -848,13 +820,6 @@ test.describe('時間割だけの略称表示', () => {
 		await toggle.focus();
 		await page.keyboard.press('Space');
 		await expect(toggle).not.toBeChecked();
-		if (process.env['FUNMARY_CAPTURE_UI'] === 'true') {
-			await page.screenshot({
-				path: testInfo.outputPath('timetable-off.png'),
-				fullPage: true,
-				animations: 'disabled',
-			});
-		}
 		await expect(table.getByRole('link', { name: '架空の演習Ⅱ1-AB', exact: true })).toHaveCount(1);
 		await page.goto('/app/subjects/2026/900001');
 		await page.getByText('略称を編集する', { exact: true }).click();
@@ -868,7 +833,7 @@ test.describe('時間割だけの略称表示', () => {
 	});
 
 	for (const width of [320, 360]) {
-		test(`${width}pxでも略称表示の操作部が画面内に収まる`, async ({ page }, testInfo) => {
+		test(`${width}pxでも略称表示の操作部が画面内に収まる`, async ({ page }) => {
 			await page.setViewportSize({ width, height: 844 });
 			const email = `e2e-abbreviation-narrow-${width}-${Date.now()}@fun.ac.jp`;
 			await oidc.setIdentity({ sub: email, email, email_verified: true, hd: 'fun.ac.jp' });
@@ -884,13 +849,6 @@ test.describe('時間割だけの略称表示', () => {
 				.toBeLessThanOrEqual(width - 32);
 			await page.getByRole('switch', { name: '略称表示' }).click();
 			await expect(page.getByRole('switch', { name: '略称表示' })).toBeChecked();
-			if (process.env['FUNMARY_CAPTURE_UI'] === 'true') {
-				await page.screenshot({
-					path: testInfo.outputPath('narrow-toolbar.png'),
-					fullPage: true,
-					animations: 'disabled',
-				});
-			}
 		});
 	}
 

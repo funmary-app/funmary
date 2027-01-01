@@ -21,7 +21,7 @@
 		"env:migrate": "node apps/web/src/cli.ts align-env",
 		"env:upload": "node scripts/env-upload.js",
 		"vps:restart": "node scripts/vps-restart.js",
-		"lint": "eslint .",
+		"lint": "eslint --max-warnings 0 .",
 		"format": "prettier --write .",
 		"format:check": "prettier --check .",
 		"typecheck": "tsc --noEmit && pnpm --filter @funmary/web check",
@@ -43,10 +43,12 @@
 		"@mizchi/mutator": "^0.5.15",
 		"@types/node": "catalog:",
 		"@typescript/native": "npm:typescript@^7.1.2",
+		"@vitest/eslint-plugin": "^1.6.30",
 		"es-module-lexer": "^3.0.6",
 		"eslint": "catalog:",
 		"eslint-config-prettier": "catalog:",
 		"eslint-plugin-hono": "^1.5.0",
+		"eslint-plugin-playwright": "^2.12.3",
 		"eslint-plugin-svelte": "catalog:",
 		"globals": "catalog:",
 		"layia": "catalog:",
@@ -67,11 +69,11 @@
 	},
 	"lint-staged": {
 		"*.{js,ts,svelte}": [
-			"eslint --fix",
+			"eslint --fix --max-warnings 0",
 			"prettier --write"
 		],
 		"*.layia": [
-			"eslint",
+			"eslint --max-warnings 0",
 			"prettier --write"
 		],
 		"*.{json,json5,md,yml,yaml,css,scss,html}": "prettier --write"

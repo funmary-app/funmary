@@ -30,10 +30,8 @@ describe('parseAccessTokenIssue', () => {
 			ok: true,
 			name: '手元のスクリプト',
 			scopes: ['read:lessons', 'read:changes'],
+			expiresAt: new Date(NOW.getTime() + 90 * 24 * 60 * 60 * 1000),
 		});
-		if (result.ok) {
-			expect(result.expiresAt.getTime() - NOW.getTime()).toBe(90 * 24 * 60 * 60 * 1000);
-		}
 	});
 
 	it('名前がない、長すぎる、範囲が空、知らない範囲、期限が範囲外なら断る', () => {

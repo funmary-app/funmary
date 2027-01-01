@@ -19,11 +19,10 @@ describe('findPeriod', () => {
 
 describe('DEFAULT_PERIODS', () => {
 	it('時限は 1 から順に並び、前の時限が終わってから次が始まる', () => {
-		DEFAULT_PERIODS.forEach((period, index) => {
-			expect(period.number).toBe(index + 1);
-			expect(period.start < period.end).toBe(true);
-			const previous = DEFAULT_PERIODS[index - 1];
-			if (previous) expect(previous.end < period.start).toBe(true);
-		});
+		expect(DEFAULT_PERIODS.map((period) => period.number)).toEqual(
+			DEFAULT_PERIODS.map((_, index) => index + 1),
+		);
+		const times = DEFAULT_PERIODS.flatMap((period) => [period.start, period.end]);
+		expect(times).toEqual([...new Set(times)].toSorted());
 	});
 });

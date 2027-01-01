@@ -181,15 +181,14 @@ test.describe('バス', () => {
 		await expect(nextBus).toContainText('はこだて未来大学 → 函館駅前');
 
 		const today = page.getByRole('tab', { name: /\(今日\)/ });
-		const otherDayLabel = (
-			await page.getByRole('tab', { name: /^(平日|休日)/ }).allTextContents()
-		).find((label) => !label.includes('(今日)'));
-		if (!otherDayLabel) throw new Error('今日以外のダイヤ区分がありません');
-		await page.getByRole('tab', { name: otherDayLabel.trim(), exact: true }).click();
+		const otherDay = page
+			.getByRole('tab', { name: /^(平日|休日)/ })
+			.filter({ hasNotText: '(今日)' })
+			.first();
+		const [otherDayType] = (await otherDay.innerText()).match(/平日|休日/);
+		await otherDay.click();
 		await expect(today).toBeVisible();
-		await expect(nextBus).toContainText(
-			`${otherDayLabel.includes('平日') ? '平日' : '休日'}ダイヤ`,
-		);
+		await expect(nextBus).toContainText(`${otherDayType}ダイヤ`);
 	});
 
 	test('今日の最終便のあとは、次のバスの欄に翌日の便を出さない', async ({ page }) => {

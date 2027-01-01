@@ -33,9 +33,8 @@ describe('prepareAdapterEnv', () => {
 			BODY_SIZE_LIMIT: '',
 		};
 		prepareAdapterEnv(env);
-		for (const name of Object.keys(env)) {
-			if (name !== 'HOST' && name !== 'PORT') expect(name in env).toBe(false);
-		}
+		// HOST と PORT には、既定の待ち受け先が入る
+		expect(Object.keys(env).toSorted()).toEqual(['HOST', 'PORT']);
 	});
 
 	it('空のヘッダーの名前や ORIGIN も消す。値のあるものは残す', () => {

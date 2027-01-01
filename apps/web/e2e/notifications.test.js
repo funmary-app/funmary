@@ -256,25 +256,31 @@ test.describe('Webhook', () => {
 		await page.getByLabel('名前 (任意)').first().fill('自作のスクリプト');
 		await page.getByRole('button', { name: '登録して、テスト通知を送る' }).click();
 		await expect(page.getByText('Webhook を登録しました', { exact: false })).toBeVisible();
-		const firstKey = await page.locator('.key-box code').first().textContent();
-		expect(firstKey).toMatch(/^whsec_/);
+		const key = page.locator('.key-box code').first();
+		await expect(key).toHaveText(/^whsec_/);
+		const firstKey = await key.innerText();
 
 		const item = page.getByRole('listitem').filter({ hasText: '自作のスクリプト' });
 		await expect(item).toContainText('汎用');
 
+		let regenerations = 0;
+		page.on('request', (request) => {
+			if (request.url().endsWith('?/regenerateKey')) regenerations += 1;
+		});
+
 		// 確認でキャンセルすると、鍵は作り直さない
 		await item.getByRole('button', { name: '署名の鍵を作り直す' }).click();
 		await answerConfirm(page, false);
-		await page.waitForLoadState('networkidle');
 		await expect(page.getByText('作り直しました', { exact: false })).toHaveCount(0);
-		await expect(page.locator('.key-box code').first()).toHaveText(firstKey ?? '');
+		await expect(key).toHaveText(firstKey);
 
 		await item.getByRole('button', { name: '署名の鍵を作り直す' }).click();
 		await answerConfirm(page, true);
 		await expect(page.getByText('作り直しました', { exact: false })).toBeVisible();
-		const secondKey = await page.locator('.key-box code').first().textContent();
-		expect(secondKey).toMatch(/^whsec_/);
-		expect(secondKey).not.toBe(firstKey);
+		await expect(key).toHaveText(/^whsec_/);
+		await expect(key).not.toHaveText(firstKey);
+		// キャンセルした回は、サーバーに送っていない
+		expect(regenerations).toBe(1);
 	});
 
 	test('管理者が上限を 0 にすると、新しく登録できない。戻すと登録できる', async ({ page }) => {

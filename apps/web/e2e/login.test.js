@@ -94,9 +94,11 @@ test.describe('ホーム画面に追加 (PWA)', () => {
 });
 
 test('大学のアカウントでログインでき、ログアウトできる', async ({ page }) => {
+	// 手元では DB が残るので、毎回初めてのログインになるように、利用者を変える
+	const email = `taro-${Date.now()}@fun.ac.jp`;
 	await oidc.setIdentity({
-		sub: 'e2e-taro',
-		email: 'taro@fun.ac.jp',
+		sub: email,
+		email,
 		email_verified: true,
 		hd: 'fun.ac.jp',
 		name: '山田 太郎',
@@ -104,24 +106,20 @@ test('大学のアカウントでログインでき、ログアウトできる',
 	await page.goto('/login');
 	await page.getByRole('link', { name: 'Google でログイン' }).click();
 
-	// 初めてのログインでは、利用規約への同意画面が先に出る (同意の流れそのものは、専用のテストで確かめる。
-	// 手元で E2E を続けて動かすと、前の回で同意済みの利用者になるので、画面が出たときだけ同意する)
-	await page.waitForURL(/\/(app|consent)/);
-	if (new URL(page.url()).pathname === '/consent') {
-		await page.getByLabel('利用規約とプライバシーポリシーに同意します').check();
-		await page.getByRole('button', { name: '同意して続ける' }).click();
-	}
+	// 初めてのログインでは、利用規約への同意画面が先に出る (同意の流れそのものは、専用のテストで確かめる)
+	await page.getByLabel('利用規約とプライバシーポリシーに同意します').check();
+	await page.getByRole('button', { name: '同意して続ける' }).click();
 
 	await expect(page).toHaveURL('/app');
 	// メールアドレスの @ より前は、押すまで出さない。メールアドレスは PC の左のメニューにだけ出る
 	// (スマホの下のメニューも同じ名前で、画面の CSS が読み込まれる前は両方が見えるので、メールアドレスで絞る)
 	const menu = page.getByRole('navigation', { name: 'メニュー' }).filter({ hasText: '@fun.ac.jp' });
 	await expect(menu).toContainText('••••••••@fun.ac.jp');
-	await expect(menu).not.toContainText('taro@');
+	await expect(menu).not.toContainText(email);
 	await menu.getByRole('button', { name: 'メールアドレスを表示する' }).click();
-	await expect(menu.getByText('taro@fun.ac.jp')).toBeVisible();
+	await expect(menu.getByText(email)).toBeVisible();
 	await menu.getByRole('button', { name: 'メールアドレスを隠す' }).click();
-	await expect(menu).not.toContainText('taro@');
+	await expect(menu).not.toContainText(email);
 
 	// セッションは HttpOnly の Cookie で、画面の JavaScript から読めない
 	const cookies = await page.context().cookies();

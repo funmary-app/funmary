@@ -4,6 +4,8 @@ import { OIDC_PORT } from './oidc-port.ts';
 import { workerClient } from './e2e-worker.ts';
 import { generateSecrets } from './src/lib/server/env-file.ts';
 
+/** localhost が ::1 になる環境でも、サーバーから見た接続元を IPv4 にそろえる (学内のネットワークの登録は IPv4 だけを受け付ける) */
+const PREVIEW_HOST = '--host 127.0.0.1';
 const port = 4173;
 /** 全体の設定を変えるテストだけが使う、2 つ目のサーバーのポート (4174 は OIDC_PORT) */
 const sharedPort = 4175;
@@ -102,7 +104,7 @@ export default defineConfig({
 	// 上から順に起動する。2 つ目は、1 つ目がビルドを終えて起動してから、同じビルドを別のポートと DB で動かす
 	webServer: [
 		{
-			command: `pnpm build && pnpm preview --port ${port} --strictPort`,
+			command: `pnpm build && pnpm preview ${PREVIEW_HOST} --port ${port} --strictPort`,
 			port,
 			// サーバーのログを、テストの出力に混ぜる (失敗の原因を追えるように)
 			stdout: 'pipe',
@@ -114,7 +116,7 @@ export default defineConfig({
 		},
 		{
 			// Vite は同じプロジェクトの preview が 2 つ動くのを止めるので、2 つ目だけその検査を外す
-			command: `pnpm preview --port ${sharedPort} --strictPort --bypass-lock`,
+			command: `pnpm preview ${PREVIEW_HOST} --port ${sharedPort} --strictPort --bypass-lock`,
 			port: sharedPort,
 			stdout: 'pipe',
 			stderr: 'pipe',
