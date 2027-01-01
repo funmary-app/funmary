@@ -7,6 +7,7 @@ import { defineConfig } from 'eslint/config';
 import prettier from 'eslint-config-prettier';
 import hono from 'eslint-plugin-hono';
 import playwright from 'eslint-plugin-playwright';
+import { configs as regexp } from 'eslint-plugin-regexp';
 import svelte from 'eslint-plugin-svelte';
 import globals from 'globals';
 import ts from 'typescript-eslint';
@@ -34,6 +35,7 @@ export default defineConfig(
 		extends: [
 			js.configs.recommended,
 			ts.configs.recommendedTypeChecked,
+			regexp.recommended,
 			svelte.configs.recommended,
 			prettier,
 			svelte.configs.prettier,
@@ -41,6 +43,13 @@ export default defineConfig(
 		languageOptions: {
 			globals: { ...globals.browser, ...globals.node },
 			parserOptions: { projectService: true, extraFileExtensions: ['.svelte'] },
+		},
+	},
+	{
+		ignores: ['**/*.layia'],
+		rules: {
+			// 全角の数字の範囲も、半角と同じく見て分かる
+			'regexp/no-obscure-range': ['error', { allowed: ['alphanumeric', '０-９'] }],
 		},
 	},
 	{
