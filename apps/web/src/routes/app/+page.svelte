@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { invalidateAll } from '$app/navigation';
+	import { refreshAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import InstallGuide from '#lib/components/InstallGuide.svelte';
 	import LessonRoom from '#lib/components/LessonRoom.svelte';
@@ -85,7 +85,7 @@
 	$effect(() => {
 		const timer = setInterval(() => {
 			nowMs = Date.now();
-			void invalidateAll();
+			void refreshAll();
 		}, 60 * 1000);
 		return () => clearInterval(timer);
 	});
