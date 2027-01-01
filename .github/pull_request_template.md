@@ -4,7 +4,7 @@
 
 ## 確かめたこと
 
-- [ ] `pnpm format:check`、`pnpm lint`、`pnpm typecheck`、`pnpm test` が通る
+- [ ] `pnpm format:check`、`pnpm lint`、`pnpm knip`、`pnpm typecheck`、`pnpm test` が通る
 - [ ] 画面を変えた場合は、スマホの幅とダークモードでも表示を確かめた
 - [ ] 個人情報、秘密情報、本番のドメインを含めていない
 
