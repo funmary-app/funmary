@@ -246,7 +246,7 @@ export function getAcademicCalendar(
 		terms: resolveAcademicTerms(academicYear, sources.academicCalendar.listTerms(academicYear)).map(
 			({ term, start, end, source }) => ({ term, start, end, source }),
 		),
-		days: days.sort((a, b) => a.date.localeCompare(b.date)),
+		days: days.toSorted((a, b) => a.date.localeCompare(b.date)),
 	};
 }
 

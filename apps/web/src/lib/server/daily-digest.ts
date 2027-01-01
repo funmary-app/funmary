@@ -60,7 +60,7 @@ function lessonLine(lesson: TimetableLesson): string {
 }
 
 export function composeDailyDigest(content: DailyDigestContent): string {
-	const lessons = [...content.lessons].sort((a, b) => a.period - b.period);
+	const lessons = content.lessons.toSorted((a, b) => a.period - b.period);
 	const empty = lessons.length === 0 && content.events.length === 0;
 	const lines = [opening(content.timing, content.date, empty)];
 	if (content.note) lines.push(plain(formatDayNote(content.note)));

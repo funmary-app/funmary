@@ -54,7 +54,7 @@ export function resolveAcademicTerms(
 	stored: readonly StoredTerm[],
 ): ResolvedTerm[] {
 	const byTerm = new Map<Term, ResolvedTerm>();
-	for (const item of [...stored].sort(
+	for (const item of stored.toSorted(
 		(a, b) => SOURCE_PRIORITY[b.source] - SOURCE_PRIORITY[a.source],
 	)) {
 		// 優先度の低い順に入れて、あとから優先度の高いもので上書きする

@@ -21,7 +21,7 @@ export function planRestore(releasedShas, existingReleases) {
 	const seen = new Set();
 	/** @type {{ sha: string; version: string }[]} */
 	const plan = [];
-	for (const sha of [...releasedShas].reverse()) {
+	for (const sha of releasedShas.toReversed()) {
 		if (seen.has(sha)) continue;
 		seen.add(sha);
 		const version = releaseVersion(sha);

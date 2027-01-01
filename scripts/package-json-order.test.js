@@ -27,6 +27,6 @@ describe('package.json の依存の欄の順', () => {
 		const keys = Object.keys(pkg).filter(
 			(key) => key.endsWith('Dependencies') || key === 'dependencies',
 		);
-		expect(keys).toEqual([...keys].sort((a, b) => rank(a) - rank(b)));
+		expect(keys).toEqual(keys.toSorted((a, b) => rank(a) - rank(b)));
 	});
 });

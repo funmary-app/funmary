@@ -114,7 +114,7 @@ describe('parseImportPayload', () => {
 
 	it('文字数の上限を超える項目は切り、制御文字は除く', () => {
 		const result = parseImportPayload(
-			payload([cell({ n: `あ${'\u0000'}${'い'.repeat(500)}`, r: 'x'.repeat(500) })]),
+			payload([cell({ n: `あ\u0000${'い'.repeat(500)}`, r: 'x'.repeat(500) })]),
 		);
 		if (result.kind !== 'ok') throw new Error('読めるはず');
 		expect(result.cells[0].name.length).toBeLessThanOrEqual(200);

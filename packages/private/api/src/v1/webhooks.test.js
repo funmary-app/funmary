@@ -15,6 +15,6 @@ describe('WEBHOOK_EVENT_TYPES', () => {
 		expect(new Set(names)).toEqual(new Set(WEBHOOK_EVENT_TYPES));
 		const table = /TYPE_NAMES[^{]*\{([^}]*)\};/.exec(source)?.[1] ?? '';
 		const inTable = [...table.matchAll(/:\s*'([a-z_.]+)'/g)].map((m) => m[1]);
-		expect(inTable.sort()).toEqual([...WEBHOOK_EVENT_TYPES].sort());
+		expect(inTable.sort()).toEqual(WEBHOOK_EVENT_TYPES.toSorted());
 	});
 });

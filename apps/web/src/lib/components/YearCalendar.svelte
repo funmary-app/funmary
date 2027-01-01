@@ -83,7 +83,7 @@
 		if (next < first || next > last) return;
 		focused = next;
 		await tick();
-		grid?.querySelector<HTMLButtonElement>(`[data-date="${next}"]`)?.focus();
+		grid?.querySelector<HTMLButtonElement>(`[data-date="${CSS.escape(next)}"]`)?.focus();
 	}
 
 	/** 保存に成功したら、ダイアログを閉じて、格子に戻る */

@@ -52,7 +52,8 @@ function cornersOf({ parts, cuts, line }) {
 		throw new LayiaError({ line, message: '学内マップに描けるのは、長方形、多角形、円だけです' });
 	}
 	const points = [path.start, ...path.sides.map((side) => side.to)];
-	const [first, last] = [path.start, points[points.length - 1]];
+	const first = path.start;
+	const last = path.sides.at(-1)?.to ?? path.start;
 	const closed = first[0] === last[0] && first[1] === last[1];
 	return points.slice(0, closed ? -1 : undefined).map(([x, y]) => ({ x: x * CELL, y: y * CELL }));
 }

@@ -72,7 +72,7 @@ export function generationForDate(
 	generations: readonly BusGeneration[],
 	date: CalendarDate,
 ): BusGeneration | null {
-	const sorted = [...generations].sort((a, b) => a.code - b.code);
+	const sorted = generations.toSorted((a, b) => a.code - b.code);
 	const today = Number(date.replaceAll('-', ''));
 	return sorted.findLast((generation) => generation.code <= today) ?? sorted[0] ?? null;
 }

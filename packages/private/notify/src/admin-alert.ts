@@ -129,6 +129,7 @@ export function createAdminAlerter(options: AdminAlerterOptions): AdminAlerter {
 						)
 				: () => post(content, attachment);
 			// 1 回目が失敗したら、1 回だけ再送する
+			// eslint-disable-next-line sonarjs/no-identical-expressions -- 同じ送信をもう 1 回試す
 			if ((await send()) || (await send())) return 'sent';
 			log.error(`管理用の通知を Discord に送れませんでした: ${alert.title}`);
 			return 'failed';
