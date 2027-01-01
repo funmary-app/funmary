@@ -7,7 +7,7 @@ describe('bundledHolidays', () => {
 		expect(holidays.length).toBeGreaterThan(1000);
 		expect(holidays[0]).toEqual({ date: '1955-01-01', name: '元日' });
 		const dates = holidays.map((h) => h.date);
-		expect(dates).toEqual([...dates].sort());
+		expect(dates).toEqual(dates.toSorted());
 	});
 
 	it('学期の計算に使う近年の祝日が入っている (2026 年の元日と、勤労感謝の日)', () => {

@@ -121,7 +121,7 @@ describe('公開シラバスの定期処理', () => {
 		const t = setup({ stored });
 		await t.job.run(t.context);
 		const selected = t.selects[0]([row('fresh'), row('stale'), row('new')]);
-		expect([...selected].sort()).toEqual(['new', 'stale']);
+		expect(selected).toEqual(new Set(['new', 'stale']));
 	});
 
 	it('取り直す科目は、1 回に 30 件までにし、取得日の古いものから選ぶ', async () => {

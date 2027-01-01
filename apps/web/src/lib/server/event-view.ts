@@ -53,7 +53,7 @@ export function eventViewsByDate(
 	for (const [date, views] of byDate) {
 		byDate.set(
 			date,
-			[...views].sort((a, b) => Number(b.time === '終日') - Number(a.time === '終日')),
+			views.toSorted((a, b) => Number(b.time === '終日') - Number(a.time === '終日')),
 		);
 	}
 	return byDate;

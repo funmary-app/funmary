@@ -39,7 +39,7 @@ describe('createJobRunStore', () => {
 
 	it('新しい順に、指定した数だけ返し、タスクごとに分ける', () => {
 		const store = createJobRunStore(database);
-		for (let i = 1; i <= 4; i++) store.recordSkipped('a', at(`2026-10-0${i}T00:00:00Z`), `${i}`);
+		for (let i = 1; i <= 4; i++) store.recordSkipped('a', at(`2026-10-0${i}T00:00:00Z`), String(i));
 		store.recordSkipped('b', at('2026-10-05T00:00:00Z'), 'b');
 		expect(store.recent('a', 2).map((r) => r.message)).toEqual(['4', '3']);
 		expect(store.recent('b', 5)).toHaveLength(1);

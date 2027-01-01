@@ -15,7 +15,7 @@ export function roomDay(date: string) {
 			/** 地図の上の教室の名前。地図にない教室なら null */
 			onMap: findMapRoom(room)?.name ?? null,
 			lessons: lessons.map((lesson) => ({
-				key: `${lesson.subjectId}`,
+				key: String(lesson.subjectId),
 				period: lesson.period,
 				subjectName: lesson.subjectName,
 				subjectPath: subjectPathParams(lesson),

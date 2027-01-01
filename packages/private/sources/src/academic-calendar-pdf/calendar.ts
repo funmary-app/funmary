@@ -201,7 +201,7 @@ function readPage(page: PdfPageContent): PageReading {
 		return column >= 0 && item.x - (columns[column] ?? 0) < COLUMN_TOLERANCE;
 	});
 	const rows: { y: number; cells: (PdfTextItem | undefined)[] }[] = [];
-	for (const item of [...dateItems].sort((a, b) => b.y - a.y)) {
+	for (const item of dateItems.toSorted((a, b) => b.y - a.y)) {
 		const row = rows.find((r) => Math.abs(r.y - item.y) < COLUMN_TOLERANCE);
 		if (row) row.cells[columnOf(item.x)] = item;
 		else {
