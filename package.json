@@ -36,6 +36,7 @@
 	"devDependencies": {
 		"@commitlint/cli": "catalog:",
 		"@commitlint/config-conventional": "catalog:",
+		"@eslint-community/eslint-plugin-eslint-comments": "^4.8.1",
 		"@eslint/js": "catalog:",
 		"@funmary/api": "workspace:*",
 		"@layia/eslint-plugin": "catalog:",
