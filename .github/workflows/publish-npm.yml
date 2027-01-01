@@ -61,7 +61,7 @@ jobs:
         run: node scripts/workflows/npm/resolve-npm-version.js
       # CI と同じ検査を通ってから公開する (E2E は、PR で通したものとする)
       - run: pnpm format:check
-      - run: pnpm lint
+      - run: pnpm lint:ci
       - run: pnpm typecheck
       - run: pnpm test
       # gitHead は、npm の画面が、元のコミットを表示するのに使う。npm は、ディレクトリから公開するときだけ自動で入れる

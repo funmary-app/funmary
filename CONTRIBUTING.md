@@ -32,7 +32,8 @@ pnpm dev
 | コマンド             | 内容                                                                                                                                    |
 | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | `pnpm dev`           | 開発サーバーを起動する (http://localhost:5173)                                                                                          |
-| `pnpm lint`          | ESLint で検査する                                                                                                                       |
+| `pnpm lint`          | ESLint で検査する (変わったファイルだけ)                                                                                                |
+| `pnpm lint:ci`       | ESLint で検査する (キャッシュを使わず、すべてのファイル)                                                                                |
 | `pnpm format`        | Prettier で整形する。`pnpm format:check` は確認だけ                                                                                     |
 | `pnpm typecheck`     | TypeScript 7 の `tsc` と svelte-check で型を検査する。`pnpm typecheck:ts6` は 6 系の `tsc6` での検査 (7 系と判定が食い違わないかを見る) |
 | `pnpm test`          | Vitest で単体テストを実行する。`pnpm test:watch` は変更を見張って実行し直す                                                             |
