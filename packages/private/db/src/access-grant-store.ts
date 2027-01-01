@@ -5,9 +5,9 @@ import { and, eq } from 'drizzle-orm';
 import type { Database } from './database.ts';
 import { accessGrants } from './schema.ts';
 
-export type GrantResourceType = 'event' | 'subject';
+type GrantResourceType = 'event' | 'subject';
 
-export interface AccessGrant {
+interface AccessGrant {
 	readonly resourceType: GrantResourceType;
 	readonly resourceId: number;
 	readonly granteeEmail: string;

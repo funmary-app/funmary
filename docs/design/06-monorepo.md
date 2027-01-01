@@ -35,16 +35,27 @@ funmary/
 
 ```mermaid
 flowchart LR
-  web["apps/web"] --> api & jobs & auth & notify & sources & db & log
-  api --> auth & db & core
+  web["apps/web"] --> api & jobs & auth & notify & sources & db & core & log
+  api --> auth & db & core & mcp
   auth --> db
   db --> core
   jobs --> sources & core & log
   notify --> log
   sources --> core
+  funmary --> client & mcp
+  mcp --> client
 ```
+
+この図と各 `package.json` の依存が同じであることと、循環していないことを、`scripts/package-graph.test.js` で確かめます。新しい向きの依存を足すときは、図も直します。
 
 - `core` は I/O を持たず、現在時刻も引数で受け取ります。Vitest だけで確かめられます
 - `api` は `notify` に依存しません。画面と API が処理中に外へ送信しない決まり ([3.5](03-quality.md#35-壊れにくさとフォールバック)) を、依存の向きでも守るためです
+- `api` は、npm に公開する `mcp` に依存します。Web の `/mcp` と、手元で動かす MCP サーバーで、同じツールの定義を使うためです。公開するパッケージから公開しないパッケージへは依存できません (`scripts/publishable-packages.test.js`)
 - `jobs` は `db` と `notify` に依存しません。定期処理が必要とする DB の読み書きや通知の送信は、引数 (`deps`) で受け取ります。つなぎ込みは `apps/web` が行います。これで、定期処理を DB なしでテストできます
 - 新しいクライアントや機能を足すときは、`packages/private/` (公開しないもの) か `packages/public/` (npm に出すもの) に、新しいパッケージを足します。公開するかどうかは、ディレクトリで分かります。画面を変えずに済むようにするためです
+
+### 入口から出すもの
+
+公開しないパッケージの `index.ts` からは、ほかのパッケージかアプリが使うものだけを出します。使われていない export は `pnpm knip` が見つけます。パッケージの中のテストは、`index.ts` を通さずに対象のファイルを直接読み込みます。ほかのパッケージのテストも使う補助は、`@funmary/db/testing` のように別の入口に置きます。
+
+`index.ts` は、行数が多くても分けません。外から使うものの一覧として、1 か所で読めるようにするためです。

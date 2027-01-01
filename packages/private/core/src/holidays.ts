@@ -2,7 +2,7 @@
 // I/O は持たない。推定のもとになるデータは、estimate として渡す。
 import type { CalendarDate } from './calendar-date.ts';
 
-export type HolidaySource = 'cabinetOffice' | 'bundled' | 'estimated';
+type HolidaySource = 'cabinetOffice' | 'bundled' | 'estimated';
 
 export interface ResolvedHoliday {
 	readonly date: CalendarDate;

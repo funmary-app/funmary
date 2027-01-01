@@ -34,6 +34,7 @@ pnpm dev
 | `pnpm dev`           | 開発サーバーを起動する (http://localhost:5173)                                                                                          |
 | `pnpm lint`          | ESLint で検査する (変わったファイルだけ)                                                                                                |
 | `pnpm lint:ci`       | ESLint で検査する (キャッシュを使わず、すべてのファイル)                                                                                |
+| `pnpm knip`          | 使っていないファイル、export、依存と、循環した読み込みを調べる                                                                          |
 | `pnpm format`        | Prettier で整形する。`pnpm format:check` は確認だけ                                                                                     |
 | `pnpm typecheck`     | TypeScript 7 の `tsc` と svelte-check で型を検査する。`pnpm typecheck:ts6` は 6 系の `tsc6` での検査 (7 系と判定が食い違わないかを見る) |
 | `pnpm test`          | Vitest で単体テストを実行する。`pnpm test:watch` は変更を見張って実行し直す                                                             |
@@ -200,7 +201,7 @@ PR を作ったあとに、コミットを分け直すときは、自分のブ�
 
 - CI は、PR では検査、ビルド、単体テスト、E2E テストをすべて動かします。main への push では、リリースの前に要る検査とビルドだけを動かします。Windows での単体テストは、PR の待ち時間を延ばさないよう、main への push のときだけ別のワークフロー (`windows.yml`) で動かします。Windows に関わる変更は、手元の Windows でも `pnpm test` を動かしてください。
 - 文書 (Markdown、`docs/`) だけの変更では、main の CI を動かさず、リリースと本番への反映も行いません。
-- PR では、文書だけの変更なら、検査とビルド、E2E テストを飛ばします。所有者とメンテナーは、PR のタイトルか本文、またはコメントに `!ignore_ci` と書くと、ほかの変更でも飛ばせます (コメントで頼むと、CI を動かし直します)。飛ばしたときは、手元で `pnpm format:check`、`pnpm lint`、`pnpm typecheck`、`pnpm test` を通してください。仕組みは [設計書の 5.6](docs/design/05-tooling.md#56-ci-は-github-actions-で回す) にあります。
+- PR では、文書だけの変更なら、検査とビルド、E2E テストを飛ばします。所有者とメンテナーは、PR のタイトルか本文、またはコメントに `!ignore_ci` と書くと、ほかの変更でも飛ばせます (コメントで頼むと、CI を動かし直します)。飛ばしたときは、手元で `pnpm format:check`、`pnpm lint`、`pnpm knip`、`pnpm typecheck`、`pnpm test` を通してください。仕組みは [設計書の 5.6](docs/design/05-tooling.md#56-ci-は-github-actions-で回す) にあります。
 
 ## 依存の置き方
 

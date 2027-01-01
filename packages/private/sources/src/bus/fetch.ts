@@ -15,7 +15,7 @@ const GenerationSchema = v.object({
 });
 const StopSummarySchema = v.object({ id: v.string(), name: v.string() });
 
-export const BusStopListSchema = v.object({
+const BusStopListSchema = v.object({
 	schemaVersion: v.literal(2),
 	generatedAt: v.string(),
 	generations: v.array(GenerationSchema),
@@ -38,7 +38,7 @@ const PlatformTimetableSchema = v.object({
 	departures: v.array(DepartureSchema),
 });
 
-export const BusStopTimetableSchema = v.object({
+const BusStopTimetableSchema = v.object({
 	schemaVersion: v.literal(2),
 	generatedAt: v.string(),
 	fetchedAt: v.optional(v.string()),
@@ -55,7 +55,7 @@ export interface FetchBusDeps {
 	readonly etag?: string | null;
 }
 
-export type FetchBusResult<T> =
+type FetchBusResult<T> =
 	| { readonly kind: 'updated'; readonly body: T; readonly etag: string | null }
 	| { readonly kind: 'not-modified' }
 	/** サーバーに、まだ時刻表がない (503) */

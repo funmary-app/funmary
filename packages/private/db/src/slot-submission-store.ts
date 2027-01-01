@@ -4,9 +4,9 @@ import { and, desc, eq } from 'drizzle-orm';
 import type { Database } from './database.ts';
 import { slotSubmissions, subjects, users } from './schema.ts';
 
-export type SlotSubmissionStatus = 'pending' | 'approved' | 'rejected';
+type SlotSubmissionStatus = 'pending' | 'approved' | 'rejected';
 
-export interface SlotSubmission {
+interface SlotSubmission {
 	readonly id: number;
 	readonly subjectId: number;
 	readonly subjectName: string;

@@ -19,7 +19,7 @@ const TERMS = new Map<string, Term>([
 	['00', 'full-year'],
 ]);
 
-export interface ImportedCell {
+interface ImportedCell {
 	/** シラバスの番号 (授業コード) */
 	readonly lessonId: string;
 	readonly year: number;

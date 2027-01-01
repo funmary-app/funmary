@@ -25,14 +25,14 @@ export interface AuthUser {
 	readonly termsAcceptedVersion: string | null;
 }
 
-export interface NewUser {
+interface NewUser {
 	readonly googleSub: string;
 	readonly email: string;
 	readonly name: string | null;
 	readonly role: UserRole;
 }
 
-export interface InviteCodeRecord {
+interface InviteCodeRecord {
 	readonly id: number;
 	readonly maxUses: number;
 	readonly usedCount: number;
@@ -40,7 +40,7 @@ export interface InviteCodeRecord {
 	readonly revoked: boolean;
 }
 
-export type RegisterResult =
+type RegisterResult =
 	| { readonly kind: 'created'; readonly userId: string }
 	/** 招待コードが、使い切り、期限切れ、取り消し済みなどで使えなかった。利用者は作られていない */
 	| { readonly kind: 'invite-unavailable' };

@@ -9,9 +9,9 @@ import { extractTable, type TableResult } from '../html/table.ts';
 import { cancellationTable, makeupTable, roomChangeTable } from './spec.ts';
 
 /** 休講コメントの冒頭にある、補講の予定 */
-export type MakeupPlan = 'planned' | 'none' | 'undecided';
+type MakeupPlan = 'planned' | 'none' | 'undecided';
 
-export interface PortalCancellation {
+interface PortalCancellation {
 	readonly date: CalendarDate;
 	readonly period: number;
 	readonly lessonName: string;
@@ -21,7 +21,7 @@ export interface PortalCancellation {
 	readonly makeupPlan: MakeupPlan | null;
 }
 
-export interface PortalMakeup {
+interface PortalMakeup {
 	readonly date: CalendarDate;
 	readonly period: number;
 	readonly lessonName: string;
@@ -31,7 +31,7 @@ export interface PortalMakeup {
 	readonly comment: string | null;
 }
 
-export interface PortalRoomChange {
+interface PortalRoomChange {
 	readonly date: CalendarDate;
 	readonly period: number;
 	readonly lessonName: string;

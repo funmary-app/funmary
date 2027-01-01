@@ -97,7 +97,7 @@ export function revokeInvite(deps: InviteDeps, user: AuthUser, id: number, now: 
 	return true;
 }
 
-export type InviteState = 'active' | 'used-up' | 'expired' | 'revoked';
+type InviteState = 'active' | 'used-up' | 'expired' | 'revoked';
 
 export interface InviteCodeView {
 	readonly id: number;

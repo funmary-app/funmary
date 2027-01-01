@@ -41,7 +41,7 @@ export const RETURN_COOKIE_MAX_AGE_S = 10 * 60;
 const isReturnPath = (value: string | undefined): value is string =>
 	value !== undefined && /^\/oauth\/authorize\?[\x21-\x7e]*$/.test(value);
 
-export function sessionCookieOptions(origin: string): CookieOptions {
+function sessionCookieOptions(origin: string): CookieOptions {
 	return {
 		httpOnly: true,
 		sameSite: 'Lax',
@@ -52,7 +52,7 @@ export function sessionCookieOptions(origin: string): CookieOptions {
 }
 
 /** ログインに失敗したときに、画面に渡す理由。画面が文言を決める */
-export type LoginErrorCode = DenyReason | 'flow-expired' | 'invalid-callback' | 'invite-unknown';
+type LoginErrorCode = DenyReason | 'flow-expired' | 'invalid-callback' | 'invite-unknown';
 
 const loginErrorUrl = (code: LoginErrorCode) => `/login?error=${code}`;
 

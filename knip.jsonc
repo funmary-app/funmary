@@ -1,0 +1,23 @@
+{
+	"$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
+	"workspaces": {
+		".": {
+			// 手で動かすスクリプトは、どこからも読み込まれない
+			"entry": ["scripts/**/*.{js,ts}"],
+			"project": ["*.{js,ts}", "scripts/**/*.{js,ts}"],
+		},
+		"apps/web": {
+			// SCSS は loadPaths で探すので、knip は使っている場所をたどれない
+			"ignoreFiles": ["**/*.scss"],
+		},
+		// 公開しないパッケージは、リポジトリの中で使われていなければ、入口から出す必要がない
+		"packages/private/*": {
+			"includeEntryExports": true,
+		},
+		"packages/private/api": {
+			"includeEntryExports": true,
+			// hono-openapi が実行時に読み込む
+			"ignoreDependencies": ["@hono/standard-validator", "@valibot/to-json-schema"],
+		},
+	},
+}

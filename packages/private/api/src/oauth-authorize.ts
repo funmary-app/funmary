@@ -7,7 +7,7 @@ import {
 	type OAuthClient,
 } from '@funmary/db';
 
-export interface AuthorizeRequest {
+interface AuthorizeRequest {
 	readonly client: OAuthClient;
 	readonly redirectUri: string;
 	readonly state: string | null;

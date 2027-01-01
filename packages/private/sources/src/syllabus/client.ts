@@ -45,14 +45,14 @@ export interface FetchSyllabusDeps {
 	readonly signal?: AbortSignal;
 }
 
-export interface SyllabusEntry {
+interface SyllabusEntry {
 	readonly row: SyllabusListRow;
 	/** 詳細を取らなかった、または読めなかった場合は null */
 	readonly detail: SyllabusDetail | null;
 }
 
 /** 詳細を取りに行ったが読めなかった科目。原因を診断できるよう、授業名と理由を残す */
-export interface FailedSyllabusDetail {
+interface FailedSyllabusDetail {
 	readonly lessonId: string;
 	readonly name: string;
 	readonly reason: string;

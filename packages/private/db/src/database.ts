@@ -24,11 +24,11 @@ export interface OpenOptions {
 
 const DEFAULT_MIGRATIONS_FOLDER = fileURLToPath(new URL('../migrations', import.meta.url));
 
-export class DatabaseCorruptedError extends Error {
+class DatabaseCorruptedError extends Error {
 	override readonly name = 'DatabaseCorruptedError';
 }
 
-export class MigrationFailedError extends Error {
+class MigrationFailedError extends Error {
 	override readonly name = 'MigrationFailedError';
 }
 

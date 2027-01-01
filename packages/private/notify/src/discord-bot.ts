@@ -29,7 +29,7 @@ export interface DiscordChannel {
 	readonly guildId: string | null;
 }
 
-export interface DiscordRole {
+interface DiscordRole {
 	readonly id: string;
 	readonly name: string;
 }
@@ -50,7 +50,7 @@ export interface DiscordTextFile {
 	readonly text: string;
 }
 
-export interface PermissionOverwrite {
+interface PermissionOverwrite {
 	/** ロールか、メンバー (ユーザー) の ID */
 	readonly id: string;
 	readonly kind: 'role' | 'member';

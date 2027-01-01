@@ -20,7 +20,7 @@ import {
 	users,
 } from './schema.ts';
 
-export interface AccountExport {
+interface AccountExport {
 	readonly exportedAt: string;
 	readonly account: {
 		readonly email: string;

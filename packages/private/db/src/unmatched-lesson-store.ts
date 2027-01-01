@@ -4,13 +4,13 @@ import { and, asc, eq, isNotNull, isNull } from 'drizzle-orm';
 import type { Database } from './database.ts';
 import { unmatchedLessons } from './schema.ts';
 
-export interface UnmatchedLesson {
+interface UnmatchedLesson {
 	readonly lessonName: string;
 	readonly firstSeenAt: Date;
 	readonly lastSeenAt: Date;
 }
 
-export interface ResolvedLesson extends UnmatchedLesson {
+interface ResolvedLesson extends UnmatchedLesson {
 	readonly subjectId: number;
 }
 

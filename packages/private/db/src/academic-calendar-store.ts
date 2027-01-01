@@ -12,7 +12,7 @@ import { and, between, eq, inArray } from 'drizzle-orm';
 import type { Database } from './database.ts';
 import { academicDays, academicTerms } from './schema.ts';
 
-export type StoredSource = 'auto' | 'manual';
+type StoredSource = 'auto' | 'manual';
 
 export interface AcademicCalendarStore {
 	/** 年度の学期の期間 (推定は含まない) */

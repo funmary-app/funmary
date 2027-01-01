@@ -5,7 +5,7 @@ import { and, eq } from 'drizzle-orm';
 import type { Database } from './database.ts';
 import { personalTimetableSlots } from './schema.ts';
 
-export interface PersonalSlot {
+interface PersonalSlot {
 	readonly weekday: number;
 	readonly period: number;
 	readonly room: string | null;

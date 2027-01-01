@@ -5,7 +5,7 @@ import { addDays, isoWeekday, type CalendarDate } from './calendar-date.ts';
 /** 発車表の区分。weekday は平日、holiday は土曜、日曜、祝日 */
 export type BusDayType = 'weekday' | 'holiday';
 
-export interface BusDeparture {
+interface BusDeparture {
 	/** "HH:MM"。深夜をまたぐ発車は、時が 24 以上になる */
 	readonly time: string;
 	readonly routes: readonly string[];

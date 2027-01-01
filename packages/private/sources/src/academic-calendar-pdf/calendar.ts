@@ -29,7 +29,7 @@ export interface PdfPageContent {
 	readonly fills: readonly PdfFillRect[];
 }
 
-export interface NoClassDayCandidate {
+interface NoClassDayCandidate {
 	readonly date: CalendarDate;
 	/** セルに書かれた行事名 (例: 休講、年末年始休日)。なければ null */
 	readonly label: string | null;

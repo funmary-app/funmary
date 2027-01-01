@@ -9,7 +9,7 @@ import { classChanges, courseRegistrations, notifications, subjects } from './sc
 export type NotificationKind =
 	'cancellation' | 'makeup' | 'roomChange' | 'integration' | 'notice' | 'termStart';
 
-export interface NewNotification {
+interface NewNotification {
 	readonly userId: string;
 	readonly kind: NotificationKind;
 	readonly title: string;
@@ -32,7 +32,7 @@ export interface StoredNotification extends Omit<NewNotification, 'userId' | 'da
 	readonly readAt: Date | null;
 }
 
-export interface ClassChangeCandidate {
+interface ClassChangeCandidate {
 	readonly userId: string;
 	readonly classChangeId: number;
 	readonly kind: 'cancellation' | 'makeup' | 'roomChange';

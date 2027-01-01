@@ -3,7 +3,7 @@ name: CI
 # PR では、必須の検査をすべて動かす。main への push では、リリースの前に要るものだけを動かす
 # (E2E は PR で通したものとする。Windows での単体テストは windows.yml で、main への push のときに別に動かす)。
 # 文書だけの変更では、main の CI を動かさない。CI が動かなければ Release と Deploy も走らず、本番を再起動しない。
-# PR では、文書だけの変更か、所有者かメンテナーが !ignore_ci と書いたときに、重い検査を飛ばす (skip ジョブが決める)
+# PR では、文書だけの変更か、所有者かメンテナーが !ignore_ci と書いたときに、重い検査を飛ばす (skip ジョブが決める)。文書の検査は飛ばさない
 on:
   pull_request:
   push:
@@ -52,9 +52,9 @@ jobs:
         run: node scripts/workflows/ci/ci-skip.js
 
   check:
-    # 必須の検査はこのジョブの名前で登録している。中身は下の 4 つのジョブに分けて並べて動かし、ここでは結果だけをまとめる
+    # 必須の検査はこのジョブの名前で登録している。中身は下の 5 つのジョブに分けて並べて動かし、ここでは結果だけをまとめる
     name: 検査とビルド
-    needs: [lint, typecheck, unit-test, build]
+    needs: [docs, lint, typecheck, unit-test, build]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -65,6 +65,16 @@ jobs:
         run: |
           echo "$RESULTS"
           ! printf '%s\n' $RESULTS | grep -qE '^(failure|cancelled)$'
+
+  # 文書だけの PR でも動かす。リンク切れなどが、あとの関係のない PR で見つかるのを防ぐ
+  docs:
+    name: 文書の検査
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: pnpm test:docs
 
   lint:
     name: 整形と lint
@@ -79,6 +89,8 @@ jobs:
       - run: pnpm format:check
       # 手元の pnpm lint と違い、キャッシュを使わずにすべてのファイルを検査する
       - run: pnpm lint:ci
+      # 使っていないファイル、export、依存と、循環した読み込みを調べる
+      - run: pnpm knip
 
   typecheck:
     name: 型の検査

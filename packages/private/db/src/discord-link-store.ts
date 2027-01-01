@@ -16,14 +16,14 @@ export interface DiscordLinkKindSetting {
 }
 
 /** 設定していない種類は、スレッド、メンション無しとみなす */
-export const DEFAULT_KIND_SETTING: DiscordLinkKindSetting = {
+const DEFAULT_KIND_SETTING: DiscordLinkKindSetting = {
 	destination: 'thread',
 	mention: false,
 };
 
 export type DiscordLinkKindSettings = Partial<Record<NotificationKind, DiscordLinkKindSetting>>;
 
-export interface DiscordLinkInput {
+interface DiscordLinkInput {
 	readonly discordUserId: string;
 	readonly accessToken: string;
 	readonly refreshToken: string;

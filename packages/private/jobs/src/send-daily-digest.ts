@@ -9,7 +9,7 @@ import {
 } from '@funmary/core';
 import type { JobDefinition } from './runner.ts';
 
-export interface DailyDigestTarget {
+interface DailyDigestTarget {
 	readonly userId: string;
 	readonly channelId: string;
 	readonly settings: DailyDigestSettings;

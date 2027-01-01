@@ -4,7 +4,7 @@ import type { Element, Nodes, Root } from 'hast';
 import { select, selectAll } from 'hast-util-select';
 import { toText } from 'hast-util-to-text';
 
-export interface ColumnSpec {
+interface ColumnSpec {
 	/** 列の見出しの候補。NFKC で正規化し、空白を除いてから比べる */
 	readonly labels: readonly string[];
 	readonly required?: boolean;
@@ -16,7 +16,7 @@ export interface TableSpec<Column extends string> {
 	readonly columns: Readonly<Record<Column, ColumnSpec>>;
 }
 
-export type Row<Column extends string> = Partial<Record<Column, string>>;
+type Row<Column extends string> = Partial<Record<Column, string>>;
 
 export type TableResult<Column extends string> =
 	/** 見出しがない。ページの構造が変わった可能性がある */

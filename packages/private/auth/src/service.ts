@@ -45,11 +45,11 @@ export interface LoginFlow {
 	readonly startedAt: number;
 }
 
-export type InviteCheck =
+type InviteCheck =
 	| { readonly kind: 'valid' }
 	| { readonly kind: 'invalid'; readonly reason: 'unknown' | DenyReason };
 
-export type CompleteLoginResult =
+type CompleteLoginResult =
 	| {
 			readonly kind: 'signed-in';
 			/** Cookie に渡すセッションの ID */

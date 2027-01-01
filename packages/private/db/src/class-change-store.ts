@@ -49,7 +49,7 @@ export interface SubjectClassChange {
 	readonly withdrawn: boolean;
 }
 
-export interface AssignedClassChange {
+interface AssignedClassChange {
 	readonly kind: TrackedChange['kind'];
 	readonly subjectId: number;
 	readonly date: string;
@@ -63,7 +63,7 @@ export interface AssignedClassChange {
 	readonly makeupPlan: TrackedChange['makeupPlan'];
 }
 
-export interface ListedClassChange extends Omit<AssignedClassChange, 'subjectId'> {
+interface ListedClassChange extends Omit<AssignedClassChange, 'subjectId'> {
 	/** 照合できた科目。まだ決まっていなければ null */
 	readonly subjectId: number | null;
 	/** ポータルの表記のままの授業名 */

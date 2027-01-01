@@ -22,7 +22,7 @@ const roleName = (role: AdminRole) => `funmary-${role}`;
 const channelName = (channel: AdminChannel) => channel;
 
 /** managed は Bot が作ったか、同じ名前で見つけたもの。false は、管理者が置き換えたもの */
-export interface LayoutEntry {
+interface LayoutEntry {
 	readonly id: string;
 	readonly managed: boolean;
 }

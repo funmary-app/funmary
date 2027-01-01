@@ -6,7 +6,7 @@ import { appendCollectedLog } from './collect.ts';
 import { redact } from './redact.ts';
 
 export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
-export type LogFormat = 'text' | 'json';
+type LogFormat = 'text' | 'json';
 
 export interface LoggerOptions {
 	readonly level: LogLevel;

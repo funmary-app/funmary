@@ -2,7 +2,7 @@
 // ログと取得元の状態に残し、相手の停止なのか、こちらからの接続だけが遮断されたのかを、あとから見分けられるようにする。
 // 取得の結果に秘密の値は入らないが、Cookie のヘッダーは残さない。
 
-export type FetchFailureKind =
+type FetchFailureKind =
 	| 'dns'
 	| 'connect-timeout'
 	| 'connection-refused'

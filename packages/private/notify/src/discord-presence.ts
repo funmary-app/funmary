@@ -13,7 +13,7 @@ export interface DiscordPresence {
 }
 
 /** WebSocketManager のうち、使う部分。差し替えて確かめられるようにする */
-export type PresenceManager = Pick<WebSocketManager, 'connect' | 'destroy' | 'on'>;
+type PresenceManager = Pick<WebSocketManager, 'connect' | 'destroy' | 'on'>;
 
 export interface DiscordPresenceOptions {
 	readonly token: string;

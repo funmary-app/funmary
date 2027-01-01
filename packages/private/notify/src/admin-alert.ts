@@ -25,7 +25,7 @@ export interface AdminAlert {
 	readonly attachment?: DiscordTextFile;
 }
 
-export type AdminAlertResult = 'sent' | 'logged' | 'suppressed' | 'failed';
+type AdminAlertResult = 'sent' | 'logged' | 'suppressed' | 'failed';
 
 export interface AdminAlerter {
 	send(alert: AdminAlert): Promise<AdminAlertResult>;
