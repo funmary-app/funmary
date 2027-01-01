@@ -1,5 +1,5 @@
 // 文書に書いたリンク、コマンド、スキルの一覧が、実物とずれていないかを確かめる
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -62,6 +62,13 @@ function brokenLinks(file) {
 // package.json の scripts になくても使える、pnpm のコマンド
 const PNPM_COMMANDS = new Set(['add', 'exec', 'install', 'pack', 'update']);
 
+/**
+ * 実行したときに作られるもの (.gitignore にあるもの) か。CI にはない
+ * @param {string} path
+ */
+const isIgnored = (path) =>
+	spawnSync('git', ['check-ignore', '-q', path], { cwd: root }).status === 0;
+
 describe('文書', () => {
 	it.each(documents)('%s のリンク先がある', (file) => {
 		expect(brokenLinks(file)).toEqual([]);
@@ -76,6 +83,13 @@ describe('文書', () => {
 				(command) => !PNPM_COMMANDS.has(command) && !Object.hasOwn(packageJson.scripts, command),
 			),
 		).toEqual([]);
+	});
+
+	it.each(documents)('%s に書いた、リポジトリの中のパスがある', (file) => {
+		const paths = [
+			...read(file).matchAll(/`((?:apps|packages|scripts|deploy|docs|\.github)\/[\w./-]+)`/g),
+		].map(([, path = '']) => path);
+		expect(paths.filter((path) => !existsSync(join(root, path)) && !isIgnored(path))).toEqual([]);
 	});
 
 	it('AGENTS.md のスキルの一覧が、.agents/skills と同じ', () => {
