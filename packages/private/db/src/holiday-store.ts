@@ -24,6 +24,7 @@ export function createHolidayStore(database: Database): HolidayStore {
 	const isEmpty = () => db.select().from(holidays).limit(1).all().length === 0;
 	const replaceAll: HolidayStore['replaceAll'] = (source, items) => {
 		sqlite.transaction(() => {
+			// eslint-disable-next-line no-restricted-syntax -- すべての祝日を入れ替える
 			db.delete(holidays).run();
 			// SQLite の 1 回の文で渡せる変数の数に上限があるので、分けて入れる
 			for (let i = 0; i < items.length; i += 200) {

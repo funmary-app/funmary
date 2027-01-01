@@ -68,6 +68,25 @@ export default defineConfig(
 		},
 	},
 	{
+		// where を付け忘れると、表のすべての行が消えるか、書き換わる
+		files: ['packages/private/db/src/**/*.ts'],
+		rules: {
+			'no-restricted-syntax': [
+				'error',
+				{
+					selector:
+						":not(MemberExpression[property.name='where']) > CallExpression[callee.object.name=/^(db|tx)$/][callee.property.name='delete']",
+					message: 'delete() のすぐあとに where() を付けてください',
+				},
+				{
+					selector:
+						":not(MemberExpression[property.name='where']) > CallExpression[callee.property.name='set'][callee.object.callee.object.name=/^(db|tx)$/][callee.object.callee.property.name='update']",
+					message: 'update().set() のすぐあとに where() を付けてください',
+				},
+			],
+		},
+	},
+	{
 		// I/O を持たず、現在時刻は引数で受け取る
 		files: ['packages/private/core/src/**/*.ts'],
 		rules: {
