@@ -9,7 +9,7 @@ import { UNBUNDLED_DEPS } from '../apps/web/bundled-deps.js';
 import { externalImports } from './release-imports.js';
 import { generateThirdPartyLicenses } from './third-party-licenses.js';
 
-const VERSION_PATTERN = /^(build-[0-9a-f]{7,40}|v\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?)$/;
+const VERSION_PATTERN = /^(?:build-[0-9a-f]{7,40}|v\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?)$/;
 
 const root = join(import.meta.dirname, '..');
 const webDir = join(root, 'apps/web');

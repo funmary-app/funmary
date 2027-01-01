@@ -48,7 +48,7 @@ if (retired.length > 0) {
 	const rl = createInterface({ input: process.stdin, output: process.stdout });
 	const answer = await rl.question('  これらの鍵を消しますか? (y/N): ');
 	rl.close();
-	if (/^y(es)?$/i.test(answer.trim())) cleanedText = removeEnvKeys(remoteText, retired).text;
+	if (/^y(?:es)?$/i.test(answer.trim())) cleanedText = removeEnvKeys(remoteText, retired).text;
 }
 
 // まず、リモートの並びと足りない鍵を .env.example に揃える (値のある行の値は変えない)
@@ -95,7 +95,7 @@ if (changed.length > 0) {
 		for (const [i, { key, local }] of changed.entries()) {
 			console.log(`\n[${i + 1}/${changed.length}] ${key}`);
 			const answer = await rl.question('  手元の値で上書きしますか? (y/N): ');
-			if (/^y(es)?$/i.test(answer.trim())) overrides.set(key, local);
+			if (/^y(?:es)?$/i.test(answer.trim())) overrides.set(key, local);
 		}
 	} finally {
 		rl.close();
@@ -121,7 +121,7 @@ if (overrides.size > 0) {
 		'\n書き換えたあと、変えた値を反映するため、Funmary を再起動しますか? (y/N): ',
 	);
 	rl.close();
-	restart = /^y(es)?$/i.test(answer.trim());
+	restart = /^y(?:es)?$/i.test(answer.trim());
 }
 
 const backupPath = `${remoteFile}.bak.${new Date().toISOString().replaceAll(/[:.]/g, '-')}`;

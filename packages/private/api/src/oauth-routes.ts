@@ -22,7 +22,7 @@ const MAX_NAME_LENGTH = 100;
 const DEFAULT_CLIENT_NAME = 'MCP クライアント';
 const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
 /** RFC 7636 の code_verifier: 43 から 128 文字の、予約されていない文字 */
-const CODE_VERIFIER = /^[A-Za-z0-9\-._~]{43,128}$/;
+const CODE_VERIFIER = /^[\w\-.~]{43,128}$/;
 
 /** リダイレクト先として登録してよい URI か。https か、ループバックの http だけ。URL の断片と認証情報は付けられない */
 export function isAllowedRedirectUri(value: string): boolean {

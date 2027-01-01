@@ -23,7 +23,7 @@ export const BusStopListSchema = v.object({
 });
 
 const DepartureSchema = v.object({
-	time: v.pipe(v.string(), v.regex(/^[0-9]{2}:[0-5][0-9]$/)),
+	time: v.pipe(v.string(), v.regex(/^\d{2}:[0-5]\d$/)),
 	routes: v.array(v.string()),
 	via: v.optional(v.string()),
 	destination: v.optional(v.string()),

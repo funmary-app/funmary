@@ -32,7 +32,7 @@ function normalize(text: string): string {
 		text
 			.normalize('NFKC')
 			.replace(/[〜∼]/g, '~')
-			.replace(/[‐-―−]/g, '-')
+			.replace(/[\u2010-\u2015−]/g, '-')
 			.replace(/\s+/g, '')
 			// 中黒の有無 (バーチャル・イングリッシュ と バーチャルイングリッシュ) は同じとみなす
 			.replace(/・/g, '')

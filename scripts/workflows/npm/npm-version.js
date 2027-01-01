@@ -1,7 +1,7 @@
 // npm に公開する版と dist-tag を決める (publish-npm.yml)。I/O は持たない。
 
-const RELEASE = /^(\d+)\.(\d+)\.(\d+)$/;
-const PRERELEASE = /^\d+\.\d+\.\d+-[0-9A-Za-z.-]+$/;
+const RELEASE = /^\d+\.\d+\.\d+$/;
+const PRERELEASE = /^\d+\.\d+\.\d+-[0-9A-Z.-]+$/i;
 const BUMP_KINDS = /** @type {const} */ (['patch', 'minor', 'major']);
 
 /**

@@ -116,7 +116,7 @@
 	/** 日付を選んだら、その日を含む週に移る。年を打っている途中の日付 (0001 年など) では移らない */
 	async function pickDate(event: Event & { currentTarget: HTMLInputElement }) {
 		const date = event.currentTarget.value;
-		if (/^(19|2\d)\d{2}-\d{2}-\d{2}$/.test(date)) await goto(weekUrl(date));
+		if (/^(?:19|2\d)\d{2}-\d{2}-\d{2}$/.test(date)) await goto(weekUrl(date));
 	}
 
 	let timetableTable: HTMLTableElement | undefined = $state();

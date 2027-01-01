@@ -179,8 +179,7 @@ function envSchema(mode: Mode) {
 		ENCRYPTION_KEY: v.pipe(
 			required(BY_INIT),
 			v.check(
-				(value) =>
-					/^[A-Za-z0-9+/]+={0,2}$/.test(value) && Buffer.from(value, 'base64').length === 32,
+				(value) => /^[A-Z0-9+/]+={0,2}$/i.test(value) && Buffer.from(value, 'base64').length === 32,
 				`32 バイトの鍵を Base64 で書いてください。${BY_INIT}`,
 			),
 		),

@@ -30,7 +30,7 @@ export type AuthorizeParse =
 	  };
 
 /** S256 の code_challenge: SHA-256 (32 バイト) の Base64URL なので、43 文字 */
-const S256_CHALLENGE = /^[A-Za-z0-9_-]{43}$/;
+const S256_CHALLENGE = /^[\w-]{43}$/;
 
 export function parseAuthorizeRequest(
 	params: URLSearchParams,

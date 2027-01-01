@@ -15,7 +15,7 @@ function normalize(text: string): string {
 	return text
 		.normalize('NFKC')
 		.replace(/[〜∼]/gu, '~')
-		.replace(/[‐-―−]/gu, '-')
+		.replace(/[\u2010-\u2015−]/gu, '-')
 		.replace(/\s+/gu, '')
 		.toLowerCase();
 }

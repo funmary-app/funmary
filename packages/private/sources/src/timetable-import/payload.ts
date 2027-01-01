@@ -73,7 +73,7 @@ const PayloadSchema = v.object({
 	c: v.pipe(v.array(v.unknown()), v.maxLength(MAX_CELLS)),
 });
 
-const HOPE_URL = /^https:\/\/hope\.fun\.ac\.jp\/[^\s]*$/;
+const HOPE_URL = /^https:\/\/hope\.fun\.ac\.jp\/\S*$/;
 
 export function parseImportPayload(input: unknown): ImportPayloadResult {
 	const parsed = v.safeParse(PayloadSchema, input);
@@ -119,7 +119,7 @@ export function decodeImportFragment(fragment: string): ImportPayloadResult {
 	const text = fragment.replace(/^#/, '').replace(/^d=/, '');
 	if (text === '') return { kind: 'invalid', reason: '内容がありません' };
 	if (text.length > MAX_FRAGMENT_LENGTH) return { kind: 'invalid', reason: '内容が大きすぎます' };
-	if (!/^[A-Za-z0-9_-]+$/.test(text)) return { kind: 'invalid', reason: '内容の形が違います' };
+	if (!/^[\w-]+$/.test(text)) return { kind: 'invalid', reason: '内容の形が違います' };
 	try {
 		const json = new TextDecoder('utf-8', { fatal: true }).decode(Buffer.from(text, 'base64url'));
 		return parseImportPayload(JSON.parse(json) as unknown);

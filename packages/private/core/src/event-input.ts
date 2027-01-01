@@ -37,7 +37,7 @@ const isDate = (value: string) => {
 	const date = new Date(`${value}T00:00:00Z`);
 	return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 };
-const isTime = (value: string) => /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+const isTime = (value: string) => /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value);
 const text = (form: EventFieldReader, name: string) => {
 	const value = form.get(name);
 	return typeof value === 'string' ? value.trim() : '';
