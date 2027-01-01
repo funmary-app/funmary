@@ -218,8 +218,10 @@ PR を作ったあとに、コミットを分け直すときは、自分のブ�
 - 公開から 3 日たっていない版は取り込みません。
 - 脆弱性の修正は、時刻を待たずに PR になります。
 
-待機中の更新は、Issue の "依存の更新の一覧 (Dependency Dashboard)" で確かめられます。
-
 ## AI エージェントを使うとき
 
-AI エージェントへの指示は [AGENTS.md](AGENTS.md) にまとめています。エージェント向けのスキルは `.agents/skills/` にあり、[skills CLI](https://github.com/vercel-labs/skills) で管理しています。`skills-lock.json` から復元するには `npx skills experimental_install` を実行します。
+AI エージェントへの指示は [AGENTS.md](AGENTS.md) にまとめています。人間にも共通する決まりの詳細はこの文書に、設計の理由は `docs/design/` に書き、AGENTS.md には、作業のたびに必ず守ることの要点と、エージェントだけに要る指示を書きます。AGENTS.md は毎回読み込まれるので、詳細を写さずにリンクします。
+
+エージェント向けのスキルは `.agents/skills/` にあり、[skills CLI](https://github.com/vercel-labs/skills) で管理しています。`skills-lock.json` から復元するには `npx skills install` を実行します。
+
+スキルは Dependabot の対象外です。スキルを足すときに、ほかのスキルも `npx skills check -p` で古くなっていないかを調べ、`npx skills update -p <スキル名>` で更新します。スキルはエージェントへの指示とスクリプトなので、更新の差分を読み、外部への通信や設定の書き換えが増えていないかを確かめてから取り込みます。

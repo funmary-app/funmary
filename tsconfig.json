@@ -1,5 +1,5 @@
 {
-	// apps/web 以外の TypeScript と、scripts/ の JavaScript (JSDoc の型) をまとめて検査する。apps/web は svelte-check で検査する (設計書 6.2)
+	// apps/web 以外の TypeScript と、scripts/ の JavaScript (JSDoc の型) をまとめて検査する。apps/web は svelte-check で検査する
 	"compilerOptions": {
 		"allowJs": true,
 		"checkJs": true,
